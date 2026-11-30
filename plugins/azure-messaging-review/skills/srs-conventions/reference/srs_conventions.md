@@ -25,7 +25,8 @@ any other top-level bullet in this file as a rule of its own.
 
   Every requirement, including each nested one, reads "`f` shall <action>". The subject is never the object `f`
   produces, a value, the module, another function, "it", or missing (a bullet that starts with a verb). C# docs may
-  write "the constructor shall". Use "shall" only, not "will", "must" or "should".
+  write "the constructor shall". Use "shall" only, not "will", "must" or "should". A lead ("If <condition>, then:")
+  holds only a condition and has no subject; its nested requirements do.
 
   Why: the subject names the function a test calls and the code that carries the `Codes_SRS` marker; any other
   subject leaves both to guesswork.
@@ -179,20 +180,6 @@ any other top-level bullet in this file as a rule of its own.
   Why: `f`'s own outcome is what the requirements define, so a condition on it is circular and maps to no branch.
 
 ---
-# SRS-RETRY
-- Title: Spec a retry as a lead with back-off, retry and exhausted requirements
-- Category: Structure
-- Risk: Medium
-- State: Enabled
-
-  Spec a failure that is retried with a back-off as a lead, "If `g` <fails this way>, then:", with separate nested
-  requirements for the back-off, what is retried, and the outcome when the retries are exhausted. Use the same shape
-  for every such retry in the module. A single retry without a back-off needs no back-off requirement.
-
-  Why: back-off, retry and exhaustion are separate tests; folded into one requirement, the exhausted path is often
-  left untested.
-
----
 # SRS-SUCCEED-AND-RETURN
 - Title: C and C#: write the success outcome as "shall succeed and return"
 - Category: Readability
@@ -268,7 +255,7 @@ any other top-level bullet in this file as a rule of its own.
 # SRS-EVERY-PARAMETER
 - Title: Say what happens to every parameter
 - Category: Structure
-- Risk: Medium
+- Risk: Low
 - State: Enabled
 
   Every parameter of `f` appears in a requirement that says how `f` uses it: passed to a call, stored, returned or
@@ -310,7 +297,8 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   When `f` calls a begin, acquire, create or open function, also spec the matching end, release, destroy or close
-  call `f` makes on the success path.
+  call `f` makes on the success path. Don't report a missing end call on a failure path: whether a failure-path
+  unwind needs its own requirement is a judgment (SRS-ROUTINE-CLEANUP in the srs-guidelines skill).
 
   Why: a missing end call is a leak or a stuck state machine that no test checks for.
 
@@ -347,15 +335,16 @@ any other top-level bullet in this file as a rule of its own.
 
 ---
 # SRS-NO-LOGGING
-- Title: Don't spec logging
+- Title: C and C#: don't spec logging
 - Category: Structure
 - Risk: Low
 - State: Enabled
 
-  Don't write requirements or clauses that say `f` logs ("shall log ...", "shall log an error and return"), and don't
-  quote log text. Spec the observable outcome only; if a branch only logs, spec its outcome or nothing.
+  In C and C# docs, don't write requirements or clauses that say `f` logs ("shall log ...", "shall log an error and
+  return"), and don't quote log text. Spec the observable outcome only; if a branch only logs, spec its outcome or
+  nothing. Rust docs may spec logging that tests check.
 
-  Why: tests don't assert log output, so a logging requirement can't be tested, and log text changes freely.
+  Why: C and C# tests don't assert log output, so a logging requirement can't be tested, and log text changes freely.
 
 ---
 # SRS-NO-BEHAVIORLESS-ITEMS
@@ -454,13 +443,15 @@ any other top-level bullet in this file as a rule of its own.
 
 ---
 # SRS-DOC-TITLE
-- Title: Title, then a short summary
+- Title: Title, then the module's summary, before the Exposed API
 - Category: Readability
 - Risk: Low
 - State: Enabled
 
   Start the doc with one `#` title that names the module and says "requirements" (no `===` underline), then a
-  summary of one to three sentences of what the module does, before "## Exposed API".
+  summary of what the module does, before "## Exposed API". The part between the title and the Exposed API is
+  free-form: it may also hold design notes, state machines, diagrams and usage notes of any length. Only report a
+  missing title or summary, or such prose placed after the Exposed API (SRS-SPEC-AREA).
 
   Why: the title and summary tell readers which module the doc specifies and what it is for before they read the API.
 
@@ -490,8 +481,8 @@ any other top-level bullet in this file as a rule of its own.
   "## Exposed API" is one code block that matches the header (C) or source (Rust, C#) exactly: every declaration the
   module exposes (in Rust, including `pub(crate)` items) with its full signature, parameter names, return type, enum
   values, fields, generic bounds and, in Rust, `#[derive(...)]` attributes. Format it as the language's formatter
-  would. Update it in the change that changes the code. No `use` lines, placeholders, or declarations the code
-  doesn't have.
+  would. Update it in the change that changes the code. No `use` lines (Rust) or `#include` lines (C), no
+  placeholders, and no declarations the code doesn't have.
 
   Why: readers take the Exposed API as the module's contract; a stale or partial copy misstates it.
 
@@ -514,7 +505,7 @@ any other top-level bullet in this file as a rule of its own.
 
 ---
 # SRS-SECTION-LAYOUT
-- Title: Signature, then a one-sentence synopsis, then the requirements
+- Title: Signature, then a synopsis, then the requirements
 - Category: Structure
 - Risk: Low
 - State: Enabled
@@ -536,7 +527,7 @@ any other top-level bullet in this file as a rule of its own.
 
   Put each requirement in the section, and the state or branch, whose code performs it, and repeat it in each place
   the behavior happens. Don't put requirements in the summary, at the top of the file, in another function's section,
-  in a concept section ("Certificate refresh logic"), in a trailing catch-all ("Each transition below that sets the
+  in a section about a concept rather than a function, in a trailing catch-all ("Each transition below that sets the
   state to `Done` ..."), or in a detached "When <event>, `f` shall ..." requirement.
 
   Why: a requirement away from its code path can't be tagged where the behavior happens, and readers miss it when
@@ -562,8 +553,9 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   After the Exposed API block, the doc holds only function sections: headings, signature blocks, synopses,
-  requirements and `Note:` lines. Don't add prose paragraphs, definitions or sub-headings between requirements; put
-  module-wide prose in the summary at the top. A one-line link to another doc for reused types is fine.
+  requirements and `Note:` lines. A heading that groups the sections of C static callbacks (such as
+  "## Static functions") is fine. Don't add prose paragraphs, definitions or sub-headings between requirements; put
+  module-wide prose before the Exposed API. A one-line link to another doc for reused types is fine.
 
   Why: prose between requirements hides normative statements among explanations and splits the requirements of one
   function.
@@ -578,13 +570,12 @@ any other top-level bullet in this file as a rule of its own.
   A requirement ends at its call or outcome: no clause that says what the call achieves or why ("shall call
   `sm_close_begin` to wait for ...", "to stop the timer", "so that ...", "because ..."), and no parenthetical or dashed
   asides or restated invariants inside the `**SRS_...: [** ... **]**` text or after its closing `**]**`; check every
-  "shall call `g` to ...". A
-  clause that names what the call outputs ("to get its size", "and store the result in `x`") is fine. Put a note
-  about one function on a `Note:` line after its synopsis or requirement, and a module-wide invariant once in the
-  summary.
+  "shall call `g` to ...". A clause that names what the call outputs ("to get its size", "and store the result in
+  `x`") is fine. Put a note about one function on a `Note:` line after its synopsis or requirement, and a module-wide
+  invariant once before the Exposed API.
 
-  Why: the requirement text is copied into every marker and test, so a clause that isn't behavior is copied as well
-  and goes stale in all of them.
+  Why: explanation mixed into a requirement hides what a test must check, and readers take the explanation for
+  required behavior.
 
 ---
 # SRS-IDS
@@ -652,8 +643,7 @@ any other top-level bullet in this file as a rule of its own.
 
   Keep the ID of a requirement whose behavior doesn't change, even when it is reworded or moved, and never renumber
   requirements to restore their order. Give a requirement a new ID when its behavior changes. Number a new requirement
-  one past the highest existing ID with the same developer number in the module, starting at `001`. A new doc may
-  reserve one range per state or section (`010`, `020`, ...).
+  one past the highest existing ID with the same developer number in the module, starting at `001`.
 
   Why: markers and tests in the code refer to the ID, so a renumbered requirement breaks or silently retargets them,
   and a reused ID makes old markers claim new behavior.

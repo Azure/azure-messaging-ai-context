@@ -75,7 +75,7 @@ to, then one section per rule with a stable ID.
 | `design-doc-guidelines`       | `DD-TYPE`, `DD-DESIGN`, `DD-DEPTH`                              | Agency Review |
 | `existing-design-conventions` | `ED-SHAPE`, `ED-LINKS`, `ED-DIAGRAMS`                           | Strict rules  |
 | `existing-design-guidelines`  | `ED-CODE`, `ED-DEPTH`                                           | Agency Review |
-| `srs-conventions`             | 45 `SRS-*` conventions for requirements docs                    | Strict rules  |
+| `srs-conventions`             | 44 `SRS-*` conventions for requirements docs                    | Strict rules  |
 | `srs-guidelines`              | 36 `SRS-*` rules for requirements docs, 4 for the code          | Agency Review |
 
 The ctest rules apply to `**/tests/**/*.c` and `**/tests/**/*.cpp`, and the
