@@ -11,18 +11,18 @@ which Agency Review checks; don't report them here.
 
 ## Requirements docs
 
-A doc has a `#` title, a short summary, an `## Exposed API` code block, then one `###` section per function: a
-signature block, a one-sentence synopsis, and the requirements. Each requirement is one line,
-`**SRS_<MODULE>_<DEV>_<NNN>: [** <text> **]**`, where `<DEV>` is the author's developer number from
-`deps/c-build-tools/dev/developer_numbers.md`. Nested requirements are `- ` list items under a lead requirement.
-The code carries `Codes_SRS_...` markers and the tests `Tests_SRS_...` tags with the same text.
+A doc has a `#` title, then free-form prose about the module (a summary, and any design notes, state machines or
+diagrams), an `## Exposed API` code block, then one `###` section per function: a signature block, a short synopsis,
+and the requirements. Each requirement is one line, `**SRS_<MODULE>_<DEV>_<NNN>: [** <text> **]**`, where `<DEV>`
+is the author's developer number from `deps/c-build-tools/dev/developer_numbers.md`. Nested requirements are `- `
+list items under a lead requirement. The code carries `Codes_SRS_...` markers and the tests `Tests_SRS_...` tags
+with the same text.
 
 C docs specify C functions; failures return an error value ("`f` shall fail and return `NULL`") or terminate the
-process. C# docs follow the C wording. Rust docs (under `rust_lib/`) specify Rust items; failures return `Err` with a
-named variant, and `rust_lib/doc/dev_spec_guide.md` in the ELS repository describes them in more detail. A
-convention whose title starts with "C:", "C and C#:" or "Rust:" applies only to those docs. Where
-`general_coding_instructions.md` shows a different form (a failure requirement per call, "will", a synopsis before
-the signature), follow these conventions.
+process. C# docs follow the C wording. Rust docs specify Rust items; failures return `Err` with a named variant. A
+convention whose title starts with "C:", "C and C#:" or "Rust:" applies only to those docs. A repository may describe
+its spec conventions in more detail in its own docs, such as a `dev_spec_guide.md` or its
+`.github/copilot-instructions.md`; read them when present.
 
 Repo validation and the traceability tools already check the requirement syntax, ID uniqueness, the filename, and
 that marker text matches the requirement; don't report those.
