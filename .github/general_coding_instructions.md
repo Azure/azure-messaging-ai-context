@@ -1183,7 +1183,7 @@ TEST_FUNCTION(when_handle_is_NULL_then_function_a_fails)
     ...
 }
 
-/* Tests_SRS_MODULE_42_002: [ On success function_a shall return 0. ] */
+/* Tests_SRS_MODULE_42_002: [ function_a shall succeed and return 0. ] */
 TEST_FUNCTION(when_all_calls_succeed_then_function_a_succeeds)
 {
     ...
@@ -1363,13 +1363,17 @@ SRS_MSI_TOKEN_CACHE_01_015
 ```
 
 #### Requirements Documentation Format
-Requirements in `.md` files use backticks for better readability:
+Requirements in `.md` files use backticks for better readability. Each requirement is one line, with a blank line
+between requirements. In C, one "If there are any failures" requirement, after the success requirement, covers the
+failures of the calls a function makes:
 ```markdown
-**SRS_MODULE_42_001: [** If `parameter` is `NULL` then `function_name` shall fail and return a non-zero value. **]**
+**SRS_MODULE_42_001: [** If `parameter` is `NULL`, `module_function` shall fail and return a non-zero value. **]**
 
-**SRS_MODULE_42_002: [** `function_name` shall allocate memory for the `HANDLE_TYPE` structure. **]**
+**SRS_MODULE_42_002: [** `module_function` shall call `malloc` to allocate a `HANDLE_TYPE`. **]**
 
-**SRS_MODULE_42_003: [** If `malloc` fails then `function_name` shall return `NULL`. **]**
+**SRS_MODULE_42_003: [** `module_function` shall succeed and return 0. **]**
+
+**SRS_MODULE_42_004: [** If there are any failures, `module_function` shall fail and return a non-zero value. **]**
 ```
 
 #### Code Implementation Tracing
@@ -1377,9 +1381,9 @@ Requirements are traced to implementation using `Codes_SRS_` comments. **Codes_ 
 
 ```c
 // WRONG: Leading Codes_ tags as a block before the function
-/*Codes_SRS_MODULE_42_001: [ If parameter is NULL then module_function shall fail. ]*/
-/*Codes_SRS_MODULE_42_002: [ module_function shall allocate memory. ]*/
-/*Codes_SRS_MODULE_42_003: [ If malloc fails then module_function shall return NULL. ]*/
+/*Codes_SRS_MODULE_42_001: [ If parameter is NULL, module_function shall fail and return a non-zero value. ]*/
+/*Codes_SRS_MODULE_42_002: [ module_function shall call malloc to allocate a HANDLE_TYPE. ]*/
+/*Codes_SRS_MODULE_42_004: [ If there are any failures, module_function shall fail and return a non-zero value. ]*/
 int module_function(void* parameter)
 {
     ...
@@ -1390,7 +1394,7 @@ int module_function(void* parameter)
 {
     int result;
 
-    /*Codes_SRS_MODULE_42_001: [ If parameter is NULL then module_function shall fail and return a non-zero value. ]*/
+    /*Codes_SRS_MODULE_42_001: [ If parameter is NULL, module_function shall fail and return a non-zero value. ]*/
     if (parameter == NULL)
     {
         LogError("invalid argument void* parameter=%p", parameter);
@@ -1398,17 +1402,17 @@ int module_function(void* parameter)
     }
     else
     {
-        /*Codes_SRS_MODULE_42_002: [ module_function shall allocate memory for the HANDLE_TYPE structure. ]*/
+        /*Codes_SRS_MODULE_42_002: [ module_function shall call malloc to allocate a HANDLE_TYPE. ]*/
         HANDLE_TYPE* handle = malloc(sizeof(HANDLE_TYPE));
-        /*Codes_SRS_MODULE_42_003: [ If malloc fails then module_function shall return NULL. ]*/
         if (handle == NULL)
         {
+            /*Codes_SRS_MODULE_42_004: [ If there are any failures, module_function shall fail and return a non-zero value. ]*/
             LogError("malloc failed");
             result = MU_FAILURE;
         }
         else
         {
-            // Success path
+            /*Codes_SRS_MODULE_42_003: [ module_function shall succeed and return 0. ]*/
             result = 0;
         }
     }
@@ -1420,7 +1424,7 @@ int module_function(void* parameter)
 #### Unit Test Tracing
 Requirements are traced to unit tests using `Tests_SRS_` comments. Test function names must follow the `when_X_then_Y` pattern:
 ```c
-// Tests_SRS_MODULE_42_001: [ If parameter is NULL then module_function shall fail and return a non-zero value. ]
+// Tests_SRS_MODULE_42_001: [ If parameter is NULL, module_function shall fail and return a non-zero value. ]
 TEST_FUNCTION(when_parameter_is_NULL_then_module_function_fails)
 {
     ///arrange
@@ -1432,8 +1436,8 @@ TEST_FUNCTION(when_parameter_is_NULL_then_module_function_fails)
     ASSERT_ARE_NOT_EQUAL(int, 0, result);
 }
 
-// Tests_SRS_MODULE_42_002: [ module_function shall allocate memory for the HANDLE_TYPE structure. ]
-// Tests_SRS_MODULE_42_003: [ If malloc fails then module_function shall return NULL. ]
+// Tests_SRS_MODULE_42_002: [ module_function shall call malloc to allocate a HANDLE_TYPE. ]
+// Tests_SRS_MODULE_42_004: [ If there are any failures, module_function shall fail and return a non-zero value. ]
 TEST_FUNCTION(when_malloc_fails_then_module_function_returns_failure)
 {
     ///arrange
@@ -1456,7 +1460,7 @@ TEST_FUNCTION(when_malloc_fails_then_module_function_returns_failure)
 
 #### Traceability Rules
 1. **Unique IDs**: Each requirement must have a globally unique ID within the module
-2. **Sequential Numbering**: Requirement numbers should be sequential within each module and author ID (for example, `SRS_MODULE_01_001`, `SRS_MODULE_01_002`, ...)
+2. **Sequential Numbering**: Requirement numbers should be sequential within each module and author ID (for example, `SRS_MODULE_01_001`, `SRS_MODULE_01_002`, ...). Never renumber existing requirements, even to restore their order
 3. **Consistent Text**: The requirement specification text must be **identical** in all three places:
    - Requirements `.md` file (with backticks for readability)
    - Code implementation (`Codes_SRS_` comments - no backticks)
@@ -1527,7 +1531,7 @@ static void setup_test_state(void)
 
 #### Best Practices
 - Write requirements from the caller's perspective
-- Use precise language: "shall", "must", "will" for mandatory behavior
+- Use "shall" for mandatory behavior, with the function being specified as its subject
 - Include error conditions and edge cases
 - Group related requirements logically
 - Update all three locations (spec, code, tests) when modifying requirements
@@ -1542,6 +1546,7 @@ and `FEATURE_DISABLED` if the feature is disabled. **]**
 
 // GOOD - split into individually taggable specs
 **SRS_MODULE_01_022: [** If the feature flag is enabled, `is_enabled` shall return `FEATURE_ENABLED`. **]**
+
 **SRS_MODULE_01_023: [** If the feature flag is not enabled, `is_enabled` shall return `FEATURE_DISABLED`. **]**
 ```
 
@@ -1578,13 +1583,13 @@ When creating internal/static callback functions that are passed to other module
 ```markdown
 ### internal_my_item_dispose
 
-`internal_my_item_dispose` is a dispose function passed to `THANDLE_TYPE_DEFINE_WITH_MALLOC_FUNCTIONS` for automatic cleanup.
-
 ```c
 static void internal_my_item_dispose(MY_ITEM* item);
 ```
 
-**SRS_MY_MODULE_42_050: [** `internal_my_item_dispose` shall release the `child` reference by calling `THANDLE_ASSIGN(CHILD)(&item->child, NULL)`. **]**
+`internal_my_item_dispose` is a dispose function passed to `THANDLE_TYPE_DEFINE_WITH_MALLOC_FUNCTIONS` for automatic cleanup.
+
+**SRS_MY_MODULE_42_050: [** `internal_my_item_dispose` shall call `THANDLE_ASSIGN(CHILD)` with the address of the `child` field of `item` and `NULL`. **]**
 ```
 
 ## Error Result Type Guidelines {#error-result-types}
@@ -1624,17 +1629,17 @@ Place `Codes_SRS_*` comments immediately before the specific line of code they t
 
 ```c
 // Good - each comment directly before the line it describes:
-/*Codes_SRS_MODULE_01_001: [ function shall allocate memory ]*/
+/*Codes_SRS_MODULE_01_001: [ function shall call malloc to allocate the buffer. ]*/
 void* ptr = malloc(size);
-/*Codes_SRS_MODULE_01_002: [ if allocation fails, function shall return NULL ]*/
 if (ptr == NULL)
 {
+    /*Codes_SRS_MODULE_01_003: [ If there are any failures, function shall fail and return NULL. ]*/
     result = NULL;
 }
 
 // Bad - comments grouped at the top:
-/*Codes_SRS_MODULE_01_001: [ function shall allocate memory ]*/
-/*Codes_SRS_MODULE_01_002: [ if allocation fails, function shall return NULL ]*/
+/*Codes_SRS_MODULE_01_001: [ function shall call malloc to allocate the buffer. ]*/
+/*Codes_SRS_MODULE_01_003: [ If there are any failures, function shall fail and return NULL. ]*/
 void* ptr = malloc(size);
 if (ptr == NULL)
 {

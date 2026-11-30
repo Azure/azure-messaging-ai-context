@@ -93,11 +93,10 @@ apply only to docs that describe how the system works today, which have a
 DD-DESIGN and DD-DEPTH rules apply only to docs that propose a change.
 
 The SRS rules come from the review threads on requirements docs in the Azure
-Messaging repositories between May and November 2026. Where they differ from
-`.github/general_coding_instructions.md` (a failure requirement per call,
-"will", a synopsis before the signature), the rules are what reviewers ask for.
-The deterministic ones, such as the Exposed API matching the header, move to
-`repo_validation` in c-build-tools as checks are added there.
+Messaging repositories between May and November 2026, and the SRS sections of
+`.github/general_coding_instructions.md` follow them. The deterministic ones,
+such as the Exposed API matching the header, move to `repo_validation` in
+c-build-tools as checks are added there.
 
 ## Adding a rule
 
