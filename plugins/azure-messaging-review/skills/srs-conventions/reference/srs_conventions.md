@@ -37,9 +37,9 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Write a conditional requirement as "If <condition>, `f` shall ...". Don't start it with "When", "For", "On",
-  "After", "Before" or "Once", and don't put the condition after the action ("`f` shall X if Y", "`f` shall return
-  `Y` while X is in flight", "`f` shall return `Y` for X").
+  Write a conditional requirement as "If <condition>, `f` shall ...", with a comma (or "then") between the condition
+  and `f`. Don't start it with "When", "For", "On", "After", "Before" or "Once", and don't put the condition after the
+  action ("`f` shall X if Y", "`f` shall return `Y` while X is in flight", "`f` shall return `Y` for X").
 
   Why: a condition-first requirement maps to one test's arrange step and one branch in the code; a trailing or
   event-style condition hides which branch it covers.
@@ -85,8 +85,8 @@ any other top-level bullet in this file as a rule of its own.
   function with different arguments; don't chain them as "`f` shall X, Y and Z". Two exceptions: a call shares a
   requirement with storing or returning what it produces ("`f` shall call `g` with `x` and return its result", "`f`
   shall call `x_inc_ref` with `a` and store `a` in the context"), and several plain stores into one context are one
-  requirement ("`f` shall store `a`, `b` and `c` in the context"), not one requirement per field. Never put two calls
-  in one requirement, such as an `inc_ref` folded into the requirement for another call.
+  requirement ("`f` shall store `a`, `b` and `c` in the context"): report plain stores split into one requirement per
+  field. Never put two calls in one requirement, such as an `inc_ref` folded into the requirement for another call.
 
   Why: each requirement maps to one expected call in a test and one `Codes_SRS` marker in the code; a chained
   requirement can only be tagged where its first part happens.

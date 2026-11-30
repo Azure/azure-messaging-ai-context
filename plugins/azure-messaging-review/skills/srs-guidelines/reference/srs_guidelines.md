@@ -44,7 +44,8 @@ top-level bullet in this file as a rule of its own.
   When a requirement names a call or returns a value, give every argument a test must check and where each value
   comes from ("the `cancellationToken` passed to the constructor", "the context returned by `g`"), including sizes,
   timeouts, values obtained earlier such as config values, and correlation ids. The module's own single member
-  handle, such as its state machine, tracker or lock, may stay implicit. State the arguments in the requirement that
+  handle, such as its state machine, tracker or lock, may stay implicit, and so may a name used only for logging
+  (such as the name passed to `sm_create`). State the arguments in the requirement that
   makes the call, not in a separate "shall pass `x` to `g`" requirement. When `f` returns a callee's result, say so:
   "shall return the result of `g`".
 
@@ -188,7 +189,9 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Write sibling conditions so every input has exactly one specified outcome: phrase a condition to cover all the
-  remaining values ("is not `0`" rather than "is `1`"), make overlapping conditions exclusive or list them in the
+  remaining values ("is not `0`" rather than "is `1`" or "was already `1`"; check each equality condition on a flag,
+  counter or return value, and never propose a narrower one), make overlapping conditions exclusive or list them in
+  the
   order the code evaluates them, and qualify the success requirement when a failure requirement covers part of its
   inputs, unless its wording already excludes them. Overlapping conditions with the same outcome, or listed in the
   order the code evaluates them, are fine.
@@ -265,9 +268,9 @@ top-level bullet in this file as a rule of its own.
 
   Don't spec branches, error variants, conversions or defensive checks that no caller or dependency can produce at
   this layer: an error the dependency never returns, a variant that can't occur, a `NULL` check in a static helper
-  whose callers already check, an unused `From`, a failure of a call that can't fail there (such as `BUFFER_size` on
-  a non-`NULL` buffer), or a branch that the outcomes of earlier requirements already rule out. Remove the
-  requirement, usually with its code.
+  whose callers already check, an unused `From`, a failure of a call that can't fail there (such as an accessor like
+  `BUFFER_size` or `BUFFER_u_char` on a non-`NULL` buffer), or a branch that the outcomes of earlier requirements
+  already rule out. Remove the requirement, usually with its code.
 
   Why: unreachable requirements need contrived tests and suggest a path that doesn't exist.
 
@@ -476,7 +479,8 @@ top-level bullet in this file as a rule of its own.
   for a callback that says who calls it). Don't repeat in prose what the requirements specify, list parameters or
   every API name, copy background from the design doc (link to it), or add examples, negative behavior,
   implementation mechanics, descriptions in terms of the callers, or ticket links. A requirement that would look
-  surprising may get one short clause of reason in the synopsis.
+  surprising may get one short clause of reason in the synopsis. A section for a macro that generates functions may
+  hold usage notes and a one-line example, and prose that states a lifetime or concurrency contract stays.
 
   Why: long prose buries the requirements, and behavior described in both prose and requirements drifts apart.
 
@@ -490,8 +494,9 @@ top-level bullet in this file as a rule of its own.
   The summary and synopses say what the module and its functions do, not how or why they came to be: no design
   rationale, implementation mechanism, layering or dependency notes, metric definitions, legacy or C-equivalent notes,
   history ("replaced by", "originally"), test strategy, TODO plans, or prose about which items have no requirements
-  and how the doc is organized. In Rust, put such material in the rustdoc of the module or item; in C and C#, leave it
-  out and track TODOs in work items.
+  and how the doc is organized. A short paragraph on a dependency the requirements rely on, such as the state machine
+  that gates every operation, is fine. In Rust, put such material in the rustdoc of the module or item; in C and C#,
+  leave it out and track TODOs in work items.
 
   Why: narrative goes stale as the code moves on, and the doc then disagrees with the code.
 
@@ -533,8 +538,9 @@ top-level bullet in this file as a rule of its own.
   the code never checks, actions it never performs ("and store the result"), or conditions it doesn't have, and no
   usage or ownership claims that contradict the design. No requirement contradicts another requirement or the summary.
   When the pull request changes a function's behavior, arguments, constants or algorithm, or removes a state or field,
-  it updates every requirement, synopsis and summary or design statement that the change makes wrong; report those
-  even on lines the pull request didn't change. Fix the doc or the code so they agree. A pull request may add
-  requirements before their implementation; don't report code that doesn't exist yet.
+  it updates every requirement, synopsis and summary or design statement that the change makes wrong; search the
+  whole doc for what was removed and report each remaining mention, even on lines the pull request didn't change. Fix
+  the doc or the code so they agree. A pull request may add requirements before their implementation; don't report
+  code that doesn't exist yet.
 
   Why: a requirement that disagrees with the code is implemented and tested wrong by whoever trusts it next.
