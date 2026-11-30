@@ -1,0 +1,540 @@
+---
+name: srs-guidelines
+description: Judgment rules for SRS requirements docs - whether requirements name the right calls and values, specify only observable behavior, cover every path and match the code.
+applyTo:
+  - "**/devdoc/*_requirements.md"
+  - "**/devdoc/**/*_requirements.md"
+---
+
+# SRS requirements doc guidelines
+
+These rules decide whether the requirements are right: whether they name the calls and values a test needs, specify
+only behavior a test can observe, cover every path, and match the code. The conventions in
+[srs_conventions.md](../../srs-conventions/reference/srs_conventions.md) decide how the doc and each requirement are
+written. `f` below is the function whose section a requirement is in.
+
+Each rule starts with a line of three dashes and its ID. Keep every rule in that form: Agency Review reads any other
+top-level bullet in this file as a rule of its own.
+
+---
+# SRS-NAME-THE-CALL
+- Title: Name the call instead of describing its effect
+- Category: Testability
+- Risk: Medium
+- State: Enabled
+
+  When `f` acts through another function, name the call and its arguments: "`f` shall call `g` with ...". Don't
+  describe the effect (delegate, forward, own, set up, obtain, read, re-read, build, copy, wait, take a reference,
+  terminate the process) when a specific call does it, such as `THANDLE_INITIALIZE(T)`, `LogCriticalAndTerminate` or
+  `sm_fault`; a THANDLE release names `THANDLE_ASSIGN(T)` with `NULL`. Spec a constructor as the calls it makes, not
+  as properties of the object it returns. For a trivial library primitive such as `memcmp` or `memcpy`, the effect
+  with the function in parentheses is also fine: "`f` shall compare `a` with `b` (using `memcmp`)". Lock steps written
+  as in SRS-LOCKS ("`f` shall acquire the lock in exclusive mode") are fine too.
+
+  Why: tests expect calls to mocked functions, so an effect verb leaves the test author to guess which call to expect,
+  and two readers may expect different ones.
+
+---
+# SRS-CALL-ARGUMENTS
+- Title: Give every argument and where each value comes from
+- Category: Testability
+- Risk: Medium
+- State: Enabled
+
+  When a requirement names a call or returns a value, give every argument a test must check and where each value
+  comes from ("the `cancellationToken` passed to the constructor", "the context returned by `g`"), including sizes,
+  timeouts, values obtained earlier such as config values, and correlation ids. The module's own single member
+  handle, such as its state machine, tracker or lock, may stay implicit. State the arguments in the requirement that
+  makes the call, not in a separate "shall pass `x` to `g`" requirement. When `f` returns a callee's result, say so:
+  "shall return the result of `g`".
+
+  Why: a test checks every argument of an expected call, so an argument the requirement leaves out is untested or
+  guessed.
+
+---
+# SRS-PROSE-NOT-CODE
+- Title: Write values and conditions in prose, not code expressions
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Write values and conditions in words with backticked names: "the `a` field of `x`" (not `x->a` or `x.a`), "the
+  address of `x`" (not `&x`), "the `len` of `buffers` is greater than or equal to `u32::MAX`" (not `buffers.len() >=
+  u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names are fine; casts,
+  operators and method-call syntax aren't.
+
+  Why: code expressions in prose are hard to read, invite copy-paste bugs, and lose their meaning when the code is
+  refactored.
+
+---
+# SRS-ACCURATE-TERMS
+- Title: Use words that match what the code does
+- Category: Readability
+- Risk: Medium
+- State: Enabled
+
+  Describe what the module does at its own layer: name values by what they are ("the cached epoch", not "the starting
+  epoch") and operations by the module's real action ("a build slot was acquired", not "the build was started";
+  "allocate", not "create"; "close", not "cancel"). Drop qualifiers that don't always hold, concepts the module
+  doesn't know, and misused jargon such as "sentinel".
+
+  Why: a term that describes a different action makes readers and test authors assume behavior the module doesn't
+  have.
+
+---
+# SRS-CONCRETE-CONDITIONS
+- Title: Make conditions and algorithms concrete
+- Category: Testability
+- Risk: Medium
+- State: Enabled
+
+  State each condition in terms of values or state `f` can check, such as a callee's return value or the form of an
+  input ("If `client.read` returns `ReadError::EndOfBlock`", "If the name is `block_X_next`"). Define algorithms by
+  their formula or steps (not "boost-style hash combine"), list the supported and rejected inputs (not "if a setting
+  is unsupported"), and name the call or callback that triggers an event-driven condition and who owns the object
+  that signals it.
+
+  Why: a test needs a concrete input or mock result to arrange; a descriptive condition leaves the test author to
+  invent one.
+
+---
+# SRS-UNAMBIGUOUS
+- Title: Leave only one reading
+- Category: Readability
+- Risk: Medium
+- State: Enabled
+
+  Word each requirement so it has one reading: name the referent instead of "it"; in comparisons say which operand
+  is `self` and which is `other`; make the scope of "not" over a list explicit; use "or" for alternatives that
+  exclude each other; say which failures "any other failures" excludes; and use outcome words that can't be misread
+  ("dropped" could mean leaked).
+
+  Why: a requirement with two readings gets implemented one way and tested the other.
+
+---
+# SRS-NO-FILLER
+- Title: Drop words that add nothing
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Remove qualifiers, hedges and purpose clauses that add nothing testable: "new" in "store a new reference", "(if
+  any)", "definitely", "to destroy the state machine" after "shall call `sm_destroy`", and loaded words such as
+  "product bug". A failure requirement that lists several actions ends with "and return <value>", not "and fail and
+  return <value>".
+
+  Why: filler makes requirements longer to read and copy into markers, and a hedge makes readers wonder what case it
+  hides.
+
+---
+# SRS-DEFINE-TERMS
+- Title: Say exactly what happens, and define every term
+- Category: Readability
+- Risk: Medium
+- State: Enabled
+
+  Use only terms the doc defines or the code names. Replace vague verbs ("shall check", "shall complete the
+  download") with the exact condition, call or state change. Don't refer to state that no requirement sets, and
+  define nouns ("payload ranges") and shorthand ("the action") before using them.
+
+  Why: an undefined term or vague verb leaves the behavior to the implementer's guess.
+
+---
+# SRS-ONE-TERM
+- Title: One term per concept
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Use one term for each concept in function names, prose and requirements (don't mix "enter", "start" and "begin",
+  or call a cache a "pool manager"), and distinct terms for distinct concepts. Give the same value the same name in
+  symmetric requirements, and prefer a short name ("the cache") over a long phrase repeated in every requirement.
+
+  Why: two terms for one concept read as two concepts, and readers look for a difference that isn't there.
+
+---
+# SRS-PLAIN-PROSE
+- Title: Write sentences that read on the first pass
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Write the summary, synopses and requirements in short, plain sentences with one idea each: split long compound
+  sentences, separate list items with commas rather than a chain of "and"s, and reword constructions that only an
+  agent would write. Proofread for typos.
+
+  Why: readers reread a sentence that doesn't parse, and a misread requirement gets the wrong test.
+
+---
+# SRS-CASES
+- Title: Split independent cases; merge only identical outcomes
+- Category: Testability
+- Risk: Medium
+- State: Enabled
+
+  Write one requirement per independent condition or failure point, placed after the step that produces it; don't
+  join independent conditions with "or" or hide them under one umbrella condition ("does not start the open or
+  completes with `false`", "fails" for different failure points). Merge cases only when they are values of one thing
+  with exactly the same outcome: "If `r` is `A`, `B` or `C`, `f` shall ...". Argument checks always get one
+  requirement each (SRS-ARGUMENTS).
+
+  Why: independent cases are separate tests and separate branches; one requirement for both gets one test.
+
+---
+# SRS-EXCLUSIVE-CONDITIONS
+- Title: Give every input exactly one outcome
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  Write sibling conditions so every input has exactly one specified outcome: phrase a condition to cover all the
+  remaining values ("is not `0`" rather than "is `1`"), make overlapping conditions exclusive or list them in the
+  order the code evaluates them, and qualify the success requirement when a failure requirement covers part of its
+  inputs, unless its wording already excludes them. Overlapping conditions with the same outcome, or listed in the
+  order the code evaluates them, are fine.
+
+  Why: overlapping or incomplete conditions leave some inputs with two specified outcomes, or none.
+
+---
+# SRS-EXECUTION-ORDER
+- Title: List requirements in execution order
+- Category: Readability
+- Risk: Medium
+- State: Enabled
+
+  List a function's requirements in the order the code runs them: argument and early-return checks first, then each
+  step followed by the handling of its result, success-only steps (ownership transfer, setting out arguments) after
+  every step that can fail, and the success return last (followed only by the C catch-all). Lay out similar functions
+  the same way. Moving a requirement doesn't change its ID.
+
+  Why: requirements are read as a sequence; out of order, they describe a different function from the one the code
+  implements.
+
+---
+# SRS-NO-IMPLIED
+- Title: Don't restate what is implied
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Don't write requirements or clauses for behavior that the signature, team conventions or other requirements already
+  imply: inputs that aren't `mut` or are `const` aren't modified; the caller owns and releases a returned reference;
+  out arguments are undefined on failure; an async callback is called exactly once; a step runs after the previous
+  call completes; `f` returns when a guard isn't taken; and prose saying a function fails when the module isn't open
+  (the requirement for its `sm_exec_begin` call and that call's failure covers it). Call out ownership or behavior
+  only where it differs from the convention.
+
+  Why: implied behavior restated in one place makes readers wonder whether it differs everywhere it isn't stated.
+
+---
+# SRS-ROUTINE-CLEANUP
+- Title: Don't spec routine cleanup; do spec unwinds that matter
+- Category: Testability
+- Risk: Medium
+- State: Enabled
+
+  Don't spec routine cleanup: freeing temporaries, releasing local references, or undoing earlier steps one by one on
+  a failure path. Do spec an unwind that callers or tests depend on, such as releasing a lock, ending a state machine
+  operation (`sm_open_end` with `false`) or closing what `f` opened, under one lead after the steps it undoes: "If
+  there are any failures after `g`, then:".
+
+  Why: leak checking already covers routine frees, so requirements for them only add noise; a missed lock release or
+  state machine end, though, leaves the module unusable, and that needs a test.
+
+---
+# SRS-NO-INTERNAL-STATE
+- Title: Don't spec private state
+- Category: Testability
+- Risk: Medium
+- State: Enabled
+
+  Don't write requirements for private state or bookkeeping that a test can't observe through the API: setting
+  internal state variables (state set to `CREATED`), casting `context`, initializing locals, or which field a value
+  is read from. Spec the observable call or result instead, such as "shall call `sm_fault`". Storing arguments in a
+  context for a later callback is fine (SRS-ONE-ACTION), and so is setting a field that a later requirement's
+  condition reads (SRS-PRODUCING-STEPS).
+
+  Why: a test can't check private state, so the requirement is either untested or forces tests to inspect internals.
+
+---
+# SRS-NO-UNREACHABLE
+- Title: Don't spec what can't happen
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  Don't spec branches, error variants, conversions or defensive checks that no caller or dependency can produce at
+  this layer: an error the dependency never returns, a variant that can't occur, a `NULL` check in a static helper
+  whose callers already check, an unused `From`, a failure of a call that can't fail there (such as `BUFFER_size` on
+  a non-`NULL` buffer), or a branch that the outcomes of earlier requirements already rule out. Remove the
+  requirement, usually with its code.
+
+  Why: unreachable requirements need contrived tests and suggest a path that doesn't exist.
+
+---
+# SRS-NO-DUPLICATES
+- Title: Specify each behavior once per function
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Don't keep two requirements in one function that specify the same call, outcome or case; delete or merge the copy.
+  A requirement that applies on both the success and the failure path covers both; don't add a copy for one path.
+
+  Why: duplicate requirements split the markers and tests of one behavior and drift apart when one copy changes.
+
+---
+# SRS-THIS-MODULE-ONLY
+- Title: Spec only what this module does
+- Category: Readability
+- Risk: Medium
+- State: Enabled
+
+  Don't explain how callees work, what a callee returns in which case, what callers do with `f`'s result, or when
+  callers pass a value; those belong to the other modules' docs. Don't name higher-level consumers in a lower-level
+  module's doc; say "the caller".
+
+  Why: behavior of other modules described here goes stale when they change, and this module's tests can't verify it.
+
+---
+# SRS-OBSERVABLE
+- Title: Spec the observable contract, not the mechanism
+- Category: Testability
+- Risk: Medium
+- State: Enabled
+
+  Word requirements as outcomes a test can tell apart ("shall return the cached pool"), not as mechanics a test can't
+  observe or that may change: returning a clone, using a backing array without copying, the internal representation
+  of a result, internal type names (name the variable or role instead).
+
+  Why: mechanics in a requirement make refactoring change the spec, and tests can't check them.
+
+---
+# SRS-UNIT-TESTABLE
+- Title: Make requirements unit-testable
+- Category: Testability
+- Risk: Medium
+- State: Enabled
+
+  Write requirements that a unit test can verify with mocked dependencies. If a dependency's concrete type prevents
+  that, make it mockable rather than declaring that the requirement is covered by integration tests.
+
+  Why: a requirement only an integration test can reach usually goes untested on its error paths.
+
+---
+# SRS-EXTRACT-REPEATED
+- Title: Extract a repeated call pattern into its own module
+- Category: Maintainability
+- Risk: Low
+- State: Enabled
+
+  When the same calls and error mappings are specified in many functions, consider moving them into their own
+  mockable module with its own requirements, so each caller needs only "`f` shall call `X::y` ..." and "If `X::y`
+  fails, `f` shall ...".
+
+  Why: the same block of requirements in many functions must be changed in all of them, and their tests repeat the
+  same setup.
+
+---
+# SRS-BOTH-SIDES
+- Title: Spec every case of a condition
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  For every conditional requirement, also spec what happens when the condition doesn't hold, and for each case it
+  covers (empty and not empty, already present and absent, the excluded return value, combinations of flags), even
+  when the answer is "shall return `NULL`" or "shall return".
+
+  Why: the unspecified side is still a branch in the code, with no test that says what it should do.
+
+---
+# SRS-EDGE-INPUTS
+- Title: Spec edge values of every input
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  Spec what `f` does with edge values of each input a caller can actually pass: `NULL` or `None` for nullable or
+  defaulted parameters, `0`, negative, out-of-range or stale values, invalid combinations of parameters, and
+  duplicates. Reject them with a validation requirement or state the outcome. Values that the platform, a marshaller
+  or the type system rules out need no requirement.
+
+  Why: edge values are where implementations differ, and an unspecified one gets whatever the code happens to do.
+
+---
+# SRS-PRODUCING-STEPS
+- Title: Spec the step that produces what a later requirement uses
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  Spec every step that produces something a later requirement uses: allocating a context, the call whose result a
+  later requirement branches on, the conversion that feeds a later argument, the code that sets a flag later
+  requirements test. No requirement may refer to a value, object or result that no earlier requirement produces.
+
+  Why: a requirement that uses a value nothing produces can't be implemented or tested from the doc.
+
+---
+# SRS-CALLEE-FAILURE
+- Title: Spec what happens when a callee fails
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  For every call that can fail or throw, spec what `f` then does: propagate the error, catch it and continue, or map
+  it to its own error, and word it explicitly ("shall catch the exception and continue"). In C, the catch-all failure
+  requirement covers calls whose failure only makes `f` fail.
+
+  Why: an unspecified failure path gets whatever the code happens to do, and no test checks it.
+
+---
+# SRS-RELEASE-AT-OWNER
+- Title: Spec each release where it happens
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  Spec a free, release or ownership hand-off in the function that performs it, and say whether freeing a container
+  also releases its contents. Describe a hand-off to another function in a `Note:`, and add a `Note:` when a path
+  intentionally leaks. A dispose function only releases what the object holds; the single owner closes the object
+  before releasing its last reference, so don't spec a dispose that closes "in case it is not closed".
+
+  Why: ownership that the requirements don't state is where leaks and double frees come from.
+
+---
+# SRS-EVERY-OUTPUT
+- Title: State every output on every path
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  When a requirement sets a result, state or output parameter that carries data, give the value of every field it
+  carries (such as the `sealed` flag of `Done`) and of each output parameter on every path, including `NULL` when it
+  isn't set. Every variant of an error or result enum in the Exposed API is returned by at least one requirement that
+  states when.
+
+  Why: an output whose value isn't specified on some path is undefined to callers, and a variant no requirement
+  returns is dead or untested.
+
+---
+# SRS-TERMINATE-OR-FAIL
+- Title: C: terminate only when the caller can't handle an error
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  In C docs, choose failure behavior by whether the caller can handle an error: a function that can report failure
+  (create, or post or schedule before the work is accepted) fails and returns an error; a void function, a callback
+  (for example with a `NULL` context), a caller bug that breaks the API contract (such as scheduling an item that is
+  already queued) and steps after the work was accepted terminate the process. A static callback passed to another
+  module has a requirement for a `NULL` context, which terminates the process. A void teardown function (destroy,
+  close, deinit, or one that only drains or force-completes) may return when its handle is `NULL`. Apply the choice
+  consistently across the module, and don't report a choice the summary or a design doc states.
+
+  Why: terminating where the caller could recover takes down the process, and failing where no one checks the result
+  hides the bug.
+
+---
+# SRS-RUST-ERRORS
+- Title: Rust: choose error variants by what the caller must do
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  In Rust docs, return a distinct error variant for each terminal condition the caller must tell apart (a corrupt
+  block list, an invalid count, a deleted partition), `Abandoned` only when the outcome is in doubt, and `TimedOut`
+  only when the operation provably didn't complete. Prefer one general variant that carries diagnostic data over
+  several narrow variants the caller handles the same way.
+
+  Why: the variant decides how callers react, so a wrong or vague one makes them retry what can't succeed or fail
+  what could.
+
+---
+# SRS-CONCURRENCY-CONTRACT
+- Title: State the caller-visible concurrency contract
+- Category: Correctness
+- Risk: Medium
+- State: Enabled
+
+  State precisely on which thread and when callbacks run (no hedges such as "possibly"), whether a function can block,
+  which locks it holds or must not be called under (such as the loader lock), reentrancy and deadlock hazards (such
+  as a last-reference dispose running on the worker thread), and what concurrent misuse does. Write it as a
+  requirement when a test can observe it, and in the summary or synopsis otherwise.
+
+  Why: callers write their locking and threading around this contract, and a vague one produces deadlocks and races.
+
+---
+# SRS-BRIEF-PROSE
+- Title: Keep the summary and synopses brief
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Keep the summary to the module's responsibility and the facts its requirements rely on, one short paragraph per
+  topic, and each function's synopsis to one sentence on what the function does (a second short sentence is fine
+  for a callback that says who calls it). Don't repeat in prose what the requirements specify, list parameters or
+  every API name, copy background from the design doc (link to it), or add examples, negative behavior,
+  implementation mechanics, descriptions in terms of the callers, or ticket links. A requirement that would look
+  surprising may get one short clause of reason in the synopsis.
+
+  Why: long prose buries the requirements, and behavior described in both prose and requirements drifts apart.
+
+---
+# SRS-NO-DESIGN-NARRATIVE
+- Title: Keep design narrative out of the requirements doc
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  The summary and synopses say what the module and its functions do, not how or why they came to be: no design
+  rationale, implementation mechanism, layering or dependency notes, metric definitions, legacy or C-equivalent notes,
+  history ("replaced by", "originally"), test strategy, TODO plans, or prose about which items have no requirements
+  and how the doc is organized. In Rust, put such material in the rustdoc of the module or item; in C and C#, leave it
+  out and track TODOs in work items.
+
+  Why: narrative goes stale as the code moves on, and the doc then disagrees with the code.
+
+---
+# SRS-EXPLAIN-NON-OBVIOUS
+- Title: Explain what a reader can't infer
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  When the requirements rely on something a reader can't infer, add a short explanation in the summary, the synopsis
+  or a `Note:`, or link to the source: why a default or constant has its value, how an opaque constant (such as an
+  SDDL string) was built, what an internal object (an event, a thread) is for, how domain concepts relate, what a
+  test hook does, and how to use the API when that isn't obvious.
+
+  Why: an unexplained constant or object gets changed by the next reader who doesn't know why it is there.
+
+---
+# SRS-HANDLE-ORIGIN
+- Title: Say where handles come from and who calls callbacks
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  When the API doesn't show how an item is used, say so in the summary or synopsis: which module creates a handle
+  this module only destroys, which API consumes a handle that has no functions here, and which API a callback is
+  registered with and for what.
+
+  Why: without the connection, readers can't tell how the module is used or when its callbacks run.
+
+---
+# SRS-MATCHES-CODE
+- Title: The requirements match the code
+- Category: Correctness
+- Risk: High
+- State: Enabled
+
+  Every requirement and every statement in the summary and synopses describes what the code does: no preconditions
+  the code never checks, actions it never performs ("and store the result"), or conditions it doesn't have, and no
+  usage or ownership claims that contradict the design. No requirement contradicts another requirement or the summary.
+  When the pull request changes a function's behavior, arguments, constants or algorithm, or removes a state or field,
+  it updates every requirement, synopsis and summary or design statement that the change makes wrong; report those
+  even on lines the pull request didn't change. Fix the doc or the code so they agree. A pull request may add
+  requirements before their implementation; don't report code that doesn't exist yet.
+
+  Why: a requirement that disagrees with the code is implemented and tested wrong by whoever trusts it next.

@@ -1,0 +1,659 @@
+---
+name: srs-conventions
+description: Conventions for SRS requirements docs - the shape and wording of requirements, what not to spec, document layout and SRS IDs.
+applyTo:
+  - "**/devdoc/*_requirements.md"
+  - "**/devdoc/**/*_requirements.md"
+---
+
+# SRS requirements doc conventions
+
+These conventions decide how a requirements doc and its requirements are written. A requirement is one line
+`**SRS_<MODULE>_<DEV>_<NNN>: [** <text> **]**`, and `f` below is the function whose section the requirement is in.
+The judgment rules in [srs_guidelines.md](../../srs-guidelines/reference/srs_guidelines.md) decide whether the
+requirements are right and complete.
+
+Each convention starts with a line of three dashes and its ID. Keep every convention in that form: Agency Review reads
+any other top-level bullet in this file as a rule of its own.
+
+---
+# SRS-SUBJECT
+- Title: Make the function the subject of every "shall"
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Every requirement, including each nested one, reads "`f` shall <action>". The subject is never the object `f`
+  produces, a value, the module, another function, "it", or missing (a bullet that starts with a verb). C# docs may
+  write "the constructor shall". Use "shall" only, not "will", "must" or "should".
+
+  Why: the subject names the function a test calls and the code that carries the `Codes_SRS` marker; any other
+  subject leaves both to guesswork.
+
+---
+# SRS-CONDITION-FIRST
+- Title: Put the condition first
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Write a conditional requirement as "If <condition>, `f` shall ...". Don't start it with "When", "For", "On",
+  "After", "Before" or "Once", and don't put the condition after the action ("`f` shall X if Y", "`f` shall return
+  `Y` while X is in flight", "`f` shall return `Y` for X").
+
+  Why: a condition-first requirement maps to one test's arrange step and one branch in the code; a trailing or
+  event-style condition hides which branch it covers.
+
+---
+# SRS-LEAD
+- Title: Write a shared condition once, as a lead with nested requirements
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  When a condition leads to two or more actions, or two or more requirements share a condition or the start of a
+  compound condition, write the condition once as its own requirement, "If <condition>, then:", and nest one
+  requirement per action or sub-case under it as `- ` list items. A lead holds only its condition and ends with a
+  colon, never with "`f` shall:" or "`f` shall do the following:". Nested requirements don't repeat the lead's
+  condition. A condition with one action stays one requirement: "If <condition>, `f` shall ...".
+
+  Why: a condition repeated in every requirement is hard to follow and drifts when one copy changes, and a lead with
+  a single nested requirement adds an ID with nothing to test.
+
+---
+# SRS-LOOP
+- Title: Write a loop as a lead with one requirement per step
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Write a loop as a lead that is only its header ("For each <item>:", "While <condition>:", "Until <condition>:"),
+  then one nested requirement per step of an iteration: the call with the loop variable, each update and each
+  outcome. Don't fold a loop and its steps into one requirement ("shall repeatedly call `g` to drain ...", "shall
+  collect the names by asking every member").
+
+  Why: a folded loop can't be tagged where each step happens, and its steps can't be tested one at a time.
+
+---
+# SRS-ONE-ACTION
+- Title: One action per requirement
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Give each call, store, state change, release and return its own requirement, including repeated calls to the same
+  function with different arguments; don't chain them as "`f` shall X, Y and Z". Two exceptions: a call shares a
+  requirement with storing or returning what it produces ("`f` shall call `g` with `x` and return its result", "`f`
+  shall call `x_inc_ref` with `a` and store `a` in the context"), and several plain stores into one context are one
+  requirement ("`f` shall store `a`, `b` and `c` in the context"), not one requirement per field. Never put two calls
+  in one requirement, such as an `inc_ref` folded into the requirement for another call.
+
+  Why: each requirement maps to one expected call in a test and one `Codes_SRS` marker in the code; a chained
+  requirement can only be tagged where its first part happens.
+
+---
+# SRS-ONE-OUTCOME
+- Title: One outcome per requirement
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Don't choose between outcomes inside one requirement ("...; otherwise ...", "X if A and Y otherwise", "shall return
+  whether ...", "with `sealed` set to `true` only when ...", or a trailing "when ..." or "starting at `x` when ..."
+  clause that changes the behavior for some inputs). Write one condition-first requirement per outcome. When one side
+  does nothing, spec only the side that acts.
+
+  Why: each outcome needs its own test and its own branch marker; an "otherwise" inside a requirement hides the
+  second one.
+
+---
+# SRS-SEPARATE-RESULT
+- Title: Spec a call and the handling of its result separately
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Write "`f` shall call `g` ..." as one requirement and each outcome as its own requirement right after it ("If `g`
+  fails, `f` shall ...", "If `g` returns `X`, ..."). Don't attach the handling to the call (", and if it fails ...",
+  ", returning `X` if that fails", ", wrapping any error"), and don't branch on the result of a call that no
+  requirement makes ("If the cache has the partition" with no requirement that calls the cache). In C, an attached
+  failure clause that the catch-all covers may be deleted instead of split out (SRS-CATCH-ALL).
+
+  Why: the call and each of its outcomes are separate expectations in tests and separate branches in the code.
+
+---
+# SRS-NESTED-CALL
+- Title: A call whose result feeds another call gets its own requirement first
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Don't hide a call inside another requirement's arguments ("with the result of `g`", "obtain X by calling `g` and
+  pass it to `h`"). Write the inner call as its own requirement first, then the outer call, naming the inner call's
+  result as an argument.
+
+  Why: a hidden call is an expected call in every test, but no requirement says so and no marker shows where it
+  happens.
+
+---
+# SRS-PER-VALUE
+- Title: One requirement per mapped value
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  When `f` maps values, returned variants or errors to outcomes, or branches on them, write one requirement per
+  value ("If `g` returns `A`, `f` shall ..."), then one for every other value ("If `g` returns any other value,
+  ..."). Values with exactly the same outcome may share a requirement ("If `g` returns `A` or `B`, ..."). Don't put a
+  whole mapping in one requirement ("shall map `A` to `B` and `C` to `D`", "shall classify `A` as `Io` and others as
+  `Other`"), and don't write "neither `A` nor `B`" conditions.
+
+  Why: each value is its own test case and its own match arm or branch; a mapping in one requirement hides which
+  values are covered.
+
+---
+# SRS-NO-SEQUENCING
+- Title: No "after", "before" or "then" clauses
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Requirements run in the order they are listed, so don't add sequencing clauses ("After X, ...", "Before starting
+  X, ...", "... after `g` completes", "Once it holds the lock, ...") or "shall then <verb>"; put the requirement at
+  its place in the list instead. "If <condition>, then:" leads are fine.
+
+  Why: a sequencing clause restates the order the list already gives, and it goes wrong when the requirement moves.
+
+---
+# SRS-NO-SELF-CONDITION
+- Title: Don't condition a requirement on the function's own outcome
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Condition requirements on inputs, state or what a callee returns, never on the outcome of `f` itself ("If `f`
+  succeeds, it shall ...", "If `f` returns `X`, ...", "If `f` set a result, ..."). Write success-path actions without
+  a condition, and don't spec result bookkeeping ("shall set the result to `X`", "shall not set a result"): state the
+  outcome itself, such as "shall fail and return `X`" or the callback call with its arguments.
+
+  Why: `f`'s own outcome is what the requirements define, so a condition on it is circular and maps to no branch.
+
+---
+# SRS-RETRY
+- Title: Spec a retry as a lead with back-off, retry and exhausted requirements
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Spec a failure that is retried with a back-off as a lead, "If `g` <fails this way>, then:", with separate nested
+  requirements for the back-off, what is retried, and the outcome when the retries are exhausted. Use the same shape
+  for every such retry in the module. A single retry without a back-off needs no back-off requirement.
+
+  Why: back-off, retry and exhaustion are separate tests; folded into one requirement, the exhausted path is often
+  left untested.
+
+---
+# SRS-SUCCEED-AND-RETURN
+- Title: C and C#: write the success outcome as "shall succeed and return"
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  In C and C# docs, write the success outcome of a function that has failure requirements or can throw as "`f` shall
+  succeed and return <value>", matching "`f` shall fail and return <value>" for its failures. A function that can't
+  fail, such as a property getter, may say "`f` shall return <value>".
+
+  Why: the paired wording makes the success requirement easy to find and to tell from the failure requirements.
+
+---
+# SRS-CATCH-ALL
+- Title: C: one catch-all failure requirement, after the success requirement
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  In C docs, cover failures of the calls `f` makes with one requirement, "If there are any failures, `f` shall fail
+  and return <value>.", as the last requirement of the section, after "`f` shall succeed and return <value>". Don't
+  add an "If `g` fails, `f` shall fail and return <value>" requirement for each call; the failure paths carry the
+  catch-all ID. Keep separate requirements for argument checks and for a failure with a different outcome or an extra
+  action. A state-machine gate that refuses ("If `sm_exec_begin` does not return `SM_EXEC_GRANTED`, `f` shall fail
+  and return ...") may have its own requirement right after the call or be left to the catch-all; don't report
+  either form.
+
+  Why: the negative-tests loop covers every call failure with one test, so per-call failure requirements add IDs that
+  test nothing new, and a catch-all placed before the steps it covers reads as a precondition.
+
+---
+# SRS-REVERSE-CLEANUP
+- Title: Release in reverse order of creation
+- Category: Structure
+- Risk: Low
+- State: Enabled
+
+  List destroy, close and release requirements in the reverse order of the create, open and acquire requirements
+  they undo, matching the failure unwind of the create function.
+
+  Why: releasing in a different order than the code reads as a bug, or hides one, such as a member released after
+  the object that owns it.
+
+---
+# SRS-LOCKS
+- Title: Spec locks as acquire and release steps
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Spec synchronization as steps at each site: "`f` shall acquire <lock>", the requirements that run under it, then
+  "`f` shall release <lock>". Don't write "shall be thread-safe", "shall serialize access" or "while holding the
+  lock", and don't mention a lock only in prose.
+
+  Why: a test can expect a lock call, but not a property; and without the steps, which work runs under the lock is
+  undefined.
+
+---
+# SRS-ARGUMENTS
+- Title: One requirement per argument check
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Write one requirement per argument check at the entry point ("If `a` is `NULL`, `f` shall fail and return ...",
+  "If `size` is `0`, ..."), including arguments that only a later call uses; don't rely on the callee to reject them.
+  Don't combine checks with "or" or commas, even when they share an outcome. In C, return the result enum's
+  invalid-argument value (`*_INVALID_ARG`); when the enum has none, ask to add one rather than reuse another status.
+
+  Why: each argument check is its own test; combined checks can't be tested or tagged one at a time.
+
+---
+# SRS-EVERY-PARAMETER
+- Title: Say what happens to every parameter
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Every parameter of `f` appears in a requirement that says how `f` uses it: passed to a call, stored, returned or
+  ignored. Validating a parameter is not using it. Spec a constructor one stored argument and one created member at
+  a time.
+
+  Why: a parameter that no requirement uses has untested behavior, and tests can't tell which argument a call must
+  receive.
+
+---
+# SRS-METRICS
+- Title: Spec every metric
+- Category: Structure
+- Risk: Low
+- State: Enabled
+
+  Spec each metric `f` emits as its own requirement, "`f` shall emit <metric> with <value> and <dimensions>", on every
+  path that emits it.
+
+  Why: an unspecified metric has no test, so dashboards and alerts break silently when the code changes.
+
+---
+# SRS-CONVERSIONS
+- Title: Rust: spec conversions and meaningful trait impls
+- Category: Structure
+- Risk: Low
+- State: Enabled
+
+  In Rust docs, spec every `From`, `Into` and `TryFrom` impl and every result-mapping function with one requirement
+  per variant mapping, and spec a hand-written `Debug` or `Display` whose output callers rely on.
+
+  Why: conversions decide which error callers see, and an unspecified mapping changes without a failing test.
+
+---
+# SRS-PAIRED-CALLS
+- Title: Spec both halves of a paired call
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  When `f` calls a begin, acquire, create or open function, also spec the matching end, release, destroy or close
+  call `f` makes on the success path.
+
+  Why: a missing end call is a leak or a stuck state machine that no test checks for.
+
+---
+# SRS-NO-HELPER-SECTIONS
+- Title: No sections or requirements for private helpers
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Don't give private, static or internal helper functions their own section or IDs, and don't write "`f` shall call
+  <helper>". Spec what the helper does (its calls to other modules and its outcomes) under each function that uses it,
+  repeating the requirements, or move a large helper into its own module with its own doc and mock it. In Rust, a
+  trait impl on a private type is a helper even when it is handed to another module (such as a task provider): spec
+  its effects under the public function that schedules it. C static callbacks passed to other modules keep their own
+  `internal_*` sections.
+
+  Why: a test can't expect a call to a private helper, so a requirement written in terms of one can't be tested, and
+  what the helper does goes unspecified for each caller.
+
+---
+# SRS-NO-NEGATIVE
+- Title: Spec what happens, not what doesn't
+- Category: Structure
+- Risk: Low
+- State: Enabled
+
+  Don't write requirements or clauses for actions `f` doesn't take ("shall not call `g`", "shall skip", "without
+  allocating", "and shall not update the cache"), and don't list in prose what the module doesn't do. On a path where
+  nothing happens, spec what `f` does instead, such as its return, or nothing.
+
+  Why: absence is already implied by the requirements that list what each path does, and a list of non-actions is
+  never complete.
+
+---
+# SRS-NO-LOGGING
+- Title: Don't spec logging
+- Category: Structure
+- Risk: Low
+- State: Enabled
+
+  Don't write requirements or clauses that say `f` logs ("shall log ...", "shall log an error and return"), and don't
+  quote log text. Spec the observable outcome only; if a branch only logs, spec its outcome or nothing.
+
+  Why: tests don't assert log output, so a logging requirement can't be tested, and log text changes freely.
+
+---
+# SRS-NO-BEHAVIORLESS-ITEMS
+- Title: No requirements for items without behavior
+- Category: Structure
+- Risk: Low
+- State: Enabled
+
+  Don't write requirements, sections or docs for items with no behavior of their own: trait declarations (spec the
+  implementation), header-only enums and constants, P/Invoke or attribute metadata, generated getters, derives, and
+  vendored third-party code. In C#, a requirement that a class implements an interface it is used through (such as a
+  COM interface) is fine, one per interface.
+
+  Why: these requirements have nothing to test, so they become markers on declarations or tests that check the
+  compiler.
+
+---
+# SRS-NO-MAY-BE-NULL
+- Title: No "may be NULL" requirements
+- Category: Structure
+- Risk: Low
+- State: Enabled
+
+  Don't write a requirement that only says an argument "may be", "can be" or "is allowed to be" `NULL`. Spec what `f`
+  does when it is `NULL`, or nothing.
+
+  Why: a "may be NULL" requirement states no behavior, so it has no test and no code to tag.
+
+---
+# SRS-EXACT-NAMES
+- Title: Use the code's exact names
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Refer to every parameter, type, function, constant, metric, enum value, error and state of the code by its exact
+  name, in backticks: parameter names from the signature (not internal fields or local casts), and in every condition
+  on what a callee returns, the exact variant or value ("If `g` returns `ReadError::NotFound`", not "If the block is
+  not found", "If `g` reports X" or "If `g` returns an invalid-offset error"). Don't invent identifiers, and don't use
+  generic references such as "the context" when the code has a type or parameter name for it, or "any resources it
+  holds". State kept in a module's private context may be described in words ("an indication in the download context
+  that a retry was attempted").
+
+  Why: a paraphrase leaves the test author to guess which value to return from a mock or assert, and goes stale
+  silently when the code renames the item.
+
+---
+# SRS-BACKTICKS
+- Title: Backtick identifiers and literals
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Put every identifier and literal (`true`, `false`, `NULL`, numbers) in backticks, and string literals in double
+  quotes inside backticks (`"local"`).
+
+  Why: without backticks, readers can't tell identifiers and literals from prose, or a string value from a name.
+
+---
+# SRS-VOCABULARY
+- Title: Use the standard spec phrasing
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Use the phrasing other specs use: "shall store" (not "remember" or "hold"); "return `E` with `a` and `b`" (not
+  "carrying"); "If `g` fails" (not "If `g` returns a non-OK result"); and name dependencies by their role (not
+  "injected").
+
+  Why: the same behavior worded differently in two docs reads as a different behavior.
+
+---
+# SRS-RUST-NAMES
+- Title: Rust: name trait methods plainly
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  In Rust docs, name a trait method or conversion by its plain name with its type in prose ("`to_operation_result`
+  for `AllocateBlockLogicalError`"), not with the fully qualified `<T as Trait>::method` syntax.
+
+  Why: the qualified syntax is hard to read and to search for, and the plain name says the same.
+
+---
+# SRS-ASCII
+- Title: ASCII-only text
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Write requirements docs in ASCII. Use words instead of arrows, em-dashes, curly quotes and other symbols ("`A` maps
+  to `B`").
+
+  Why: non-ASCII characters show as "?" or garbled text in many diff tools and terminals, and they break the exact
+  text match between requirements and their markers.
+
+---
+# SRS-DOC-TITLE
+- Title: Title, then a short summary
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Start the doc with one `#` title that names the module and says "requirements" (no `===` underline), then a
+  summary of one to three sentences of what the module does, before "## Exposed API".
+
+  Why: the title and summary tell readers which module the doc specifies and what it is for before they read the API.
+
+---
+# SRS-MODULE-DOC
+- Title: One doc per module, named after the module
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Each module has its own `<module>_requirements.md` at the devdoc path that mirrors its source path, and uses the
+  same module name in the filename, the title, the SRS ID prefix and the code (in Rust, the leaf module's name,
+  without the parent's prefix unless it's needed). Don't spec several modules in one doc, refer to a module by its
+  source file name (`foo.c`), or spec a type outside the doc of the module that owns it; move requirements when the
+  code moves.
+
+  Why: readers and the traceability tools find a module's requirements by its name and path; a doc that covers
+  several modules, or a type specified elsewhere, gets missed when that code changes.
+
+---
+# SRS-EXPOSED-API
+- Title: The Exposed API matches the code exactly
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  "## Exposed API" is one code block that matches the header (C) or source (Rust, C#) exactly: every declaration the
+  module exposes (in Rust, including `pub(crate)` items) with its full signature, parameter names, return type, enum
+  values, fields, generic bounds and, in Rust, `#[derive(...)]` attributes. Format it as the language's formatter
+  would. Update it in the change that changes the code. No `use` lines, placeholders, or declarations the code
+  doesn't have.
+
+  Why: readers take the Exposed API as the module's contract; a stale or partial copy misstates it.
+
+---
+# SRS-SECTIONS
+- Title: One section per item, in Exposed API order
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Give each function, method, property, trait impl and callback passed to another module its own `###` section, in
+  Exposed API order, headed by its name (`### Type::method` for a method) with no annotations such as
+  "(crate-internal)". Every section's item is in the Exposed API, except C static callbacks passed to other modules,
+  whose sections follow the exposed functions. Every Exposed API item with behavior has a section; an item that isn't
+  implemented yet gets a placeholder section. Don't put several functions in one section or group requirements by
+  concept.
+
+  Why: readers find a function's behavior under its name; requirements grouped by concept or shared between functions
+  can't be traced to the code that implements them.
+
+---
+# SRS-SECTION-LAYOUT
+- Title: Signature, then a one-sentence synopsis, then the requirements
+- Category: Structure
+- Risk: Low
+- State: Enabled
+
+  Each function section, including internal callbacks and trait methods, starts with a code block holding the
+  function's exact signature, then a synopsis of what the function does, then its requirements. Don't delete a
+  synopsis when rewriting the requirements. (How long the synopsis may be is SRS-BRIEF-PROSE in the srs-guidelines
+  skill; don't report its length here.)
+
+  Why: the signature gives the names the requirements use, and the synopsis tells readers what the function is for
+  before the details.
+
+---
+# SRS-PLACEMENT
+- Title: Put each requirement where the behavior happens
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Put each requirement in the section, and the state or branch, whose code performs it, and repeat it in each place
+  the behavior happens. Don't put requirements in the summary, at the top of the file, in another function's section,
+  in a concept section ("Certificate refresh logic"), in a trailing catch-all ("Each transition below that sets the
+  state to `Done` ..."), or in a detached "When <event>, `f` shall ..." requirement.
+
+  Why: a requirement away from its code path can't be tagged where the behavior happens, and readers miss it when
+  they read the function.
+
+---
+# SRS-STATE-MACHINE
+- Title: Spec a state machine one state at a time
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  When a function is a state machine, give each state its own `####` section that starts with the lead "If the state
+  is `X`:" (or "..., then:"), and spec every transition as a requirement that names the next state.
+
+  Why: per-state sections mirror the match arms, so each transition has a place, a test and a marker.
+
+---
+# SRS-SPEC-AREA
+- Title: Only headings, signatures, synopses and requirements below the Exposed API
+- Category: Structure
+- Risk: Low
+- State: Enabled
+
+  After the Exposed API block, the doc holds only function sections: headings, signature blocks, synopses,
+  requirements and `Note:` lines. Don't add prose paragraphs, definitions or sub-headings between requirements; put
+  module-wide prose in the summary at the top. A one-line link to another doc for reused types is fine.
+
+  Why: prose between requirements hides normative statements among explanations and splits the requirements of one
+  function.
+
+---
+# SRS-NOTES
+- Title: Keep notes and rationale out of the requirement text
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  A requirement ends at its call or outcome: no clause that says what the call achieves or why ("shall call
+  `sm_close_begin` to wait for ...", "to stop the timer", "so that ...", "because ..."), and no parenthetical or dashed
+  asides or restated invariants inside the `**SRS_...: [** ... **]**` text or after its closing `**]**`; check every
+  "shall call `g` to ...". A
+  clause that names what the call outputs ("to get its size", "and store the result in `x`") is fine. Put a note
+  about one function on a `Note:` line after its synopsis or requirement, and a module-wide invariant once in the
+  summary.
+
+  Why: the requirement text is copied into every marker and test, so a clause that isn't behavior is copied as well
+  and goes stale in all of them.
+
+---
+# SRS-IDS
+- Title: Every normative statement is a requirement with an ID
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Every statement of required behavior, including "If ..., then:" and "For each ...:" leads, is a requirement with
+  its own SRS ID. Don't leave "shall" statements, untagged leads or behavior in synopses and notes. Write synopses in
+  the present tense ("`f` creates ...", not "`f` shall create ...").
+
+  Why: a statement without an ID has no marker and no test, so the traceability check can't see that it's missing.
+
+---
+# SRS-ONE-LINE
+- Title: One line per requirement, with a blank line between requirements
+- Category: Readability
+- Risk: Low
+- State: Enabled
+
+  Write each requirement on one line, with no hard wraps inside its brackets, and separate requirements, including
+  nested ones, with a blank line.
+
+  Why: markdown merges requirements that aren't separated by a blank line into one paragraph, and the traceability
+  tools compare a requirement's text line by line.
+
+---
+# SRS-SELF-CONTAINED
+- Title: No cross-references between requirements
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Each requirement states its behavior in full. Don't refer to other SRS IDs, sections or functions ("as in
+  `42_042`", "the same way as `g` does", "(see Failing a sequence number)", "shall proceed as if `g` had returned
+  ..."); repeat the requirements under new IDs, or name the call if the behavior is a call. In C, a destroy
+  function's implicit close may be "`x_destroy` shall behave as if `x_close` was called".
+
+  Why: a cross-reference can't be tested on its own and silently changes meaning when the referenced requirement
+  changes.
+
+---
+# SRS-AUTHOR-ID
+- Title: New requirements use the author's developer number
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  New requirements, and requirements whose behavior changes, use the developer number of the person driving the
+  change, from `deps/c-build-tools/dev/developer_numbers.md`: not `88` (the fallback when no one can be asked), not
+  `66`, not a number that isn't in the list, and not a neighbouring requirement's number. When the list has the pull
+  request's author, any other number for a new requirement is a violation. Report it once per doc, listing the
+  requirements that use the wrong number.
+
+  Why: the developer number tells readers who to ask about a requirement and keeps two authors' new IDs from
+  colliding.
+
+---
+# SRS-ID-STABILITY
+- Title: Keep IDs stable and number new ones per author
+- Category: Structure
+- Risk: Medium
+- State: Enabled
+
+  Keep the ID of a requirement whose behavior doesn't change, even when it is reworded or moved, and never renumber
+  requirements to restore their order. Give a requirement a new ID when its behavior changes. Number a new requirement
+  one past the highest existing ID with the same developer number in the module, starting at `001`. A new doc may
+  reserve one range per state or section (`010`, `020`, ...).
+
+  Why: markers and tests in the code refer to the ID, so a renumbered requirement breaks or silently retargets them,
+  and a reused ID makes old markers claim new behavior.
