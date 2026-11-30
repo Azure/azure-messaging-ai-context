@@ -553,9 +553,9 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   After the Exposed API block, the doc holds only function sections: headings, signature blocks, synopses,
-  requirements and `Note:` lines. A heading that groups the sections of C static callbacks (such as
-  "## Static functions") is fine. Don't add prose paragraphs, definitions or sub-headings between requirements; put
-  module-wide prose before the Exposed API. A one-line link to another doc for reused types is fine.
+  requirements and `Note:` lines, plus a heading such as "Static functions" over the sections of C static callbacks.
+  Don't add prose paragraphs, definitions or sub-headings between requirements; put module-wide prose before the
+  Exposed API. A one-line link to another doc for reused types is fine.
 
   Why: prose between requirements hides normative statements among explanations and splits the requirements of one
   function.

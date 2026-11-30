@@ -45,9 +45,9 @@ top-level bullet in this file as a rule of its own.
   comes from ("the `cancellationToken` passed to the constructor", "the context returned by `g`"), including sizes,
   timeouts, values obtained earlier such as config values, and correlation ids. The module's own single member
   handle, such as its state machine, tracker or lock, may stay implicit, and so may a name used only for logging
-  (such as the name passed to `sm_create`). State the arguments in the requirement that
-  makes the call, not in a separate "shall pass `x` to `g`" requirement. When `f` returns a callee's result, say so:
-  "shall return the result of `g`".
+  (such as the name passed to `sm_create`). State the arguments in the requirement that makes the call, not in a
+  separate "shall pass `x` to `g`" requirement. When `f` returns a callee's result, say so: "shall return the result
+  of `g`".
 
   Why: a test checks every argument of an expected call, so an argument the requirement leaves out is untested or
   guessed.
@@ -74,10 +74,9 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Describe what the module does at its own layer: name values by what they are ("the cached epoch", not "the starting
-  epoch") and operations by the module's real action ("a build slot was acquired", not "the build was started";
-  "allocate", not "create"; "close", not "cancel"). Drop qualifiers that don't always hold, concepts the module
-  doesn't know, and misused jargon such as "sentinel".
+  Describe what the module does at its own layer, with words that match the code: name each value and operation by
+  what the code actually does with it (for example "allocates" when it only reserves memory, not "creates"). Drop
+  qualifiers that don't always hold, and terms for concepts the module doesn't know about.
 
   Why: a term that describes a different action makes readers and test authors assume behavior the module doesn't
   have.
@@ -147,9 +146,9 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  Use one term for each concept in function names, prose and requirements (don't mix "enter", "start" and "begin",
-  or call a cache a "pool manager"), and distinct terms for distinct concepts. Give the same value the same name in
-  symmetric requirements, and prefer a short name ("the cache") over a long phrase repeated in every requirement.
+  Use one term for each concept in function names, prose and requirements (don't mix "enter", "start" and "begin"
+  for the same step), and distinct terms for distinct concepts. Give the same value the same name in symmetric
+  requirements, and prefer a short name ("the cache") over a long phrase repeated in every requirement.
 
   Why: two terms for one concept read as two concepts, and readers look for a difference that isn't there.
 
@@ -191,10 +190,9 @@ top-level bullet in this file as a rule of its own.
   Write sibling conditions so every input has exactly one specified outcome: phrase a condition to cover all the
   remaining values ("is not `0`" rather than "is `1`" or "was already `1`"; check each equality condition on a flag,
   counter or return value, and never propose a narrower one), make overlapping conditions exclusive or list them in
-  the
-  order the code evaluates them, and qualify the success requirement when a failure requirement covers part of its
-  inputs, unless its wording already excludes them. Overlapping conditions with the same outcome, or listed in the
-  order the code evaluates them, are fine.
+  the order the code evaluates them, and qualify the success requirement when a failure requirement covers part of
+  its inputs, unless its wording already excludes them. Overlapping conditions with the same outcome, or listed in
+  the order the code evaluates them, are fine.
 
   Why: overlapping or incomplete conditions leave some inputs with two specified outcomes, or none.
 
@@ -251,13 +249,15 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Don't write requirements for private state or bookkeeping that a test can't observe through the API: setting
-  internal state variables (state set to `CREATED`), casting `context`, initializing locals, or which field a value
-  is read from. Spec the observable call or result instead, such as "shall call `sm_fault`". Storing arguments in a
-  context for a later callback is fine (SRS-ONE-ACTION), and so is setting a field that a later requirement's
-  condition reads (SRS-PRODUCING-STEPS).
+  Requirements may spec private state that other requirements depend on ("`f` shall set the state to `A`", and in
+  another function "If the state is `A`, ..."), but tests check that state through the behavior that depends on it,
+  never by inspecting it. Don't write requirements for bookkeeping that no other requirement depends on and no test
+  can observe through the API: casting `context`, initializing locals, or which field a value is read from. Spec the
+  observable call or result instead, such as "shall call `sm_fault`". Storing arguments in a context for a later
+  callback is fine (SRS-ONE-ACTION).
 
-  Why: a test can't check private state, so the requirement is either untested or forces tests to inspect internals.
+  Why: bookkeeping that nothing depends on can't be tested, so the requirement is either untested or forces tests to
+  inspect internals.
 
 ---
 # SRS-NO-UNREACHABLE
@@ -281,8 +281,10 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  Don't keep two requirements in one function that specify the same call, outcome or case; delete or merge the copy.
-  A requirement that applies on both the success and the failure path covers both; don't add a copy for one path.
+  Don't keep two requirements that specify the same behavior on the same path: for example, a requirement that
+  applies on both the success and the failure path, plus a copy of it for one of those paths. Delete or merge the
+  copy. The same action under different conditions is not a duplicate: each branch that calls the callback with `X`
+  has its own requirement.
 
   Why: duplicate requirements split the markers and tests of one behavior and drift apart when one copy changes.
 
@@ -333,7 +335,8 @@ top-level bullet in this file as a rule of its own.
 
   When the same calls and error mappings are specified in many functions, consider moving them into their own
   mockable module with its own requirements, so each caller needs only "`f` shall call `X::y` ..." and "If `X::y`
-  fails, `f` shall ...".
+  fails, `f` shall ...". This follows the single responsibility principle: each module does one job, and its
+  requirements say only that.
 
   Why: the same block of requirements in many functions must be changed in all of them, and their tests repeat the
   same setup.
@@ -346,8 +349,9 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   For every conditional requirement, also spec what happens when the condition doesn't hold, and for each case it
-  covers (empty and not empty, already present and absent, the excluded return value, combinations of flags), even
-  when the answer is "shall return `NULL`" or "shall return".
+  covers (empty and not empty, already present and absent, the excluded return value, combinations of flags), when
+  that side has an outcome of its own, such as a different return value or call. When the other side only skips what
+  the requirement does ("If `x`, `f` shall call `g`" with nothing otherwise), it needs no requirement.
 
   Why: the unspecified side is still a branch in the code, with no test that says what it should do.
 
@@ -413,9 +417,9 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   When a requirement sets a result, state or output parameter that carries data, give the value of every field it
-  carries (such as the `sealed` flag of `Done`) and of each output parameter on every path, including `NULL` when it
-  isn't set. Every variant of an error or result enum in the Exposed API is returned by at least one requirement that
-  states when.
+  carries (for a result with a status and a flag, both) and of each output parameter on every path, including `NULL`
+  when it isn't set. Every variant of an error or result enum in the Exposed API is returned by at least one
+  requirement that states when.
 
   Why: an output whose value isn't specified on some path is undefined to callers, and a variant no requirement
   returns is dead or untested.
@@ -469,36 +473,33 @@ top-level bullet in this file as a rule of its own.
 
 ---
 # SRS-BRIEF-PROSE
-- Title: Keep the summary and synopses brief
+- Title: Keep synopses brief, and design prose before the Exposed API
 - Category: Readability
 - Risk: Low
 - State: Enabled
 
-  Keep the summary to the module's responsibility and the facts its requirements rely on, one short paragraph per
-  topic, and each function's synopsis to one sentence on what the function does (a second short sentence is fine
-  for a callback that says who calls it). Don't repeat in prose what the requirements specify, list parameters or
-  every API name, copy background from the design doc (link to it), or add examples, negative behavior,
-  implementation mechanics, descriptions in terms of the callers, or ticket links. A requirement that would look
-  surprising may get one short clause of reason in the synopsis. A section for a macro that generates functions may
-  hold usage notes and a one-line example, and prose that states a lifetime or concurrency contract stays.
+  Keep each function's synopsis to what the function does: one sentence is best, and two or three short sentences
+  are fine. Don't repeat in a synopsis what the requirements specify, list parameters, or add examples, negative
+  behavior, implementation mechanics, descriptions in terms of the callers, or ticket links. A requirement that would
+  look surprising may get one short clause of reason in the synopsis, and a section for a macro that generates
+  functions may hold usage notes and a one-line example. Longer prose about the module, such as design notes, state
+  machines and flows, belongs before the Exposed API, where it may be as long as it needs; don't report its length.
 
-  Why: long prose buries the requirements, and behavior described in both prose and requirements drifts apart.
+  Why: long synopses bury the requirements, and behavior described in both prose and requirements drifts apart.
 
 ---
 # SRS-NO-DESIGN-NARRATIVE
-- Title: Keep design narrative out of the requirements doc
+- Title: Keep history and plans out of the requirements doc
 - Category: Readability
 - Risk: Low
 - State: Enabled
 
-  The summary and synopses say what the module and its functions do, not how or why they came to be: no design
-  rationale, implementation mechanism, layering or dependency notes, metric definitions, legacy or C-equivalent notes,
-  history ("replaced by", "originally"), test strategy, TODO plans, or prose about which items have no requirements
-  and how the doc is organized. A short paragraph on a dependency the requirements rely on, such as the state machine
-  that gates every operation, is fine. In Rust, put such material in the rustdoc of the module or item; in C and C#,
-  leave it out and track TODOs in work items.
+  The doc describes the module as it is: no history ("replaced by", "originally", legacy or C-equivalent notes),
+  test strategy, TODO plans (track them in work items), or prose about which items have no requirements and how the
+  doc is organized. Design notes about how the module works are fine before the Exposed API, but not in synopses or
+  requirements. In Rust docs, don't repeat what the module's rustdoc already says.
 
-  Why: narrative goes stale as the code moves on, and the doc then disagrees with the code.
+  Why: history and plans go stale as the code moves on, and the doc then disagrees with the code.
 
 ---
 # SRS-EXPLAIN-NON-OBVIOUS

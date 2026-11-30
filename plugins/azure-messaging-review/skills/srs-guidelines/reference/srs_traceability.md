@@ -30,15 +30,14 @@ top-level bullet in this file as a rule of its own.
   adds or changes in a specified module has a requirement and a `Codes_SRS` marker; check the code, not only the
   tests. This includes disposed-flag and `NULL` guards, C# `Dispose(bool)` and `IDisposable.Dispose` wrappers and
   `GC.SuppressFinalize`, catch blocks that swallow or rethrow, and the branches of private helpers (specified under
-  each caller). A test carries the `Tests_SRS` tag
-  of each requirement it is written to verify, by arranging that branch or asserting that behavior; a test that only
-  expects a call through a shared setup helper doesn't need the tag when another test carries it. Code with no
-  marker, and a test tagged only with
-  loosely related IDs, mean a requirement is missing: ask for the requirement, or for removing the code if it isn't
-  needed, not for tagging the test with the nearest existing ID. A private helper's behavior is specified under the
-  public function that calls it (SRS-NO-HELPER-SECTIONS), so don't ask for requirements of the helper itself. Don't
-  report placeholder code (`todo!()`, stubs), defensive branches that can't be reached (SRS-NO-UNREACHABLE), or
-  trivial trait impls with no behavior of their own, such as a `Clone` that clones its fields.
+  each caller). A test carries the `Tests_SRS` tag of each requirement it is written to verify, by arranging that
+  branch or asserting that behavior; a test that only expects a call through a shared setup helper doesn't need the
+  tag when another test carries it. Code with no marker, and a test tagged only with loosely related IDs, mean a
+  requirement is missing: ask for the requirement, or for removing the code if it isn't needed, not for tagging the
+  test with the nearest existing ID. A private helper's behavior is specified under the public function that calls
+  it (SRS-NO-HELPER-SECTIONS), so don't ask for requirements of the helper itself. Don't report placeholder code
+  (`todo!()`, stubs), defensive branches that can't be reached (SRS-NO-UNREACHABLE), or trivial trait impls with no
+  behavior of their own, such as a `Clone` that clones its fields.
 
   Why: behavior with no requirement has no agreed outcome and no test that guards it.
 
