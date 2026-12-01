@@ -87,11 +87,12 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Give each call, store, state change, release and return its own requirement, including repeated calls to the same
-  function with different arguments; don't chain them as "`f` shall X, Y and Z". Two exceptions: a call shares a
+  function with different arguments; don't chain them as "`f` shall X, Y and Z". Three exceptions: a call shares a
   requirement with storing or returning what it produces ("`f` shall call `g` with `x` and return its result", "`f`
-  shall call `x_inc_ref` with `a` and store `a` in the context"), and several plain stores into one context may share
-  one requirement ("`f` shall store `a`, `b` and `c` in the context"). Never put two calls in one requirement, such as
-  an `inc_ref` folded into the requirement for another call.
+  shall call `x_inc_ref` with `a` and store `a` in the context"), several plain stores into one context may share one
+  requirement ("`f` shall store `a`, `b` and `c` in the context"), and on a path that returns early after one action,
+  the return may join that action ("`f` shall call `callback` with `context` and return `0`"). Never put
+  two calls in one requirement, such as an `inc_ref` folded into the requirement for another call.
 
   Why: each requirement maps to one expected call in a test and one `Codes_SRS` marker in the code; a chained
   requirement can only be tagged where its first part happens.
@@ -194,7 +195,8 @@ any other top-level bullet in this file as a rule of its own.
 
   In C and C# docs, write the success outcome of a function that returns a value and has failure requirements or can
   throw as "`f` shall succeed and return <value>", matching "`f` shall fail and return <value>" for its failures. A
-  function that can't fail, such as a property getter, may say "`f` shall return <value>". A function that returns
+  function that can't fail, such as a property getter, may say "`f` shall return <value>", and a path that returns early
+  after one action may end that action's requirement with "and return <value>" (SRS-ONE-ACTION). A function that returns
   nothing, and a constructor, spec their failures ("`f` shall throw `ArgumentNullException`", "`f` shall terminate the
   process") and leave their success implied.
 
@@ -259,11 +261,14 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Write one requirement per argument check at the entry point ("If `a` is `NULL` then `f` shall fail and return ...",
-  "If `size` is `0` then ..."). Don't combine checks with "or" or commas, even when they share an outcome. In C, when
-  the result enum has an invalid-argument value (such as `*_INVALID_ARG` or `*_INVALID_ARGS`), argument checks return
-  it.
+  "If `size` is `0` then ..."). Don't combine checks of different arguments or fields with "or" or commas, even when
+  they share an outcome ("If `a` is `NULL` or `b` is `NULL`" is two requirements). Checks that together say one item is
+  absent or empty, with exactly the same outcome, may share a requirement: "If `key` is `NULL` or empty then ...", "If
+  the `items` field of `payloads` is `NULL` or its `item_count` is `0` then ...". In C, when the result enum has an
+  invalid-argument value (such as `*_INVALID_ARG` or `*_INVALID_ARGS`), argument checks return it.
 
-  Why: each argument check is its own test; combined checks can't be tested or tagged one at a time.
+  Why: each argument check is its own test; checks of different arguments combined can't be tested or tagged one at a
+  time, while an "absent or empty" requirement gets a test for each form, sharing its tag.
 
 ---
 # SRS-EVERY-PARAMETER

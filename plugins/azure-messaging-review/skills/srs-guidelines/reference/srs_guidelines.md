@@ -171,12 +171,11 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Write one requirement per independent condition or failure point, placed after the step that produces it; don't
-  join independent conditions with "or" or hide them under one umbrella condition ("does not start the open or
-  completes with `false`", "fails" for different failure points). In C, failures of calls that only make `f` fail the
-  same way share the catch-all requirement instead (SRS-CATCH-ALL). Merge cases only when they are values of one
-  thing with exactly the same outcome: "If `r` is `A`, `B` or `C` then `f` shall ...". Argument checks always get one
-  requirement each (SRS-ARGUMENTS).
+  Write one requirement per independent condition or failure point, placed after the step that produces it; don't join
+  independent conditions with "or" or hide them under one umbrella condition ("does not start the open or completes with
+  `false`", "fails" for different failure points). In C, failures of calls that only make `f` fail the same way share
+  the catch-all requirement instead (SRS-CATCH-ALL). Merge cases only when they are values of one thing with exactly the
+  same outcome: "If `r` is `A`, `B` or `C` then `f` shall ...". Argument checks follow SRS-ARGUMENTS.
 
   Why: independent cases are separate tests and separate branches; one requirement for both gets one test.
 
@@ -433,9 +432,10 @@ top-level bullet in this file as a rule of its own.
 
   When a requirement sets a result, state or output parameter that carries data, give the value of every field it
   carries (for a result with a status and a flag, both), and the value of each output parameter on every path where the
-  API promises one; out arguments on failure paths stay unspecified (SRS-NO-IMPLIED). Every variant of an error or
-  result enum in the Exposed API that this module can produce comes from at least one requirement that states when,
-  through the channel the module uses (its return value or a callback's result).
+  API promises one (an empty array or list may be stated as "no <items>"); out arguments on failure paths stay
+  unspecified (SRS-NO-IMPLIED). Every variant of an error or result enum in the Exposed API that this module can produce
+  comes from at least one requirement that states when, through the channel the module uses (its return value or a
+  callback's result).
 
   Why: an output whose value isn't specified on some path is undefined to callers, and a variant no requirement
   returns is dead or untested.
