@@ -45,9 +45,10 @@ top-level bullet in this file as a rule of its own.
   When a requirement names a call or returns a value, give every argument a test must check and where each value comes
   from ("the `cancellationToken` passed to the constructor", "the context returned by `g`"), including timeouts, values
   obtained earlier such as config values, and correlation ids. The size of an allocation, the module's own single member
-  handle (such as its state machine, tracker or lock), and a name used only for logging (such as the name passed to
-  `sm_create`) may stay implicit. State the arguments in the requirement that makes the call, not in a separate "shall
-  pass `x` to `g`" requirement. When `f` returns a callee's result, say so: "shall return the result of `g`".
+  handle (such as its state machine, tracker, lock, or the object it wraps), and a name used only for logging or latency
+  tracking (such as the name passed to `sm_create`) may stay implicit. State the arguments in the requirement that makes
+  the call, not in a separate "shall pass `x` to `g`" requirement. When `f` returns a callee's result, say so: "shall
+  return the result of `g`".
 
   Why: a test checks every argument of an expected call, so an argument the requirement leaves out is untested or
   guessed.
@@ -234,12 +235,13 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  On a failure path, don't spec routine cleanup: freeing temporaries, releasing local references, or undoing earlier
-  steps one by one. Do spec an unwind that callers or tests depend on, such as releasing a lock, ending a state
-  machine operation (`sm_open_end` with `false`) or closing what `f` opened, under one lead after the steps it
-  undoes: "If there are any failures after `g`, then:". An unwind of a single step is one requirement instead ("If
-  there are any failures after `g` then `f` shall ..."), as SRS-LEAD says. Releases on the success path follow
-  SRS-PAIRED-CALLS.
+  On a path where `f` fails, don't spec routine cleanup: freeing temporaries, releasing local references, or undoing
+  earlier steps one by one. A release on a path where `f` goes on, such as for a failed item of a batch that still
+  succeeds, is a step with its own requirement. Do spec an unwind that callers or tests depend on, such as releasing a
+  lock, ending a state machine operation (`sm_open_end` with `false`) or closing what `f` opened, under one lead after
+  the steps it undoes: "If there are any failures after `g`, then:". An unwind of a single step is one requirement
+  instead ("If there are any failures after `g` then `f` shall ..."), as SRS-LEAD says. Releases on the success path
+  follow SRS-PAIRED-CALLS.
 
   Why: leak checking already covers routine frees, so requirements for them only add noise; a missed lock release or
   state machine end, though, leaves the module unusable, and that needs a test.
@@ -253,10 +255,11 @@ top-level bullet in this file as a rule of its own.
 
   Requirements may spec private state that other requirements depend on ("`f` shall set the state to `A`", and in
   another function "If the state is `A` then ..."), but tests check that state through the behavior that depends on it,
-  never by inspecting it. Don't write requirements for bookkeeping that no other requirement depends on and no test
-  can observe through the API: casting `context`, initializing locals, or which field a value is read from. Spec the
-  observable call or result instead, such as "shall call `sm_fault`". Storing arguments in a context for a later
-  callback is fine (SRS-ONE-ACTION).
+  never by inspecting it. Don't write requirements for bookkeeping that no other requirement depends on and no test can
+  observe through the API: casting `context`, initializing or accumulating a local (name the computed value where it is
+  used instead, such as "the sum of the sizes of `payloads`"), or which field a value is read from. Spec the observable
+  call or result instead, such as "shall call `sm_fault`". Storing arguments in a context for a later callback is fine
+  (SRS-ONE-ACTION).
 
   Why: bookkeeping that nothing depends on can't be tested, so the requirement is either untested or forces tests to
   inspect internals.
@@ -384,8 +387,9 @@ top-level bullet in this file as a rule of its own.
 
   Spec every step that produces something a later requirement uses: allocating a context, the call whose result a later
   requirement branches on, the conversion that feeds a later argument, the code that sets a flag later requirements
-  test. No requirement may use a value that `f` produces unless an earlier requirement produces it; parameters,
-  constants, and state that other functions set may be named directly.
+  test. A value computed from inputs, such as a sum, is named where it is used, not built up step by step. No
+  requirement may use a value that `f` produces unless an earlier requirement produces it; parameters, constants, and
+  state that other functions set may be named directly.
 
   Why: a requirement that uses a value nothing produces can't be implemented or tested from the doc.
 
@@ -396,9 +400,11 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  For every call that can fail or throw, spec what `f` then does: propagate the error, catch it and continue, or map
-  it to its own error, and word it explicitly ("shall catch the exception and continue"). In C, the catch-all failure
-  requirement covers calls whose failure only makes `f` fail.
+  For every call that can fail or throw, spec what `f` then does: propagate the error, catch it and continue, or map it
+  to its own error, and word it explicitly ("shall catch the exception and continue"). In C, the catch-all failure
+  requirement covers calls whose failure only makes `f` fail. In C#, spec the exceptions `f` catches, throws, translates
+  or rethrows after cleanup; an exception that `f` doesn't handle, such as `OutOfMemoryException`, just propagates and
+  needs no requirement.
 
   Why: an unspecified failure path gets whatever the code happens to do, and no test checks it.
 
@@ -410,10 +416,11 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Spec each release that SRS-ROUTINE-CLEANUP and SRS-PAIRED-CALLS call for in the function that performs it, and say
-  whether freeing a container also releases its contents. Describe a hand-off to another function in a `Note:`, and add
-  a `Note:` when a path intentionally leaks. A ref-counted object's dispose only releases what the object holds, because
-  its single owner closes it before releasing the last reference; don't spec such a dispose that closes "in case it is
-  not closed". An owning C# `Dispose` that closes what it holds is fine.
+  whether freeing a container also releases its contents. Describe a hand-off to another function in a one-line `Note:`
+  that names the function that releases it, and add a `Note:` when a path intentionally leaks. A ref-counted object's
+  dispose only releases what the object holds, because its single owner closes it before releasing the last reference;
+  don't spec such a dispose that closes "in case it is not closed". An owning C# `Dispose` that closes what it holds is
+  fine.
 
   Why: ownership that the requirements don't state is where leaks and double frees come from.
 
@@ -443,12 +450,12 @@ top-level bullet in this file as a rule of its own.
   In C docs, choose failure behavior by whether the error can be reported. A function that can report failure (create,
   or post or schedule before the work is accepted) fails and returns an error, and after the work is accepted, failures
   go to the completion callback with an error result. Terminate the process only when nothing can be told about the
-  error: a callback whose context is `NULL` can't call the callback that context holds; a void function may have no
-  other way to report; and a caller bug can break the API contract (such as scheduling an item that is already queued).
-  A static callback passed to another module has a requirement for a `NULL` context, which terminates the process. A
-  void teardown function (destroy, close, deinit, or one that only drains or force-completes) may return when its handle
-  is `NULL`. Apply the choice consistently across the module, and don't report a choice the summary or a design doc
-  states.
+  error: a callback whose context is `NULL` can't call the callback that context holds, and a caller bug can break the
+  API contract (such as scheduling an item that is already queued). A static callback passed to another module has a
+  requirement for a `NULL` context, which terminates the process, unless that module never passes `NULL` (as THANDLE
+  never does to a dispose function). A void function given a `NULL` handle, such as a teardown function (destroy, close,
+  deinit, or one that only drains or force-completes) or an `inc_ref`, may return or terminate; report only a module
+  that mixes the two, unless the summary or a design doc states the choice.
 
   Why: terminating where the error could be reported takes down the process, and failing where no one can see the result
   hides the bug.
@@ -475,11 +482,13 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  State precisely on which thread and when callbacks run (no hedges such as "possibly"), whether a function can block,
-  which locks it holds or must not be called under (such as the loader lock), reentrancy and deadlock hazards (such as a
-  last-reference dispose running on the worker thread), and what concurrent misuse does. Write it as a requirement when
-  a test can observe it; otherwise put it in the synopsis, or in the prose before the Exposed API (C and C#) or the
-  module's rustdoc (Rust).
+  For the callbacks, threads and locks of this module's own code (a base class or dependency documents its own), state
+  the parts of the concurrency contract that callers rely on: on which thread and when callbacks run (no hedges such as
+  "possibly"), whether a function can block, which locks it holds or must not be called under (such as the loader lock),
+  reentrancy and deadlock hazards (such as a last-reference dispose running on the worker thread), and what concurrent
+  misuse does. Write a point as a requirement when a test can observe it; otherwise give it a sentence in the synopsis,
+  or in the prose before the Exposed API (C and C#) or the module's rustdoc (Rust). Report a point only when it is
+  missing or vague and a caller would get it wrong; don't ask for more detail on a point the doc already states.
 
   Why: callers write their locking and threading around this contract, and a vague one produces deadlocks and races.
 
@@ -490,13 +499,15 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  Keep each function's synopsis to what the function does: one sentence is best, and two or three short sentences
-  are fine. Don't repeat in a synopsis what the requirements specify, list parameters, or add examples, negative
-  behavior, implementation mechanics, descriptions in terms of the callers, or ticket links. A requirement that would
-  look surprising may get one short clause of reason in the synopsis, and a section for a macro that generates
-  functions may hold usage notes and a one-line example. Longer prose about the module, such as design notes, state
-  machines and flows, goes before the Exposed API in C and C# docs, where it may be as long as it needs (don't report
-  its length), and in the module's rustdoc in Rust docs, whose summary stays at one to three sentences.
+  Keep each function's synopsis to what the function does, including what sets it apart from similar functions (such as
+  copying an input versus taking ownership of it): one sentence is best, and two or three short sentences are fine.
+  Don't repeat in a synopsis what the requirements specify, list parameters, or add examples, negative behavior,
+  implementation mechanics, descriptions in terms of the callers, or ticket links. A requirement that would look
+  surprising may get one short clause of reason in the synopsis, and a section for a macro that generates functions may
+  hold usage notes and a one-line example. A note about one function goes on a `Note:` line in its section (SRS-NOTES).
+  Longer prose about the module, such as design notes, state machines and flows, goes before the Exposed API in C and C#
+  docs, where it may be as long as it needs (don't report its length), and in the module's rustdoc in Rust docs, whose
+  summary stays at one to three sentences.
 
   Why: long synopses bury the requirements, and behavior described in both prose and requirements drifts apart.
 
@@ -555,7 +566,9 @@ top-level bullet in this file as a rule of its own.
   contradict the design. No requirement contradicts another requirement or the summary. When the pull request changes a
   function's behavior, arguments, constants or algorithm, or removes a state or field, it updates every requirement,
   synopsis and summary or design statement that the change makes wrong; search the whole doc for what was removed and
-  report each remaining mention, even on lines the pull request didn't change. Fix the doc or the code so they agree. A
-  pull request may add requirements before their implementation; don't report code that doesn't exist yet.
+  report each remaining mention, even on lines the pull request didn't change. Fix the doc or the code so they agree.
+  When the code looks wrong, such as publishing completion (a decrement that can reach `0`, or a signal) before writing
+  state that the completion reads, report the code rather than asking the doc to follow it. A pull request may add
+  requirements before their implementation; don't report code that doesn't exist yet.
 
   Why: a requirement that disagrees with the code is implemented and tested wrong by whoever trusts it next.

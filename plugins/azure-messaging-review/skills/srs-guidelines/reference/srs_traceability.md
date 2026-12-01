@@ -33,15 +33,16 @@ top-level bullet in this file as a rule of its own.
   caller). It excludes what the doc rules leave unspecified: the side of a guard that only skips (SRS-BOTH-SIDES),
   routine cleanup (SRS-ROUTINE-CLEANUP), and C and C# branches that only log (SRS-NO-LOGGING). A test carries the
   `Tests_SRS` tag of each requirement it is written to verify, by arranging the case and asserting its outcome or
-  expected calls, and several tests may carry the same tag; a test that only expects a call through a shared setup
-  helper doesn't need the tag when another test carries it. For code with no marker, first look for a requirement that
-  already states its behavior, as in a pull request that adds the doc before the code, and ask for the marker.
-  Otherwise, code with no marker, and a test tagged only with loosely related IDs, mean a requirement is missing: ask
-  for the requirement, or for removing the code if it isn't needed, not for tagging the test with the nearest existing
-  ID. A private helper's behavior is specified under the public function that calls it (SRS-NO-HELPER-SECTIONS), so
-  don't ask for requirements of the helper itself. Don't report placeholder code (`todo!()`, stubs), defensive branches
-  that can't be reached (SRS-NO-UNREACHABLE), or trivial trait impls with no behavior of their own, such as a `Clone`
-  that clones its fields.
+  expected calls, and several tests may carry the same tag; when a tagged test doesn't verify its requirement, ask for
+  the assertion or a test that does, not for removing the tag if that leaves the requirement untested; a test that only
+  expects a call through a shared setup helper doesn't need the tag when another test carries it. For code with no
+  marker, first look for a requirement that already states its behavior, as in a pull request that adds the doc before
+  the code, and ask for the marker. Otherwise, code with no marker, and a test tagged only with loosely related IDs,
+  mean a requirement is missing: ask for the requirement, or for removing the code if it isn't needed, not for tagging
+  the test with the nearest existing ID. A private helper's behavior is specified under the public function that calls
+  it (SRS-NO-HELPER-SECTIONS), so don't ask for requirements of the helper itself. Don't report placeholder code
+  (`todo!()`, stubs), defensive branches that can't be reached (SRS-NO-UNREACHABLE), or trivial trait impls with no
+  behavior of their own, such as a `Clone` that clones its fields.
 
   Why: behavior with no requirement has no agreed outcome and no test that guards it.
 
@@ -52,9 +53,10 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  A `Codes_SRS` or `Tests_SRS` marker names a requirement of the function or test it is in, or, in a private helper,
-  a requirement of the specified function that calls it. A test that calls a helper directly doesn't carry the
-  caller's `Tests_SRS` tag. When several specified functions, states or callers share logic, each gets its own
+  A `Codes_SRS` or `Tests_SRS` marker names a requirement of the function or test it is in, or, in a private helper, a
+  requirement of the specified function that calls it. A `Codes_SRS` marker sits at the code that does what the
+  requirement says (the call, the branch or the return), not on nearby code. A test that calls a helper directly doesn't
+  carry the caller's `Tests_SRS` tag. When several specified functions, states or callers share logic, each gets its own
   requirement, or the logic moves into its own specified module.
 
   Why: a borrowed tag claims behavior is specified and tested where it isn't.

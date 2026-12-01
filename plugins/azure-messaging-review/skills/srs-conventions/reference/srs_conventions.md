@@ -39,10 +39,10 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Write a conditional requirement as "If <condition> then `f` shall ..."; a comma in place of "then" is fine too. Don't
-  start it with "When", "For", "On", "After", "Before" or "Once", and don't put the condition after the action ("`f`
-  shall X if Y", "`f` shall return `Y` while X is in flight", "`f` shall return `Y` for X"). Loop leads ("For each
-  <item>:", "While <condition>:", "Until <condition>:") follow SRS-LOOP instead.
+  Write a conditional requirement as "If <condition> then `f` shall ..."; a comma in place of "then" is fine too, but
+  not both ("If `x` is `NULL`, then"). Don't start it with "When", "For", "On", "After", "Before" or "Once", and don't
+  put the condition after the action ("`f` shall X if Y", "`f` shall return `Y` while X is in flight", "`f` shall return
+  `Y` for X"). Loop leads ("For each <item>:", "While <condition>:", "Until <condition>:") follow SRS-LOOP instead.
 
   Why: a condition-first requirement maps to one test's arrange step and one branch in the code; a trailing or
   event-style condition hides which branch it covers.
@@ -57,7 +57,8 @@ any other top-level bullet in this file as a rule of its own.
   When a condition leads to two or more actions, or two or more requirements share a condition or the start of a
   compound condition, write the condition once as its own requirement, "If <condition>, then:", and nest one requirement
   per action or sub-case under it as `- ` list items. A lead holds only its condition and ends with a colon, never with
-  "`f` shall:" or "`f` shall do the following:". Nested requirements don't repeat the lead's condition. A condition with
+  "`f` shall:" or "`f` shall do the following:". Nested requirements don't repeat the lead's condition. A lead's
+  condition is a branch in the code; don't add a lead over requirements the code runs unconditionally. A condition with
   one action stays one requirement: "If <condition> then `f` shall ...", except the lead that starts a state section
   (SRS-STATE-MACHINE).
 
@@ -209,11 +210,14 @@ any other top-level bullet in this file as a rule of its own.
   In C docs, for a function that returns a value, cover failures of the calls `f` makes with one requirement, "If there
   are any failures then `f` shall fail and return <value>.", as the last requirement of the section, after "`f` shall
   succeed and return <value>". Don't add an "If `g` fails then `f` shall fail and return <value>" requirement for each
-  call; the failure paths carry the catch-all ID. Keep separate requirements for argument checks and for a failure with
-  a different outcome or an extra action. A lead that lists the unwind for failures after a given step ("If there are
-  any failures after `g`, then:") isn't a second catch-all; it goes just before the catch-all. A state-machine gate that
-  refuses ("If `sm_exec_begin` does not return `SM_EXEC_GRANTED` then `f` shall fail and return ...") may have its own
-  requirement right after the call or be left to the catch-all; don't report either form.
+  call; the failure paths carry the catch-all ID. The catch-all covers only failures that no other requirement handles;
+  a failure `f` recovers from isn't one. When failing has more than one outcome, such as an output left unchanged and
+  the return, the catch-all is a lead, "If there are any failures then:", with one nested requirement per outcome. Keep
+  separate requirements for argument checks and for a failure with a different outcome or an extra action. A lead that
+  lists the unwind for failures after a given step ("If there are any failures after `g`, then:") isn't a second
+  catch-all; it goes just before the catch-all. A state-machine gate that refuses ("If `sm_exec_begin` does not return
+  `SM_EXEC_GRANTED` then `f` shall fail and return ...") may have its own requirement right after the call or be left to
+  the catch-all; don't report either form.
 
   Why: the negative-tests loop covers every call failure with one test, so per-call failure requirements add IDs that
   test nothing new, and a catch-all placed before the steps it covers reads as a precondition.
@@ -269,9 +273,10 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Every parameter that `f` uses appears in a requirement that says what `f` does with it: passes it to a call, stores it
-  or returns it. Checking a parameter is enough when that's all `f` does with it, and a parameter `f` doesn't use needs
-  no requirement. A constructor's requirements name every argument it stores and every member it creates; plain stores
-  of several arguments may share one requirement (SRS-ONE-ACTION).
+  or returns it. A parameter that any requirement names, such as an argument of a call, is covered; don't ask for a
+  requirement that only restates it. Checking a parameter is enough when that's all `f` does with it, and a parameter
+  `f` doesn't use needs no requirement. A constructor's requirements name every argument it stores and every member it
+  creates; plain stores of several arguments may share one requirement (SRS-ONE-ACTION).
 
   Why: a parameter that no requirement uses has untested behavior, and tests can't tell which argument a call must
   receive.
@@ -609,9 +614,10 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Every statement of required behavior, including "If ..., then:" and "For each ...:" leads, is a requirement with its
-  own SRS ID. Don't leave "shall" statements, untagged leads or behavior in synopses and notes. Write synopses in the
-  present tense ("`f` creates ...", not "`f` shall create ..."). A pull request that adds requirements before their code
-  may use the provisional ID spelling its repository's guide defines for that (such as `S_R_S_...`).
+  own SRS ID. Don't leave "shall" statements or untagged leads in synopses and notes, or behavior that only they state;
+  a synopsis still says what the function does. Write synopses in the present tense ("`f` creates ...", not "`f` shall
+  create ..."). A pull request that adds requirements before their code may use the provisional ID spelling its
+  repository's guide defines for that (such as `S_R_S_...`).
 
   Why: a statement without an ID has no marker and no test, so the traceability check can't see that it's missing.
 
