@@ -15,8 +15,9 @@ A doc has a `#` title, a summary (C and C# docs may add design notes, state mach
 those in the module's rustdoc), an `## Exposed API` code block, then one `###` section per function: a signature
 block, a short synopsis, and the requirements. Each requirement is one line,
 `**SRS_<MODULE>_<DEV>_<NNN>: [** <text> **]**`, where `<DEV>` is the author's developer number from
-`deps/c-build-tools/dev/developer_numbers.md`. Nested requirements are `- ` list items under a lead requirement. The
-code carries `Codes_SRS_...` markers and the tests `Tests_SRS_...` tags with the same text.
+`deps/c-build-tools/dev/developer_numbers.md` (a repository's guide may define a provisional spelling, such as
+`S_R_S_...`, for requirements whose code comes later). Nested requirements are `- ` list items under a lead
+requirement. The code carries `Codes_SRS_...` markers and the tests `Tests_SRS_...` tags with the same text.
 
 C docs specify C functions; failures return an error value ("`f` shall fail and return `NULL`") or terminate the
 process. C# docs follow the C wording. Rust docs specify Rust items; failures return `Err` with a named variant. A

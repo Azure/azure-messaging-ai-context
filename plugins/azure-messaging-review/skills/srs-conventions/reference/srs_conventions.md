@@ -25,9 +25,9 @@ any other top-level bullet in this file as a rule of its own.
 
   Every requirement, including each nested one, reads "`f` shall <action>". The subject is never the object `f`
   produces, a value, the module, another function, "it", or missing (a bullet that starts with a verb). C# docs may
-  write "the constructor shall". Use "shall" only, not "will", "must" or "should". A lead ("If <condition>, then:",
-  "For each <item>:", "While <condition>:") holds only a condition or loop header and has no subject; its nested
-  requirements do.
+  write "the constructor shall", and "`Type` shall" for a class-level requirement. Use "shall" only, not "will", "must"
+  or "should". A lead holds only a condition or loop header and has no subject; its nested requirements do. Leads are
+  "If <condition>, then:", "If the state is `X`:", "For each <item>:", "While <condition>:" and "Until <condition>:".
 
   Why: the subject names the function a test calls and the code that carries the `Codes_SRS` marker; any other
   subject leaves both to guesswork.
@@ -55,10 +55,11 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   When a condition leads to two or more actions, or two or more requirements share a condition or the start of a
-  compound condition, write the condition once as its own requirement, "If <condition>, then:", and nest one
-  requirement per action or sub-case under it as `- ` list items. A lead holds only its condition and ends with a
-  colon, never with "`f` shall:" or "`f` shall do the following:". Nested requirements don't repeat the lead's
-  condition. A condition with one action stays one requirement: "If <condition>, `f` shall ...".
+  compound condition, write the condition once as its own requirement, "If <condition>, then:", and nest one requirement
+  per action or sub-case under it as `- ` list items. A lead holds only its condition and ends with a colon, never with
+  "`f` shall:" or "`f` shall do the following:". Nested requirements don't repeat the lead's condition. A condition with
+  one action stays one requirement: "If <condition>, `f` shall ...", except the lead that starts a state section
+  (SRS-STATE-MACHINE).
 
   Why: a condition repeated in every requirement is hard to follow and drifts when one copy changes, and a lead with
   a single nested requirement adds an ID with nothing to test.
@@ -87,9 +88,9 @@ any other top-level bullet in this file as a rule of its own.
   Give each call, store, state change, release and return its own requirement, including repeated calls to the same
   function with different arguments; don't chain them as "`f` shall X, Y and Z". Two exceptions: a call shares a
   requirement with storing or returning what it produces ("`f` shall call `g` with `x` and return its result", "`f`
-  shall call `x_inc_ref` with `a` and store `a` in the context"), and several plain stores into one context are one
-  requirement ("`f` shall store `a`, `b` and `c` in the context"): report plain stores split into one requirement per
-  field. Never put two calls in one requirement, such as an `inc_ref` folded into the requirement for another call.
+  shall call `x_inc_ref` with `a` and store `a` in the context"), and several plain stores into one context may share
+  one requirement ("`f` shall store `a`, `b` and `c` in the context"). Never put two calls in one requirement, such as
+  an `inc_ref` folded into the requirement for another call.
 
   Why: each requirement maps to one expected call in a test and one `Codes_SRS` marker in the code; a chained
   requirement can only be tagged where its first part happens.
@@ -117,10 +118,11 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Write "`f` shall call `g` ..." as one requirement and each outcome as its own requirement right after it ("If `g`
-  fails, `f` shall ...", "If `g` returns `X`, ..."). Don't attach the handling to the call (", and if it fails ...",
-  ", returning `X` if that fails", ", wrapping any error"), and don't branch on the result of a call that no
-  requirement makes ("If the cache has the partition" with no requirement that calls the cache). In C, an attached
-  failure clause that the catch-all covers may be deleted instead of split out (SRS-CATCH-ALL).
+  fails, `f` shall ...", "If `g` returns `X`, ..."). Returning or storing the result unchanged stays in the call's
+  requirement (SRS-ONE-ACTION). Don't attach the handling to the call (", and if it fails ...", ", returning `X` if that
+  fails", ", wrapping any error"), and don't branch on the result of a call that no requirement makes ("If the cache has
+  the partition" with no requirement that calls the cache). In C, an attached failure clause that the catch-all covers
+  may be deleted instead of split out (SRS-CATCH-ALL).
 
   Why: the call and each of its outcomes are separate expectations in tests and separate branches in the code.
 
@@ -145,8 +147,8 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  When `f` maps values, returned variants or errors to outcomes, or branches on them, write one requirement per
-  value ("If `g` returns `A`, `f` shall ..."), then one for every other value ("If `g` returns any other value,
+  When `f` maps values, returned variants or errors to outcomes, or branches on them, write one requirement per value
+  ("If `g` returns `A`, `f` shall ..."), then one for any other values, if any remain ("If `g` returns any other value,
   ..."). Values with exactly the same outcome may share a requirement ("If `g` returns `A` or `B`, ..."). Don't put a
   whole mapping in one requirement ("shall map `A` to `B` and `C` to `D`", "shall classify `A` as `Io` and others as
   `Other`"), and don't write "neither `A` nor `B`" conditions.
@@ -161,9 +163,10 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  Requirements run in the order they are listed, so don't add sequencing clauses ("After X, ...", "Before starting
-  X, ...", "... after `g` completes", "Once it holds the lock, ...") or "shall then <verb>"; put the requirement at
-  its place in the list instead. "If <condition>, then:" leads are fine.
+  Requirements run in the order they are listed, so don't add sequencing clauses ("After X, ...", "Before starting X,
+  ...", "... after `g` completes", "Once it holds the lock, ...") or "shall then <verb>"; put the requirement at its
+  place in the list instead. "If <condition>, then:" leads are fine, and so is a condition that marks which failures an
+  unwind covers ("If there are any failures after `g`, then:").
 
   Why: a sequencing clause restates the order the list already gives, and it goes wrong when the requirement moves.
 
@@ -188,9 +191,11 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  In C and C# docs, write the success outcome of a function that has failure requirements or can throw as "`f` shall
-  succeed and return <value>", matching "`f` shall fail and return <value>" for its failures. A function that can't
-  fail, such as a property getter, may say "`f` shall return <value>".
+  In C and C# docs, write the success outcome of a function that returns a value and has failure requirements or can
+  throw as "`f` shall succeed and return <value>", matching "`f` shall fail and return <value>" for its failures. A
+  function that can't fail, such as a property getter, may say "`f` shall return <value>". A function that returns
+  nothing, and a constructor, spec their failures ("`f` shall throw `ArgumentNullException`", "`f` shall terminate the
+  process") and leave their success implied.
 
   Why: the paired wording makes the success requirement easy to find and to tell from the failure requirements.
 
@@ -201,29 +206,31 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  In C docs, cover failures of the calls `f` makes with one requirement, "If there are any failures, `f` shall fail
-  and return <value>.", as the last requirement of the section, after "`f` shall succeed and return <value>". Don't
-  add an "If `g` fails, `f` shall fail and return <value>" requirement for each call; the failure paths carry the
-  catch-all ID. Keep separate requirements for argument checks and for a failure with a different outcome or an extra
-  action. A state-machine gate that refuses ("If `sm_exec_begin` does not return `SM_EXEC_GRANTED`, `f` shall fail
-  and return ...") may have its own requirement right after the call or be left to the catch-all; don't report
-  either form.
+  In C docs, for a function that returns a value, cover failures of the calls `f` makes with one requirement, "If there
+  are any failures, `f` shall fail and return <value>.", as the last requirement of the section, after "`f` shall
+  succeed and return <value>". Don't add an "If `g` fails, `f` shall fail and return <value>" requirement for each call;
+  the failure paths carry the catch-all ID. Keep separate requirements for argument checks and for a failure with a
+  different outcome or an extra action. A lead that lists the unwind for failures after a given step ("If there are any
+  failures after `g`, then:") isn't a second catch-all; it goes just before the catch-all. A state-machine gate that
+  refuses ("If `sm_exec_begin` does not return `SM_EXEC_GRANTED`, `f` shall fail and return ...") may have its own
+  requirement right after the call or be left to the catch-all; don't report either form.
 
   Why: the negative-tests loop covers every call failure with one test, so per-call failure requirements add IDs that
   test nothing new, and a catch-all placed before the steps it covers reads as a precondition.
 
 ---
 # SRS-REVERSE-CLEANUP
-- Title: Release in reverse order of creation
+- Title: Release in the order the code must, usually the reverse of creation
 - Category: Structure
 - Risk: Low
 - State: Enabled
 
-  List destroy, close and release requirements in the reverse order of the create, open and acquire requirements
-  they undo, matching the failure unwind of the create function.
+  List destroy, close and release requirements in the order the code runs them, which is usually the reverse of the
+  create, open and acquire requirements they undo. Report a different order only when nothing in the code requires it; a
+  queue closed before the worker that drains it is joined, for example, is required.
 
-  Why: releasing in a different order than the code reads as a bug, or hides one, such as a member released after
-  the object that owns it.
+  Why: releasing in an order the code doesn't need reads as a bug, or hides one, such as a member released after the
+  object that owns it.
 
 ---
 # SRS-LOCKS
@@ -247,10 +254,9 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Write one requirement per argument check at the entry point ("If `a` is `NULL`, `f` shall fail and return ...",
-  "If `size` is `0`, ..."), including arguments that only a later call uses; don't rely on the callee to reject them.
-  Don't combine checks with "or" or commas, even when they share an outcome. In C, return the result enum's
-  invalid-argument value (`*_INVALID_ARG`); when the enum has none, ask to add one rather than reuse another status.
+  Write one requirement per argument check at the entry point ("If `a` is `NULL`, `f` shall fail and return ...", "If
+  `size` is `0`, ..."). Don't combine checks with "or" or commas, even when they share an outcome. In C, when the result
+  enum has an invalid-argument value (such as `*_INVALID_ARG` or `*_INVALID_ARGS`), argument checks return it.
 
   Why: each argument check is its own test; combined checks can't be tested or tagged one at a time.
 
@@ -261,9 +267,10 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  Every parameter of `f` appears in a requirement that says how `f` uses it: passed to a call, stored, returned or
-  ignored. Validating a parameter is not using it. A constructor's requirements name every argument it stores and
-  every member it creates; plain stores of several arguments may share one requirement (SRS-ONE-ACTION).
+  Every parameter that `f` uses appears in a requirement that says what `f` does with it: passes it to a call, stores it
+  or returns it. Checking a parameter is enough when that's all `f` does with it, and a parameter `f` doesn't use needs
+  no requirement. A constructor's requirements name every argument it stores and every member it creates; plain stores
+  of several arguments may share one requirement (SRS-ONE-ACTION).
 
   Why: a parameter that no requirement uses has untested behavior, and tests can't tell which argument a call must
   receive.
@@ -287,8 +294,8 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  In Rust docs, spec every `From`, `Into` and `TryFrom` impl and every result-mapping function with one requirement
-  per variant mapping, and spec a hand-written `Debug` or `Display` whose output callers rely on.
+  In Rust docs, spec every `From`, `Into` and `TryFrom` impl that is used, and every result-mapping function, with one
+  requirement per variant mapping, and spec a hand-written `Debug` or `Display` whose output callers rely on.
 
   Why: conversions decide which error callers see, and an unspecified mapping changes without a failing test.
 
@@ -331,7 +338,8 @@ any other top-level bullet in this file as a rule of its own.
 
   Don't write requirements or clauses for actions `f` doesn't take ("shall not call `g`", "shall skip", "without
   allocating", "and shall not update the cache"), and don't list in prose what the module doesn't do. On a path where
-  nothing happens, spec what `f` does instead, such as its return, or nothing.
+  nothing happens, spec what `f` does instead, such as its return, or nothing. A guarantee a caller relies on, such as
+  an output left unchanged on a failure path, isn't a non-action: state it positively ("`dst` is unchanged").
 
   Why: absence is already implied by the requirements that list what each path does, and a list of non-actions is
   never complete.
@@ -384,12 +392,12 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Refer to every parameter, type, function, constant, metric, enum value, error and state of the code by its exact
-  name, in backticks: parameter names from the signature (not internal fields or local casts), and in every condition
-  on what a callee returns, the exact variant or value ("If `g` returns `ReadError::NotFound`", not "If the block is
-  not found", "If `g` reports X" or "If `g` returns an invalid-offset error"). Don't invent identifiers, and don't use
-  generic references such as "the context" when the code has a type or parameter name for it, or "any resources it
-  holds". State kept in a module's private context may be described in words ("an indication in the download context
+  Refer to every parameter, type, function, constant, metric, enum value, error and state of the code by its exact name,
+  in backticks: parameter names from the signature (not internal fields or local casts), and, in a condition that tells
+  a callee's outcomes apart, the exact variant or value ("If `g` returns `ReadError::NotFound`", not "If the block is
+  not found", "If `g` reports X" or "If `g` returns an invalid-offset error"). When every failure of `g` is handled the
+  same way, "If `g` fails" is fine. Don't invent identifiers or write "any resources it holds". A module's private
+  context may be called "the context", and state kept in it may be described in words ("an indication in the context
   that a retry was attempted").
 
   Why: a paraphrase leaves the test author to guess which value to return from a mock or assert, and goes stale
@@ -501,12 +509,15 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Give each function, method, property, trait impl and callback passed to another module its own `###` section, in
-  Exposed API order, headed by its name (`### Type::method` for a method) with no annotations such as
-  "(crate-internal)". Every section's item is in the Exposed API, except C static callbacks passed to other modules,
-  whose sections follow the exposed functions. Every Exposed API item with behavior has a section; an item that isn't
-  implemented yet gets a placeholder section. Don't put several functions in one section or group requirements by
-  concept.
+  Give each function, method and property with specified behavior its own `###` section, in Exposed API order, headed by
+  its name (`### Type::method` in Rust, `### Type.Method` in C#) with no annotations such as "(crate-internal)". The
+  behavior of a trait impl or derive that callers rely on goes in a section headed by the impl (`### Trait for Type`),
+  and a C# class-level requirement, such as an interface the class implements, in a section headed by the class
+  (`### Type`). Every section's item is in the Exposed API, except C static callbacks passed to other modules, whose
+  sections follow the exposed functions. Every Exposed API item with specified behavior has a section, and an item that
+  isn't implemented yet gets a placeholder section whose synopsis says so; items with no behavior of their own
+  (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private types (SRS-NO-HELPER-SECTIONS) get none. Don't put several
+  functions in one section or group requirements by concept.
 
   Why: readers find a function's behavior under its name; requirements grouped by concept or shared between functions
   can't be traced to the code that implements them.
@@ -533,10 +544,11 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Put each requirement in the section, and the state or branch, whose code performs it, and repeat it in each place
-  the behavior happens. Don't put requirements in the summary, at the top of the file, in another function's section,
-  in a section about a concept rather than a function, in a trailing catch-all ("Each transition below that sets the
-  state to `Done` ..."), or in a detached "When <event>, `f` shall ..." requirement.
+  Put each requirement in the section, and the state or branch, whose code performs it, and repeat it in each place the
+  behavior happens. Don't put requirements in the summary, at the top of the file, in another function's section, in a
+  section about a concept rather than a function, in a blanket requirement that applies to the requirements around it
+  ("Each transition below that sets the state to `Done` ..."), or in a detached "When <event>, `f` shall ..."
+  requirement.
 
   Why: a requirement away from its code path can't be tagged where the behavior happens, and readers miss it when
   they read the function.
@@ -548,8 +560,9 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  When a function is a state machine, give each state its own `####` section that starts with the lead "If the state
-  is `X`:" (or "..., then:"), and spec every transition as a requirement that names the next state.
+  When a function is a state machine, give each state its own `####` section that starts with the lead "If the state is
+  `X`:" (or "..., then:"), even when the state has a single action, and spec every transition as a requirement that
+  names the next state.
 
   Why: per-state sections mirror the match arms, so each transition has a place, a test and a marker.
 
@@ -579,10 +592,10 @@ any other top-level bullet in this file as a rule of its own.
   A requirement ends at its call or outcome: no clause that says what the call achieves or why ("shall call
   `sm_close_begin` to wait for ...", "to stop the timer", "so that ...", "because ..."), and no parenthetical or dashed
   asides or restated invariants inside the `**SRS_...: [** ... **]**` text or after its closing `**]**`; check every
-  "shall call `g` to ...". A clause that names what the call outputs ("to get its size", "and store the result in
-  `x`") is fine, and so is naming a trivial library primitive in parentheses ("`f` shall compare `a` with `b` (using
+  "shall call `g` to ...". A clause that names what the call outputs ("to get its size", "and store the result in `x`")
+  is fine, and so is naming a trivial library primitive in parentheses ("`f` shall compare `a` with `b` (using
   `memcmp`)"). Put a note about one function on a `Note:` line after its synopsis or requirement, and a module-wide
-  invariant once before the Exposed API.
+  invariant once before the Exposed API (in Rust docs, in the module's rustdoc).
 
   Why: explanation mixed into a requirement hides what a test must check, and readers take the explanation for
   required behavior.
@@ -594,9 +607,10 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Every statement of required behavior, including "If ..., then:" and "For each ...:" leads, is a requirement with
-  its own SRS ID. Don't leave "shall" statements, untagged leads or behavior in synopses and notes. Write synopses in
-  the present tense ("`f` creates ...", not "`f` shall create ...").
+  Every statement of required behavior, including "If ..., then:" and "For each ...:" leads, is a requirement with its
+  own SRS ID. Don't leave "shall" statements, untagged leads or behavior in synopses and notes. Write synopses in the
+  present tense ("`f` creates ...", not "`f` shall create ..."). A pull request that adds requirements before their code
+  may use the provisional ID spelling its repository's guide defines for that (such as `S_R_S_...`).
 
   Why: a statement without an ID has no marker and no test, so the traceability check can't see that it's missing.
 
@@ -635,11 +649,11 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  New requirements, and requirements whose behavior changes, use the developer number of the person driving the
-  change, from `deps/c-build-tools/dev/developer_numbers.md`: not `66` or `88` (numbers bots have used), not a number
-  that isn't in the list, and not a neighbouring requirement's number. When the list has the pull request's author,
-  any other number for a new requirement is a violation. Skip this convention when the review has neither the pull
-  request's author nor that list. Report it once per doc, listing the requirements that use the wrong number.
+  New requirements, and requirements whose behavior changes, use the developer number of the developer the change is for
+  (usually the pull request's author), from `deps/c-build-tools/dev/developer_numbers.md`: not `66` or `88` (numbers
+  bots have used), not a number that isn't in the list, and not another developer's number copied from neighboring
+  requirements. Check this only when both the developer and their number are known, and skip requirements that the pull
+  request moves unchanged from another doc. Report it once per doc, listing the requirements that use the wrong number.
 
   Why: the developer number tells readers who to ask about a requirement and keeps two authors' new IDs from
   colliding.
@@ -651,9 +665,11 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Keep the ID of a requirement whose behavior doesn't change, even when it is reworded or moved, and never renumber
-  requirements to restore their order. Give a requirement a new ID when its behavior changes. Number a new requirement
-  one past the highest existing ID with the same developer number in the module, starting at `001`.
+  Keep the ID of a requirement whose behavior doesn't change, even when it is reworded or moved within its doc, and
+  never renumber requirements to restore their order. A requirement that moves to another module's doc takes that
+  module's prefix and a new number there. Give a requirement a new ID when its behavior changes. Number a new
+  requirement one past the highest ID with the same developer number in the module, counting IDs the pull request
+  removes, starting at `001`.
 
   Why: markers and tests in the code refer to the ID, so a renumbered requirement breaks or silently retargets them,
   and a reused ID makes old markers claim new behavior.
