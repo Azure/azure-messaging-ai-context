@@ -1473,8 +1473,8 @@ TEST_FUNCTION(when_malloc_fails_then_module_function_returns_failure)
 #### Adding New Spec IDs Workflow
 When adding new requirement spec IDs, follow this order to avoid ID conflicts and text mismatches:
 1. **Determine whether the requirement is new**:
-   - When modifying an existing requirement, preserve its existing ID and author ID.
-   - When adding a new requirement, allocate a new ID using the remaining steps below.
+   - When rewording an existing requirement without changing its behavior, keep its ID and author ID.
+   - When a requirement's behavior changes, or a requirement is added, allocate a new ID using the remaining steps below.
 2. **Identify the developer represented by the change**:
    - All requirements shall use a developer ID owned by a human.
    - An agent working for a named human developer shall use that human's developer ID, not an ID copied from surrounding requirements.
@@ -1533,7 +1533,7 @@ static void setup_test_state(void)
 - Write requirements from the caller's perspective
 - Use "shall" for mandatory behavior, with the function being specified as its subject
 - Include error conditions and edge cases
-- Group related requirements logically
+- List each function's requirements in the order the code runs them
 - Update all three locations (spec, code, tests) when modifying requirements
 - **Never reuse or repurpose an existing SRS tag** — when adding new requirements, always create new SRS tags. Reusing an existing tag by replacing its text breaks the traceability chain and makes git history misleading. If a requirement is removed, retire the tag rather than reassigning it.
 - **Keep requirements docs in sync with code** — when modifying function signatures (adding, removing, or changing parameters), always update the corresponding `_requirements.md` code blocks in the Exposed API section to match the actual API.

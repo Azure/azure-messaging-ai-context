@@ -27,16 +27,19 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Each branch, early return, error arm, dispose or cancellation path, and timer or callback handler the pull request
-  adds or changes in a specified module has a requirement and a `Codes_SRS` marker; check the code, not only the
-  tests. This includes disposed-flag and `NULL` guards, C# `Dispose(bool)` and `IDisposable.Dispose` wrappers and
-  `GC.SuppressFinalize`, catch blocks that swallow or rethrow, and the branches of private helpers (specified under
-  each caller). A test carries the `Tests_SRS` tag of each requirement it is written to verify, by arranging that
-  branch or asserting that behavior; a test that only expects a call through a shared setup helper doesn't need the
-  tag when another test carries it. Code with no marker, and a test tagged only with loosely related IDs, mean a
-  requirement is missing: ask for the requirement, or for removing the code if it isn't needed, not for tagging the
-  test with the nearest existing ID. A private helper's behavior is specified under the public function that calls
-  it (SRS-NO-HELPER-SECTIONS), so don't ask for requirements of the helper itself. Don't report placeholder code
-  (`todo!()`, stubs), defensive branches that can't be reached (SRS-NO-UNREACHABLE), or trivial trait impls with no
+  adds or changes in a specified module has a requirement and a `Codes_SRS` marker; check the code, not only the tests.
+  This includes disposed-flag and `NULL` guards, C# `Dispose(bool)` and `IDisposable.Dispose` wrappers and
+  `GC.SuppressFinalize`, catch blocks that swallow or rethrow, and the branches of private helpers (specified under each
+  caller). It excludes what the doc rules leave unspecified: the side of a guard that only skips (SRS-BOTH-SIDES),
+  routine cleanup (SRS-ROUTINE-CLEANUP), and C and C# branches that only log (SRS-NO-LOGGING). A test carries the
+  `Tests_SRS` tag of each requirement it is written to verify, by arranging that branch or asserting that behavior; a
+  test that only expects a call through a shared setup helper doesn't need the tag when another test carries it. For
+  code with no marker, first look for a requirement that already states its behavior, as in a pull request that adds the
+  doc before the code, and ask for the marker. Otherwise, code with no marker, and a test tagged only with loosely
+  related IDs, mean a requirement is missing: ask for the requirement, or for removing the code if it isn't needed, not
+  for tagging the test with the nearest existing ID. A private helper's behavior is specified under the public function
+  that calls it (SRS-NO-HELPER-SECTIONS), so don't ask for requirements of the helper itself. Don't report placeholder
+  code (`todo!()`, stubs), defensive branches that can't be reached (SRS-NO-UNREACHABLE), or trivial trait impls with no
   behavior of their own, such as a `Clone` that clones its fields.
 
   Why: behavior with no requirement has no agreed outcome and no test that guards it.
@@ -75,8 +78,9 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  A new module, however small (a thin wrapper, an error module, a test helper with its own tests), gets a
-  `<module>_requirements.md` that covers its whole API, in the same change as its code and tests.
+  A new module, however small (a thin wrapper, an error module), gets a `<module>_requirements.md` that covers its
+  whole API, in the same change as its code and tests. Test-only support code, such as test helpers and test crates,
+  may have a doc but doesn't need one.
 
   Why: code written without requirements gets markers and tests later, if ever, and its behavior is defined by
   whatever the code does.

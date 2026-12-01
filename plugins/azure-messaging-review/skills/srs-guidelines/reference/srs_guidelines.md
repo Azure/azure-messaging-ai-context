@@ -24,12 +24,13 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   When `f` acts through another function, name the call and its arguments: "`f` shall call `g` with ...". Don't
-  describe the effect (delegate, forward, own, set up, obtain, read, re-read, build, copy, wait, take a reference,
-  terminate the process) when a specific call does it, such as `THANDLE_INITIALIZE(T)`, `LogCriticalAndTerminate` or
-  `sm_fault`; a THANDLE release names `THANDLE_ASSIGN(T)` with `NULL`. Spec a constructor as the calls it makes, not
-  as properties of the object it returns. For a trivial library primitive such as `memcmp` or `memcpy`, the effect
-  with the function in parentheses is also fine: "`f` shall compare `a` with `b` (using `memcmp`)". Lock steps written
-  as in SRS-LOCKS ("`f` shall acquire the lock in exclusive mode") are fine too.
+  describe the effect (delegate, forward, own, set up, obtain, read, re-read, build, copy, wait, take a reference)
+  when a specific call does it, such as `THANDLE_INITIALIZE(T)` or `sm_fault`; a THANDLE release names
+  `THANDLE_ASSIGN(T)` with `NULL`. Ending the process is the exception: write "`f` shall terminate the process", not
+  the macro that does it. Spec a constructor as the calls it makes, not as properties of the object it returns. For
+  a trivial library primitive such as `memcmp` or `memcpy`, the effect with the function in parentheses is also
+  fine: "`f` shall compare `a` with `b` (using `memcmp`)". Lock steps written as in SRS-LOCKS ("`f` shall acquire the
+  lock in exclusive mode") are fine too.
 
   Why: tests expect calls to mocked functions, so an effect verb leaves the test author to guess which call to expect,
   and two readers may expect different ones.
@@ -174,8 +175,9 @@ top-level bullet in this file as a rule of its own.
 
   Write one requirement per independent condition or failure point, placed after the step that produces it; don't
   join independent conditions with "or" or hide them under one umbrella condition ("does not start the open or
-  completes with `false`", "fails" for different failure points). Merge cases only when they are values of one thing
-  with exactly the same outcome: "If `r` is `A`, `B` or `C`, `f` shall ...". Argument checks always get one
+  completes with `false`", "fails" for different failure points). In C, failures of calls that only make `f` fail the
+  same way share the catch-all requirement instead (SRS-CATCH-ALL). Merge cases only when they are values of one
+  thing with exactly the same outcome: "If `r` is `A`, `B` or `C`, `f` shall ...". Argument checks always get one
   requirement each (SRS-ARGUMENTS).
 
   Why: independent cases are separate tests and separate branches; one requirement for both gets one test.
@@ -220,10 +222,11 @@ top-level bullet in this file as a rule of its own.
 
   Don't write requirements or clauses for behavior that the signature, team conventions or other requirements already
   imply: inputs that aren't `mut` or are `const` aren't modified; the caller owns and releases a returned reference;
-  out arguments are undefined on failure; an async callback is called exactly once; a step runs after the previous
-  call completes; `f` returns when a guard isn't taken; and prose saying a function fails when the module isn't open
-  (the requirement for its `sm_exec_begin` call and that call's failure covers it). Call out ownership or behavior
-  only where it differs from the convention.
+  out arguments are undefined on failure; an async callback is called exactly once after the async function starts
+  successfully, and never when it returns an error; a step runs after the previous call completes; `f` returns when
+  a guard isn't taken; and prose saying a function fails when the module isn't open (the requirement for its
+  `sm_exec_begin` call and that call's failure covers it). Call out ownership or behavior only where it differs from
+  the convention.
 
   Why: implied behavior restated in one place makes readers wonder whether it differs everywhere it isn't stated.
 
@@ -234,10 +237,12 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Don't spec routine cleanup: freeing temporaries, releasing local references, or undoing earlier steps one by one on
-  a failure path. Do spec an unwind that callers or tests depend on, such as releasing a lock, ending a state machine
-  operation (`sm_open_end` with `false`) or closing what `f` opened, under one lead after the steps it undoes: "If
-  there are any failures after `g`, then:".
+  On a failure path, don't spec routine cleanup: freeing temporaries, releasing local references, or undoing earlier
+  steps one by one. Do spec an unwind that callers or tests depend on, such as releasing a lock, ending a state
+  machine operation (`sm_open_end` with `false`) or closing what `f` opened, under one lead after the steps it
+  undoes: "If there are any failures after `g`, then:". An unwind of a single step is one requirement instead ("If
+  there are any failures after `g`, `f` shall ..."), as SRS-LEAD says. Releases on the success path follow
+  SRS-PAIRED-CALLS.
 
   Why: leak checking already covers routine frees, so requirements for them only add noise; a missed lock release or
   state machine end, though, leaves the module unusable, and that needs a test.
@@ -310,7 +315,7 @@ top-level bullet in this file as a rule of its own.
 
   Word requirements as outcomes a test can tell apart ("shall return the cached pool"), not as mechanics a test can't
   observe or that may change: returning a clone, using a backing array without copying, the internal representation
-  of a result, internal type names (name the variable or role instead).
+  of a result, or the names of private types that aren't in the Exposed API (name the variable or role instead).
 
   Why: mechanics in a requirement make refactoring change the spec, and tests can't check them.
 
@@ -417,9 +422,9 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   When a requirement sets a result, state or output parameter that carries data, give the value of every field it
-  carries (for a result with a status and a flag, both) and of each output parameter on every path, including `NULL`
-  when it isn't set. Every variant of an error or result enum in the Exposed API is returned by at least one
-  requirement that states when.
+  carries (for a result with a status and a flag, both), and the value of each output parameter on every path where
+  the API promises one; out arguments on failure paths stay unspecified (SRS-NO-IMPLIED). Every variant of an error
+  or result enum in the Exposed API is returned by at least one requirement that states when.
 
   Why: an output whose value isn't specified on some path is undefined to callers, and a variant no requirement
   returns is dead or untested.
@@ -483,7 +488,8 @@ top-level bullet in this file as a rule of its own.
   behavior, implementation mechanics, descriptions in terms of the callers, or ticket links. A requirement that would
   look surprising may get one short clause of reason in the synopsis, and a section for a macro that generates
   functions may hold usage notes and a one-line example. Longer prose about the module, such as design notes, state
-  machines and flows, belongs before the Exposed API, where it may be as long as it needs; don't report its length.
+  machines and flows, goes before the Exposed API in C and C# docs, where it may be as long as it needs (don't report
+  its length), and in the module's rustdoc in Rust docs, whose summary stays at one to three sentences.
 
   Why: long synopses bury the requirements, and behavior described in both prose and requirements drifts apart.
 
@@ -496,8 +502,8 @@ top-level bullet in this file as a rule of its own.
 
   The doc describes the module as it is: no history ("replaced by", "originally", legacy or C-equivalent notes),
   test strategy, TODO plans (track them in work items), or prose about which items have no requirements and how the
-  doc is organized. Design notes about how the module works are fine before the Exposed API, but not in synopses or
-  requirements. In Rust docs, don't repeat what the module's rustdoc already says.
+  doc is organized. Design notes about how the module works go before the Exposed API in C and C# docs and in the
+  module's rustdoc in Rust docs, never in synopses or requirements.
 
   Why: history and plans go stale as the code moves on, and the doc then disagrees with the code.
 
