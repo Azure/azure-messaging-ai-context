@@ -503,11 +503,12 @@ any other top-level bullet in this file as a rule of its own.
 
   "## Exposed API" is one code block that matches the header (C) or source (Rust, C#) exactly: every declaration the
   module exposes (in Rust, including `pub(crate)` items) with its full signature, parameter names, return type, enum
-  values, fields, generic bounds and, in Rust, `#[derive(...)]` attributes. Format it as the language's formatter
-  would. Update it in the change that changes the code. No `use` lines (Rust) or `#include` lines (C), and no
-  declarations the code doesn't have. In C there are no placeholders. In Rust and C#, where there is no header, the
-  block may elide what isn't API: `pub struct FooImpl { /* opaque */ }` for private fields, and a one-line
-  `impl Trait for Type { /* ... */ }` marker for a trait impl.
+  values, fields, generic bounds and, in Rust, `#[derive(...)]` attributes. Format it as the language's formatter would.
+  Update it in the change that changes the code. No `use` lines (Rust) or `#include` lines (C), and no declarations the
+  code doesn't have. In C there are no placeholders, except that a macro shows its `#define` line with `...` in place of
+  its replacement list. In Rust and C#, where there is no header, the block may elide what isn't API:
+  `pub struct FooImpl { /* opaque */ }` for private fields, and a one-line `impl Trait for Type { /* ... */ }` marker
+  for a trait impl.
 
   Why: readers take the Exposed API as the module's contract; a stale or partial copy misstates it.
 

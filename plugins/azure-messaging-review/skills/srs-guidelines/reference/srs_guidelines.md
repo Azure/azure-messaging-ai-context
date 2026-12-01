@@ -488,7 +488,8 @@ top-level bullet in this file as a rule of its own.
   reentrancy and deadlock hazards (such as a last-reference dispose running on the worker thread), and what concurrent
   misuse does. Write a point as a requirement when a test can observe it; otherwise give it a sentence in the synopsis,
   or in the prose before the Exposed API (C and C#) or the module's rustdoc (Rust). Report a point only when it is
-  missing or vague and a caller would get it wrong; don't ask for more detail on a point the doc already states.
+  missing or vague and a caller would get it wrong; don't ask for more detail on a point the doc already states. Report
+  every missing point of the module in one finding, so the author can settle the contract at once.
 
   Why: callers write their locking and threading around this contract, and a vague one produces deadlocks and races.
 
