@@ -561,11 +561,11 @@ else
 ### Multi-Condition Validation
 ```c
 if (
-    /*Codes_SRS_MODULE_42_001: [ If param1 is NULL then function shall fail. ]*/
+    /*Codes_SRS_MODULE_42_001: [ If param1 is NULL, function shall fail and return a non-zero value. ]*/
     (param1 == NULL) ||
-    /*Codes_SRS_MODULE_42_002: [ If param2 is zero then function shall fail. ]*/
+    /*Codes_SRS_MODULE_42_002: [ If param2 is 0, function shall fail and return a non-zero value. ]*/
     (param2 == 0) ||
-    /*Codes_SRS_MODULE_42_003: [ If param3 is invalid then function shall fail. ]*/
+    /*Codes_SRS_MODULE_42_003: [ If param3 is less than MIN_VALUE, function shall fail and return a non-zero value. ]*/
     (param3 < MIN_VALUE)
     )
 {
@@ -1177,7 +1177,7 @@ TEST_FUNCTION(...)
 TEST_FUNCTION(...)
 
 // Correct - tests grouped by function with requirement tags
-/* Tests_SRS_MODULE_42_001: [ If handle is NULL then function_a shall fail. ] */
+/* Tests_SRS_MODULE_42_001: [ If handle is NULL, function_a shall fail and return a non-zero value. ] */
 TEST_FUNCTION(when_handle_is_NULL_then_function_a_fails)
 {
     ...
@@ -1189,7 +1189,7 @@ TEST_FUNCTION(when_all_calls_succeed_then_function_a_succeeds)
     ...
 }
 
-/* Tests_SRS_MODULE_42_010: [ If handle is NULL then function_b shall fail. ] */
+/* Tests_SRS_MODULE_42_010: [ If handle is NULL, function_b shall fail and return a non-zero value. ] */
 TEST_FUNCTION(when_handle_is_NULL_then_function_b_fails)
 {
     ...
@@ -1371,7 +1371,7 @@ failures of the calls a function makes:
 
 **SRS_MODULE_42_002: [** `module_function` shall call `malloc` to allocate a `HANDLE_TYPE`. **]**
 
-**SRS_MODULE_42_003: [** `module_function` shall succeed and return 0. **]**
+**SRS_MODULE_42_003: [** `module_function` shall succeed and return `0`. **]**
 
 **SRS_MODULE_42_004: [** If there are any failures, `module_function` shall fail and return a non-zero value. **]**
 ```
@@ -1537,7 +1537,7 @@ static void setup_test_state(void)
 - Update all three locations (spec, code, tests) when modifying requirements
 - **Never reuse or repurpose an existing SRS tag** — when adding new requirements, always create new SRS tags. Reusing an existing tag by replacing its text breaks the traceability chain and makes git history misleading. If a requirement is removed, retire the tag rather than reassigning it.
 - **Keep requirements docs in sync with code** — when modifying function signatures (adding, removing, or changing parameters), always update the corresponding `_requirements.md` code blocks in the Exposed API section to match the actual API.
-- **Each SRS requirement must describe a single testable behavior** so it can be tagged on exactly one test. If a requirement describes multiple outcomes, split it into separate specs:
+- **Each SRS requirement must describe a single testable behavior** so a test can verify it on its own (several tests may carry its tag). If a requirement describes multiple outcomes, split it into separate specs:
 
 ```markdown
 // BAD - combined spec, can't tag individually per test
@@ -1553,7 +1553,7 @@ and `FEATURE_DISABLED` if the feature is disabled. **]**
 #### Exposed API Section in Requirements
 The `Exposed API` section in `_requirements.md` must mirror the public header file exactly. Include all public enums, typedefs, and function declarations as they appear in the header:
 
-```markdown
+````markdown
 ## Exposed API
 
 ```c
@@ -1567,7 +1567,7 @@ MU_DEFINE_ENUM(MY_RESULT, MY_RESULT_VALUES)
 MOCKABLE_FUNCTION_WITH_RETURNS(, THANDLE(MY_MODULE), my_module_create, const char*, param)(valid, NULL);
 MOCKABLE_FUNCTION_WITH_RETURNS(, MY_RESULT, my_module_operation, THANDLE(MY_MODULE), handle)(MY_RESULT_OK, MY_RESULT_ERROR);
 ```
-```
+````
 
 ## Internal Callback Functions in Requirements {#internal-callback-requirements}
 
@@ -1580,7 +1580,7 @@ When creating internal/static callback functions that are passed to other module
 
 **Note:** This applies ONLY to static functions that are passed to other dependent modules (callbacks). Internal functions that are truly internal and never used to interact with other modules should NOT be exposed in the requirements doc.
 
-```markdown
+````markdown
 ### internal_my_item_dispose
 
 ```c
@@ -1590,7 +1590,7 @@ static void internal_my_item_dispose(MY_ITEM* item);
 `internal_my_item_dispose` is a dispose function passed to `THANDLE_TYPE_DEFINE_WITH_MALLOC_FUNCTIONS` for automatic cleanup.
 
 **SRS_MY_MODULE_42_050: [** `internal_my_item_dispose` shall call `THANDLE_ASSIGN(CHILD)` with the address of the `child` field of `item` and `NULL`. **]**
-```
+````
 
 ## Error Result Type Guidelines {#error-result-types}
 

@@ -42,13 +42,12 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  When a requirement names a call or returns a value, give every argument a test must check and where each value
-  comes from ("the `cancellationToken` passed to the constructor", "the context returned by `g`"), including sizes,
-  timeouts, values obtained earlier such as config values, and correlation ids. The module's own single member
-  handle, such as its state machine, tracker or lock, may stay implicit, and so may a name used only for logging
-  (such as the name passed to `sm_create`). State the arguments in the requirement that makes the call, not in a
-  separate "shall pass `x` to `g`" requirement. When `f` returns a callee's result, say so: "shall return the result
-  of `g`".
+  When a requirement names a call or returns a value, give every argument a test must check and where each value comes
+  from ("the `cancellationToken` passed to the constructor", "the context returned by `g`"), including timeouts, values
+  obtained earlier such as config values, and correlation ids. The size of an allocation, the module's own single member
+  handle (such as its state machine, tracker or lock), and a name used only for logging (such as the name passed to
+  `sm_create`) may stay implicit. State the arguments in the requirement that makes the call, not in a separate "shall
+  pass `x` to `g`" requirement. When `f` returns a callee's result, say so: "shall return the result of `g`".
 
   Why: a test checks every argument of an expected call, so an argument the requirement leaves out is untested or
   guessed.
@@ -61,9 +60,9 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Write values and conditions in words with backticked names: "the `a` field of `x`" (not `x->a` or `x.a`), "the
-  address of `x`" (not `&x`), "the `len` of `buffers` is greater than or equal to `u32::MAX`" (not `buffers.len() >=
-  u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names are fine; casts,
-  operators and method-call syntax aren't.
+  address of `x`" (not `&x`), "the `len` of `buffers` is greater than or equal to `u32::MAX`" (not
+  `buffers.len() >= u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names
+  are fine; casts, operators and method-call syntax aren't.
 
   Why: code expressions in prose are hard to read, invite copy-paste bugs, and lose their meaning when the code is
   refactored.
@@ -90,10 +89,10 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   State each condition in terms of values or state `f` can check, such as a callee's return value or the form of an
-  input ("If `client.read` returns `ReadError::EndOfBlock`", "If the name is `block_X_next`"). Define algorithms by
-  their formula or steps (not "boost-style hash combine"), list the supported and rejected inputs (not "if a setting
-  is unsupported"), and name the call or callback that triggers an event-driven condition and who owns the object
-  that signals it.
+  input ("If `read` on `client` returns `ReadError::EndOfBlock`", "If the name is `block_X_next`"). Define algorithms by
+  their formula or steps (not "boost-style hash combine"), list the supported and rejected inputs (not "if a setting is
+  unsupported"), and name the call or callback that triggers an event-driven condition and who owns the object that
+  signals it.
 
   Why: a test needs a concrete input or mock result to arrange; a descriptive condition leaves the test author to
   invent one.
@@ -119,10 +118,8 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  Remove qualifiers, hedges and purpose clauses that add nothing testable: "new" in "store a new reference", "(if
-  any)", "definitely", "to destroy the state machine" after "shall call `sm_destroy`", and loaded words such as
-  "product bug". A failure requirement that lists several actions ends with "and return <value>", not "and fail and
-  return <value>".
+  Remove qualifiers, hedges and purpose clauses that add nothing testable: "new" in "store a new reference", "(if any)",
+  "definitely", "to destroy the state machine" after "shall call `sm_destroy`", and loaded words such as "product bug".
 
   Why: filler makes requirements longer to read and copy into markers, and a hedge makes readers wonder what case it
   hides.
@@ -189,12 +186,12 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Write sibling conditions so every input has exactly one specified outcome: phrase a condition to cover all the
-  remaining values ("is not `0`" rather than "is `1`" or "was already `1`"; check each equality condition on a flag,
-  counter or return value, and never propose a narrower one), make overlapping conditions exclusive or list them in
-  the order the code evaluates them, and qualify the success requirement when a failure requirement covers part of
-  its inputs, unless its wording already excludes them. Overlapping conditions with the same outcome, or listed in
-  the order the code evaluates them, are fine.
+  Write sibling conditions so every input has exactly one specified outcome. Check each condition against the values the
+  code can actually see, and widen or narrow it to match: "is not `0`" rather than "was already `1`" when every nonzero
+  value takes that path, but "the old count is `1`" for a last-reference release. Make overlapping conditions exclusive
+  or list them in the order the code evaluates them. Overlapping conditions with the same outcome, or listed in the
+  order the code evaluates them, are fine, and a requirement after one that returns needs no condition that excludes the
+  inputs of the earlier one.
 
   Why: overlapping or incomplete conditions leave some inputs with two specified outcomes, or none.
 
@@ -221,12 +218,12 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Don't write requirements or clauses for behavior that the signature, team conventions or other requirements already
-  imply: inputs that aren't `mut` or are `const` aren't modified; the caller owns and releases a returned reference;
-  out arguments are undefined on failure; an async callback is called exactly once after the async function starts
-  successfully, and never when it returns an error; a step runs after the previous call completes; `f` returns when
-  a guard isn't taken; and prose saying a function fails when the module isn't open (the requirement for its
-  `sm_exec_begin` call and that call's failure covers it). Call out ownership or behavior only where it differs from
-  the convention.
+  imply: inputs passed by `const` pointer or shared reference aren't modified; the caller owns and releases a returned
+  THANDLE or owned value; out arguments are undefined on failure; an async callback is called exactly once after the
+  async function starts successfully, and never when it returns an error; a step runs after the previous call completes;
+  `f` returns when a guard isn't taken; and prose saying a function fails when the module isn't open (the requirement
+  for its `sm_exec_begin` call and that call's failure covers it). Call out ownership or behavior only where it differs
+  from the convention.
 
   Why: implied behavior restated in one place makes readers wonder whether it differs everywhere it isn't stated.
 
@@ -249,7 +246,7 @@ top-level bullet in this file as a rule of its own.
 
 ---
 # SRS-NO-INTERNAL-STATE
-- Title: Don't spec private state
+- Title: Don't spec bookkeeping that nothing depends on
 - Category: Testability
 - Risk: Medium
 - State: Enabled
@@ -302,7 +299,8 @@ top-level bullet in this file as a rule of its own.
 
   Don't explain how callees work, what a callee returns in which case, what callers do with `f`'s result, or when
   callers pass a value; those belong to the other modules' docs. Don't name higher-level consumers in a lower-level
-  module's doc; say "the caller".
+  module's doc; say "the caller". A one-line mention of the API that consumes a handle or registers a callback
+  (SRS-HANDLE-ORIGIN) is fine.
 
   Why: behavior of other modules described here goes stale when they change, and this module's tests can't verify it.
 
@@ -327,7 +325,8 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Write requirements that a unit test can verify with mocked dependencies. If a dependency's concrete type prevents
-  that, make it mockable rather than declaring that the requirement is covered by integration tests.
+  that, make it mockable rather than declaring that the requirement is covered by integration tests. Behavior that no
+  mock can observe may be verified by an integration test.
 
   Why: a requirement only an integration test can reach usually goes untested on its error paths.
 
@@ -368,8 +367,10 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Spec what `f` does with edge values of each input a caller can actually pass: `NULL` or `None` for nullable or
-  defaulted parameters, `0`, negative, out-of-range or stale values, invalid combinations of parameters, and
-  duplicates. Reject them with a validation requirement or state the outcome. Values that the platform, a marshaller
+  defaulted parameters, `0`, negative, out-of-range or stale values, invalid combinations of parameters, and duplicates.
+  Reject them with a validation requirement or state the outcome. Check pointer arguments at the entry point, including
+  ones only a later call uses, rather than relying on the callee to reject them. In C, when the result enum has no
+  invalid-argument value, consider adding one rather than reusing another status. Values that the platform, a marshaller
   or the type system rules out need no requirement.
 
   Why: edge values are where implementations differ, and an unspecified one gets whatever the code happens to do.
@@ -381,9 +382,10 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Spec every step that produces something a later requirement uses: allocating a context, the call whose result a
-  later requirement branches on, the conversion that feeds a later argument, the code that sets a flag later
-  requirements test. No requirement may refer to a value, object or result that no earlier requirement produces.
+  Spec every step that produces something a later requirement uses: allocating a context, the call whose result a later
+  requirement branches on, the conversion that feeds a later argument, the code that sets a flag later requirements
+  test. No requirement may use a value that `f` produces unless an earlier requirement produces it; parameters,
+  constants, and state that other functions set may be named directly.
 
   Why: a requirement that uses a value nothing produces can't be implemented or tested from the doc.
 
@@ -407,10 +409,11 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Spec a free, release or ownership hand-off in the function that performs it, and say whether freeing a container
-  also releases its contents. Describe a hand-off to another function in a `Note:`, and add a `Note:` when a path
-  intentionally leaks. A dispose function only releases what the object holds; the single owner closes the object
-  before releasing its last reference, so don't spec a dispose that closes "in case it is not closed".
+  Spec each release that SRS-ROUTINE-CLEANUP and SRS-PAIRED-CALLS call for in the function that performs it, and say
+  whether freeing a container also releases its contents. Describe a hand-off to another function in a `Note:`, and add
+  a `Note:` when a path intentionally leaks. A ref-counted object's dispose only releases what the object holds, because
+  its single owner closes it before releasing the last reference; don't spec such a dispose that closes "in case it is
+  not closed". An owning C# `Dispose` that closes what it holds is fine.
 
   Why: ownership that the requirements don't state is where leaks and double frees come from.
 
@@ -422,29 +425,32 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   When a requirement sets a result, state or output parameter that carries data, give the value of every field it
-  carries (for a result with a status and a flag, both), and the value of each output parameter on every path where
-  the API promises one; out arguments on failure paths stay unspecified (SRS-NO-IMPLIED). Every variant of an error
-  or result enum in the Exposed API is returned by at least one requirement that states when.
+  carries (for a result with a status and a flag, both), and the value of each output parameter on every path where the
+  API promises one; out arguments on failure paths stay unspecified (SRS-NO-IMPLIED). Every variant of an error or
+  result enum in the Exposed API that this module can produce comes from at least one requirement that states when,
+  through the channel the module uses (its return value or a callback's result).
 
   Why: an output whose value isn't specified on some path is undefined to callers, and a variant no requirement
   returns is dead or untested.
 
 ---
 # SRS-TERMINATE-OR-FAIL
-- Title: C: terminate only when the caller can't handle an error
+- Title: C: terminate only when the error can't be reported
 - Category: Correctness
 - Risk: Medium
 - State: Enabled
 
-  In C docs, choose failure behavior by whether the caller can handle an error: a function that can report failure
-  (create, or post or schedule before the work is accepted) fails and returns an error; a void function, a callback
-  (for example with a `NULL` context), a caller bug that breaks the API contract (such as scheduling an item that is
-  already queued) and steps after the work was accepted terminate the process. A static callback passed to another
-  module has a requirement for a `NULL` context, which terminates the process. A void teardown function (destroy,
-  close, deinit, or one that only drains or force-completes) may return when its handle is `NULL`. Apply the choice
-  consistently across the module, and don't report a choice the summary or a design doc states.
+  In C docs, choose failure behavior by whether the error can be reported. A function that can report failure (create,
+  or post or schedule before the work is accepted) fails and returns an error, and after the work is accepted, failures
+  go to the completion callback with an error result. Terminate the process only when nothing can be told about the
+  error: a callback whose context is `NULL` can't call the callback that context holds; a void function may have no
+  other way to report; and a caller bug can break the API contract (such as scheduling an item that is already queued).
+  A static callback passed to another module has a requirement for a `NULL` context, which terminates the process. A
+  void teardown function (destroy, close, deinit, or one that only drains or force-completes) may return when its handle
+  is `NULL`. Apply the choice consistently across the module, and don't report a choice the summary or a design doc
+  states.
 
-  Why: terminating where the caller could recover takes down the process, and failing where no one checks the result
+  Why: terminating where the error could be reported takes down the process, and failing where no one can see the result
   hides the bug.
 
 ---
@@ -470,9 +476,10 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   State precisely on which thread and when callbacks run (no hedges such as "possibly"), whether a function can block,
-  which locks it holds or must not be called under (such as the loader lock), reentrancy and deadlock hazards (such
-  as a last-reference dispose running on the worker thread), and what concurrent misuse does. Write it as a
-  requirement when a test can observe it, and in the summary or synopsis otherwise.
+  which locks it holds or must not be called under (such as the loader lock), reentrancy and deadlock hazards (such as a
+  last-reference dispose running on the worker thread), and what concurrent misuse does. Write it as a requirement when
+  a test can observe it; otherwise put it in the synopsis, or in the prose before the Exposed API (C and C#) or the
+  module's rustdoc (Rust).
 
   Why: callers write their locking and threading around this contract, and a vague one produces deadlocks and races.
 
@@ -500,10 +507,11 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  The doc describes the module as it is: no history ("replaced by", "originally", legacy or C-equivalent notes),
-  test strategy, TODO plans (track them in work items), or prose about which items have no requirements and how the
-  doc is organized. Design notes about how the module works go before the Exposed API in C and C# docs and in the
-  module's rustdoc in Rust docs, never in synopses or requirements.
+  The doc describes the module as it is: no history ("replaced by", "originally", legacy or C-equivalent notes), test
+  strategy, TODO plans (track them in work items), or prose about which items have no requirements and how the doc is
+  organized (a one-line synopsis saying an item isn't implemented yet is fine). Design notes about how the module works
+  go before the Exposed API in C and C# docs and in the module's rustdoc in Rust docs, never in synopses or
+  requirements.
 
   Why: history and plans go stale as the code moves on, and the doc then disagrees with the code.
 
@@ -528,8 +536,8 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  When the API doesn't show how an item is used, say so in the summary or synopsis: which module creates a handle
-  this module only destroys, which API consumes a handle that has no functions here, and which API a callback is
+  When the API doesn't show how an item is used, say so in one line in the summary or synopsis: which module creates a
+  handle this module only destroys, which API consumes a handle that has no functions here, and which API a callback is
   registered with and for what.
 
   Why: without the connection, readers can't tell how the module is used or when its callbacks run.
@@ -541,13 +549,13 @@ top-level bullet in this file as a rule of its own.
 - Risk: High
 - State: Enabled
 
-  Every requirement and every statement in the summary and synopses describes what the code does: no preconditions
-  the code never checks, actions it never performs ("and store the result"), or conditions it doesn't have, and no
-  usage or ownership claims that contradict the design. No requirement contradicts another requirement or the summary.
-  When the pull request changes a function's behavior, arguments, constants or algorithm, or removes a state or field,
-  it updates every requirement, synopsis and summary or design statement that the change makes wrong; search the
-  whole doc for what was removed and report each remaining mention, even on lines the pull request didn't change. Fix
-  the doc or the code so they agree. A pull request may add requirements before their implementation; don't report
-  code that doesn't exist yet.
+  Every requirement and every statement in the summary and synopses describes what the code does: no preconditions the
+  code never checks (a caller obligation stated as one, such as a lock the caller must not hold, is fine), actions it
+  never performs ("and store the result"), or conditions it doesn't have, and no usage or ownership claims that
+  contradict the design. No requirement contradicts another requirement or the summary. When the pull request changes a
+  function's behavior, arguments, constants or algorithm, or removes a state or field, it updates every requirement,
+  synopsis and summary or design statement that the change makes wrong; search the whole doc for what was removed and
+  report each remaining mention, even on lines the pull request didn't change. Fix the doc or the code so they agree. A
+  pull request may add requirements before their implementation; don't report code that doesn't exist yet.
 
   Why: a requirement that disagrees with the code is implemented and tested wrong by whoever trusts it next.

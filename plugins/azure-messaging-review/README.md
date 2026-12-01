@@ -104,10 +104,12 @@ c-build-tools as checks are added there.
   file there with its own `applyTo`.
 - Pick the review by the rule:
   - A rule whose every violation must be fixed or resolved by a person, such
-    as a naming, formatting, structure or traceability convention, goes in a
+    as a naming, formatting, structure or marker syntax convention, goes in a
     skill of the strict rules review.
   - A rule that needs judgment against the code, where a reviewer can be wrong,
     goes in a skill of Agency Review, whose critic filters out wrong findings.
+    The SRS traceability rules, which compare the code with its requirements,
+    are of this kind.
 - Add a new skill for a new family of rules, then add it to the
   `[[review.strict.guidelines]]` or `[[review.default.guidelines]]` list in
   `review.toml`, or in the `agency.toml` of a repository that alone should use

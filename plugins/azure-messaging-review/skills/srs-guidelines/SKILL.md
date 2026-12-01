@@ -16,7 +16,7 @@ those in the module's rustdoc), an `## Exposed API` code block, then one `###` s
 block, a short synopsis, and the requirements. Each requirement is one line,
 `**SRS_<MODULE>_<DEV>_<NNN>: [** <text> **]**`. The code carries `Codes_SRS_...` markers on the lines that implement
 a requirement, and each unit test carries the `Tests_SRS_...` tags of the requirements it verifies, with the
-requirement's text. Unit tests mock every function a module calls in other modules, so a requirement is testable
+requirement's text. Unit tests mock the functions a module calls in other modules, so a requirement is testable
 when it names a call to expect, a value to return from a mock, or an outcome to assert.
 
 C docs specify C functions; failures return an error value or terminate the process, and one "If there are any
