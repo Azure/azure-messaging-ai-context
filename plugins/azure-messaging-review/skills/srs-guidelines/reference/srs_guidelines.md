@@ -432,10 +432,10 @@ top-level bullet in this file as a rule of its own.
 
   When a requirement sets a result, state or output parameter that carries data, give the value of every field it
   carries (for a result with a status and a flag, both), and the value of each output parameter on every path where the
-  API promises one (an empty array or list may be stated as "no <items>"); out arguments on failure paths stay
-  unspecified (SRS-NO-IMPLIED). Every variant of an error or result enum in the Exposed API that this module can produce
-  comes from at least one requirement that states when, through the channel the module uses (its return value or a
-  callback's result).
+  API promises one (state an empty array or list as "no <items>", not as its count and pointer); out arguments on
+  failure paths stay unspecified (SRS-NO-IMPLIED). Every variant of an error or result enum in the Exposed API that this
+  module can produce comes from at least one requirement that states when, through the channel the module uses (its
+  return value or a callback's result).
 
   Why: an output whose value isn't specified on some path is undefined to callers, and a variant no requirement
   returns is dead or untested.
