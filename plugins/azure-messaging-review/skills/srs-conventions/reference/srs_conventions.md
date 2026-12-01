@@ -39,10 +39,10 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Write a conditional requirement as "If <condition>, `f` shall ...", with a comma (or "then") between the condition
-  and `f`. Don't start it with "When", "For", "On", "After", "Before" or "Once", and don't put the condition after the
-  action ("`f` shall X if Y", "`f` shall return `Y` while X is in flight", "`f` shall return `Y` for X"). Loop leads
-  ("For each <item>:", "While <condition>:", "Until <condition>:") follow SRS-LOOP instead.
+  Write a conditional requirement as "If <condition> then `f` shall ..."; a comma in place of "then" is fine too. Don't
+  start it with "When", "For", "On", "After", "Before" or "Once", and don't put the condition after the action ("`f`
+  shall X if Y", "`f` shall return `Y` while X is in flight", "`f` shall return `Y` for X"). Loop leads ("For each
+  <item>:", "While <condition>:", "Until <condition>:") follow SRS-LOOP instead.
 
   Why: a condition-first requirement maps to one test's arrange step and one branch in the code; a trailing or
   event-style condition hides which branch it covers.
@@ -58,7 +58,7 @@ any other top-level bullet in this file as a rule of its own.
   compound condition, write the condition once as its own requirement, "If <condition>, then:", and nest one requirement
   per action or sub-case under it as `- ` list items. A lead holds only its condition and ends with a colon, never with
   "`f` shall:" or "`f` shall do the following:". Nested requirements don't repeat the lead's condition. A condition with
-  one action stays one requirement: "If <condition>, `f` shall ...", except the lead that starts a state section
+  one action stays one requirement: "If <condition> then `f` shall ...", except the lead that starts a state section
   (SRS-STATE-MACHINE).
 
   Why: a condition repeated in every requirement is hard to follow and drifts when one copy changes, and a lead with
@@ -118,11 +118,11 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Write "`f` shall call `g` ..." as one requirement and each outcome as its own requirement right after it ("If `g`
-  fails, `f` shall ...", "If `g` returns `X`, ..."). Returning or storing the result unchanged stays in the call's
-  requirement (SRS-ONE-ACTION). Don't attach the handling to the call (", and if it fails ...", ", returning `X` if that
-  fails", ", wrapping any error"), and don't branch on the result of a call that no requirement makes ("If the cache has
-  the partition" with no requirement that calls the cache). In C, an attached failure clause that the catch-all covers
-  may be deleted instead of split out (SRS-CATCH-ALL).
+  fails then `f` shall ...", "If `g` returns `X` then ..."). Returning or storing the result unchanged stays in the
+  call's requirement (SRS-ONE-ACTION). Don't attach the handling to the call (", and if it fails ...", ", returning `X`
+  if that fails", ", wrapping any error"), and don't branch on the result of a call that no requirement makes ("If the
+  cache has the partition" with no requirement that calls the cache). In C, an attached failure clause that the
+  catch-all covers may be deleted instead of split out (SRS-CATCH-ALL).
 
   Why: the call and each of its outcomes are separate expectations in tests and separate branches in the code.
 
@@ -148,17 +148,17 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   When `f` maps values, returned variants or errors to outcomes, or branches on them, write one requirement per value
-  ("If `g` returns `A`, `f` shall ..."), then one for any other values, if any remain ("If `g` returns any other value,
-  ..."). Values with exactly the same outcome may share a requirement ("If `g` returns `A` or `B`, ..."). Don't put a
-  whole mapping in one requirement ("shall map `A` to `B` and `C` to `D`", "shall classify `A` as `Io` and others as
-  `Other`"), and don't write "neither `A` nor `B`" conditions.
+  ("If `g` returns `A` then `f` shall ..."), then one for any other values, if any remain ("If `g` returns any other
+  value then ..."). Values with exactly the same outcome may share a requirement ("If `g` returns `A` or `B` then ...").
+  Don't put a whole mapping in one requirement ("shall map `A` to `B` and `C` to `D`", "shall classify `A` as `Io` and
+  others as `Other`"), and don't write "neither `A` nor `B`" conditions.
 
   Why: each value is its own test case and its own match arm or branch; a mapping in one requirement hides which
   values are covered.
 
 ---
 # SRS-NO-SEQUENCING
-- Title: No "after", "before" or "then" clauses
+- Title: No "after", "before" or "shall then" clauses
 - Category: Readability
 - Risk: Low
 - State: Enabled
@@ -207,12 +207,12 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   In C docs, for a function that returns a value, cover failures of the calls `f` makes with one requirement, "If there
-  are any failures, `f` shall fail and return <value>.", as the last requirement of the section, after "`f` shall
-  succeed and return <value>". Don't add an "If `g` fails, `f` shall fail and return <value>" requirement for each call;
-  the failure paths carry the catch-all ID. Keep separate requirements for argument checks and for a failure with a
-  different outcome or an extra action. A lead that lists the unwind for failures after a given step ("If there are any
-  failures after `g`, then:") isn't a second catch-all; it goes just before the catch-all. A state-machine gate that
-  refuses ("If `sm_exec_begin` does not return `SM_EXEC_GRANTED`, `f` shall fail and return ...") may have its own
+  are any failures then `f` shall fail and return <value>.", as the last requirement of the section, after "`f` shall
+  succeed and return <value>". Don't add an "If `g` fails then `f` shall fail and return <value>" requirement for each
+  call; the failure paths carry the catch-all ID. Keep separate requirements for argument checks and for a failure with
+  a different outcome or an extra action. A lead that lists the unwind for failures after a given step ("If there are
+  any failures after `g`, then:") isn't a second catch-all; it goes just before the catch-all. A state-machine gate that
+  refuses ("If `sm_exec_begin` does not return `SM_EXEC_GRANTED` then `f` shall fail and return ...") may have its own
   requirement right after the call or be left to the catch-all; don't report either form.
 
   Why: the negative-tests loop covers every call failure with one test, so per-call failure requirements add IDs that
@@ -254,9 +254,10 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Write one requirement per argument check at the entry point ("If `a` is `NULL`, `f` shall fail and return ...", "If
-  `size` is `0`, ..."). Don't combine checks with "or" or commas, even when they share an outcome. In C, when the result
-  enum has an invalid-argument value (such as `*_INVALID_ARG` or `*_INVALID_ARGS`), argument checks return it.
+  Write one requirement per argument check at the entry point ("If `a` is `NULL` then `f` shall fail and return ...",
+  "If `size` is `0` then ..."). Don't combine checks with "or" or commas, even when they share an outcome. In C, when
+  the result enum has an invalid-argument value (such as `*_INVALID_ARG` or `*_INVALID_ARGS`), argument checks return
+  it.
 
   Why: each argument check is its own test; combined checks can't be tested or tagged one at a time.
 

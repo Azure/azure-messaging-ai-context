@@ -174,7 +174,7 @@ top-level bullet in this file as a rule of its own.
   join independent conditions with "or" or hide them under one umbrella condition ("does not start the open or
   completes with `false`", "fails" for different failure points). In C, failures of calls that only make `f` fail the
   same way share the catch-all requirement instead (SRS-CATCH-ALL). Merge cases only when they are values of one
-  thing with exactly the same outcome: "If `r` is `A`, `B` or `C`, `f` shall ...". Argument checks always get one
+  thing with exactly the same outcome: "If `r` is `A`, `B` or `C` then `f` shall ...". Argument checks always get one
   requirement each (SRS-ARGUMENTS).
 
   Why: independent cases are separate tests and separate branches; one requirement for both gets one test.
@@ -238,7 +238,7 @@ top-level bullet in this file as a rule of its own.
   steps one by one. Do spec an unwind that callers or tests depend on, such as releasing a lock, ending a state
   machine operation (`sm_open_end` with `false`) or closing what `f` opened, under one lead after the steps it
   undoes: "If there are any failures after `g`, then:". An unwind of a single step is one requirement instead ("If
-  there are any failures after `g`, `f` shall ..."), as SRS-LEAD says. Releases on the success path follow
+  there are any failures after `g` then `f` shall ..."), as SRS-LEAD says. Releases on the success path follow
   SRS-PAIRED-CALLS.
 
   Why: leak checking already covers routine frees, so requirements for them only add noise; a missed lock release or
@@ -252,7 +252,7 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Requirements may spec private state that other requirements depend on ("`f` shall set the state to `A`", and in
-  another function "If the state is `A`, ..."), but tests check that state through the behavior that depends on it,
+  another function "If the state is `A` then ..."), but tests check that state through the behavior that depends on it,
   never by inspecting it. Don't write requirements for bookkeeping that no other requirement depends on and no test
   can observe through the API: casting `context`, initializing locals, or which field a value is read from. Spec the
   observable call or result instead, such as "shall call `sm_fault`". Storing arguments in a context for a later
@@ -355,7 +355,7 @@ top-level bullet in this file as a rule of its own.
   For every conditional requirement, also spec what happens when the condition doesn't hold, and for each case it
   covers (empty and not empty, already present and absent, the excluded return value, combinations of flags), when
   that side has an outcome of its own, such as a different return value or call. When the other side only skips what
-  the requirement does ("If `x`, `f` shall call `g`" with nothing otherwise), it needs no requirement.
+  the requirement does ("If `x` then `f` shall call `g`" with nothing otherwise), it needs no requirement.
 
   Why: the unspecified side is still a branch in the code, with no test that says what it should do.
 
