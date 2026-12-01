@@ -25,8 +25,9 @@ any other top-level bullet in this file as a rule of its own.
 
   Every requirement, including each nested one, reads "`f` shall <action>". The subject is never the object `f`
   produces, a value, the module, another function, "it", or missing (a bullet that starts with a verb). C# docs may
-  write "the constructor shall". Use "shall" only, not "will", "must" or "should". A lead ("If <condition>, then:")
-  holds only a condition and has no subject; its nested requirements do.
+  write "the constructor shall". Use "shall" only, not "will", "must" or "should". A lead ("If <condition>, then:",
+  "For each <item>:", "While <condition>:") holds only a condition or loop header and has no subject; its nested
+  requirements do.
 
   Why: the subject names the function a test calls and the code that carries the `Codes_SRS` marker; any other
   subject leaves both to guesswork.
@@ -40,7 +41,8 @@ any other top-level bullet in this file as a rule of its own.
 
   Write a conditional requirement as "If <condition>, `f` shall ...", with a comma (or "then") between the condition
   and `f`. Don't start it with "When", "For", "On", "After", "Before" or "Once", and don't put the condition after the
-  action ("`f` shall X if Y", "`f` shall return `Y` while X is in flight", "`f` shall return `Y` for X").
+  action ("`f` shall X if Y", "`f` shall return `Y` while X is in flight", "`f` shall return `Y` for X"). Loop leads
+  ("For each <item>:", "While <condition>:", "Until <condition>:") follow SRS-LOOP instead.
 
   Why: a condition-first requirement maps to one test's arrange step and one branch in the code; a trailing or
   event-style condition hides which branch it covers.
@@ -129,9 +131,9 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Don't hide a call inside another requirement's arguments ("with the result of `g`", "obtain X by calling `g` and
-  pass it to `h`"). Write the inner call as its own requirement first, then the outer call, naming the inner call's
-  result as an argument.
+  Don't hide a call inside another requirement's arguments ("with the result of `g`" when no earlier requirement
+  calls `g`, "obtain X by calling `g` and pass it to `h`"). Write the inner call as its own requirement first, then
+  the outer call, naming the inner call's result as an argument ("`f` shall call `h` with the result of `g`").
 
   Why: a hidden call is an expected call in every test, but no requirement says so and no marker shows where it
   happens.
@@ -230,9 +232,10 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Spec synchronization as steps at each site: "`f` shall acquire <lock>", the requirements that run under it, then
-  "`f` shall release <lock>". Don't write "shall be thread-safe", "shall serialize access" or "while holding the
-  lock", and don't mention a lock only in prose.
+  Spec the locks `f` acquires as steps at each site: "`f` shall acquire <lock>", the requirements that run under it,
+  then "`f` shall release <lock>". Don't write "shall be thread-safe", "shall serialize access" or "while holding the
+  lock", and don't mention a lock `f` acquires only in prose. Locks a caller must hold or must not hold belong to the
+  concurrency contract (SRS-CONCURRENCY-CONTRACT in the srs-guidelines skill).
 
   Why: a test can expect a lock call, but not a property; and without the steps, which work runs under the lock is
   undefined.
@@ -259,8 +262,8 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Every parameter of `f` appears in a requirement that says how `f` uses it: passed to a call, stored, returned or
-  ignored. Validating a parameter is not using it. Spec a constructor one stored argument and one created member at
-  a time.
+  ignored. Validating a parameter is not using it. A constructor's requirements name every argument it stores and
+  every member it creates; plain stores of several arguments may share one requirement (SRS-ONE-ACTION).
 
   Why: a parameter that no requirement uses has untested behavior, and tests can't tell which argument a call must
   receive.
@@ -354,9 +357,10 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Don't write requirements, sections or docs for items with no behavior of their own: trait declarations (spec the
-  implementation), header-only enums and constants, P/Invoke or attribute metadata, generated getters, derives, and
-  vendored third-party code. In C#, a requirement that a class implements an interface it is used through (such as a
-  COM interface) is fine, one per interface.
+  implementation), header-only enums and constants, P/Invoke or attribute metadata, generated getters, derives whose
+  behavior no caller relies on, and vendored third-party code. A derive that callers rely on, such as a `PartialOrd`
+  or `Ord` that orders values, gets a requirement for that behavior. In C#, a requirement that a class implements an
+  interface it is used through (such as a COM interface) is fine, one per interface.
 
   Why: these requirements have nothing to test, so they become markers on declarations or tests that check the
   compiler.
@@ -449,9 +453,11 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Start the doc with one `#` title that names the module and says "requirements" (no `===` underline), then a
-  summary of what the module does, before "## Exposed API". The part between the title and the Exposed API is
-  free-form: it may also hold design notes, state machines, diagrams and usage notes of any length. Only report a
-  missing title or summary, or such prose placed after the Exposed API (SRS-SPEC-AREA).
+  summary of what the module does, before "## Exposed API". In C and C# docs, the part between the title and the
+  Exposed API is free-form: it may also hold design notes, state machines, diagrams and usage notes of any length. In
+  Rust docs, keep it to a summary of one to three sentences; design notes go in the module's rustdoc. Report only a
+  missing title or summary, a Rust summary that holds design notes, or prose placed after the Exposed API
+  (SRS-SPEC-AREA).
 
   Why: the title and summary tell readers which module the doc specifies and what it is for before they read the API.
 
@@ -481,8 +487,10 @@ any other top-level bullet in this file as a rule of its own.
   "## Exposed API" is one code block that matches the header (C) or source (Rust, C#) exactly: every declaration the
   module exposes (in Rust, including `pub(crate)` items) with its full signature, parameter names, return type, enum
   values, fields, generic bounds and, in Rust, `#[derive(...)]` attributes. Format it as the language's formatter
-  would. Update it in the change that changes the code. No `use` lines (Rust) or `#include` lines (C), no
-  placeholders, and no declarations the code doesn't have.
+  would. Update it in the change that changes the code. No `use` lines (Rust) or `#include` lines (C), and no
+  declarations the code doesn't have. In C there are no placeholders. In Rust and C#, where there is no header, the
+  block may elide what isn't API: `pub struct FooImpl { /* opaque */ }` for private fields, and a one-line
+  `impl Trait for Type { /* ... */ }` marker for a trait impl.
 
   Why: readers take the Exposed API as the module's contract; a stale or partial copy misstates it.
 
@@ -553,9 +561,10 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   After the Exposed API block, the doc holds only function sections: headings, signature blocks, synopses,
-  requirements and `Note:` lines, plus a heading such as "Static functions" over the sections of C static callbacks.
-  Don't add prose paragraphs, definitions or sub-headings between requirements; put module-wide prose before the
-  Exposed API. A one-line link to another doc for reused types is fine.
+  requirements and `Note:` lines, plus a heading such as "Static functions" over the sections of C static callbacks,
+  and the per-state `####` headings of SRS-STATE-MACHINE. Don't add prose paragraphs, definitions or other
+  sub-headings between requirements; put module-wide prose before the Exposed API (in Rust, in the rustdoc). A
+  one-line link to another doc for reused types is fine.
 
   Why: prose between requirements hides normative statements among explanations and splits the requirements of one
   function.
@@ -571,7 +580,8 @@ any other top-level bullet in this file as a rule of its own.
   `sm_close_begin` to wait for ...", "to stop the timer", "so that ...", "because ..."), and no parenthetical or dashed
   asides or restated invariants inside the `**SRS_...: [** ... **]**` text or after its closing `**]**`; check every
   "shall call `g` to ...". A clause that names what the call outputs ("to get its size", "and store the result in
-  `x`") is fine. Put a note about one function on a `Note:` line after its synopsis or requirement, and a module-wide
+  `x`") is fine, and so is naming a trivial library primitive in parentheses ("`f` shall compare `a` with `b` (using
+  `memcmp`)"). Put a note about one function on a `Note:` line after its synopsis or requirement, and a module-wide
   invariant once before the Exposed API.
 
   Why: explanation mixed into a requirement hides what a test must check, and readers take the explanation for
@@ -626,10 +636,10 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   New requirements, and requirements whose behavior changes, use the developer number of the person driving the
-  change, from `deps/c-build-tools/dev/developer_numbers.md`: not `88` (the fallback when no one can be asked), not
-  `66`, not a number that isn't in the list, and not a neighbouring requirement's number. When the list has the pull
-  request's author, any other number for a new requirement is a violation. Report it once per doc, listing the
-  requirements that use the wrong number.
+  change, from `deps/c-build-tools/dev/developer_numbers.md`: not `66` or `88` (numbers bots have used), not a number
+  that isn't in the list, and not a neighbouring requirement's number. When the list has the pull request's author,
+  any other number for a new requirement is a violation. Skip this convention when the review has neither the pull
+  request's author nor that list. Report it once per doc, listing the requirements that use the wrong number.
 
   Why: the developer number tells readers who to ask about a requirement and keeps two authors' new IDs from
   colliding.

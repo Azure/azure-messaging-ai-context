@@ -11,19 +11,19 @@ the srs-conventions skill, which the strict rules review checks; don't report th
 
 ## Requirements docs
 
-A doc has a `#` title, then free-form prose about the module (a summary, and any design notes, state machines or
-diagrams), an `## Exposed API` code block, then one `###` section per function: a signature block, a short synopsis,
-and the requirements. Each requirement is one line, `**SRS_<MODULE>_<DEV>_<NNN>: [** <text> **]**`. The code carries
-`Codes_SRS_...` markers on the lines that implement a requirement, and each unit test carries the `Tests_SRS_...`
-tags of the requirements it verifies, with the requirement's text. Unit tests mock every function a module calls in
-other modules, so a requirement is testable when it names a call to expect, a value to return from a mock, or an
-outcome to assert.
+A doc has a `#` title, a summary (C and C# docs may add design notes, state machines or diagrams; Rust docs keep
+those in the module's rustdoc), an `## Exposed API` code block, then one `###` section per function: a signature
+block, a short synopsis, and the requirements. Each requirement is one line,
+`**SRS_<MODULE>_<DEV>_<NNN>: [** <text> **]**`. The code carries `Codes_SRS_...` markers on the lines that implement
+a requirement, and each unit test carries the `Tests_SRS_...` tags of the requirements it verifies, with the
+requirement's text. Unit tests mock every function a module calls in other modules, so a requirement is testable
+when it names a call to expect, a value to return from a mock, or an outcome to assert.
 
 C docs specify C functions; failures return an error value or terminate the process, and one "If there are any
 failures" requirement covers the failures of the calls a function makes. C# docs follow the C wording. Rust docs
 specify Rust items. A rule whose title starts with "C:" or "Rust:" applies only to those docs. A repository may
 describe its spec conventions in more detail in its own docs, such as a `dev_spec_guide.md` or its
-`.github/copilot-instructions.md`; read them when present.
+`.github/copilot-instructions.md`; read them when present. Where they disagree with these rules, follow these rules.
 
 ## Reviewing
 
