@@ -325,12 +325,15 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Don't give private, static or internal helper functions their own section or IDs, and don't write "`f` shall call
-  <helper>". Spec what the helper does (its calls to other modules and its outcomes) under each function that uses it,
-  repeating the requirements, or move a large helper into its own module with its own doc and mock it. In Rust, a
-  trait impl on a private type is a helper even when it is handed to another module (such as a task provider): spec
-  its effects under the public function that schedules it. C static callbacks passed to other modules keep their own
-  `internal_*` sections.
+  Apart from the large shared helpers below, don't give private, static or internal helper functions their own section
+  or IDs, and don't write "`f` shall call <helper>". Spec what the helper does (its calls to other modules and its
+  outcomes) under each function that uses it, repeating the requirements, or move a large helper into its own module
+  with its own doc and mock it. A large private helper that several functions share, one that would take more than about
+  five requirements under each caller, may instead have its own section after the exposed functions, written once; each
+  caller then says where it runs it ("`f` shall call `<helper>`"), and the tests of each caller that reach the helper
+  carry its tags. In Rust, a trait impl on a private type is a helper even when it is handed to another module (such as
+  a task provider): spec its effects under the public function that schedules it. C static callbacks passed to other
+  modules keep their own `internal_*` sections.
 
   Why: a test can't expect a call to a private helper, so a requirement written in terms of one can't be tested, and
   what the helper does goes unspecified for each caller.
@@ -519,11 +522,11 @@ any other top-level bullet in this file as a rule of its own.
   its name (`### Type::method` in Rust, `### Type.Method` in C#) with no annotations such as "(crate-internal)". The
   behavior of a trait impl or derive that callers rely on goes in a section headed by the impl (`### Trait for Type`),
   and a C# class-level requirement, such as an interface the class implements, in a section headed by the class
-  (`### Type`). Every section's item is in the Exposed API, except C static callbacks passed to other modules, whose
-  sections follow the exposed functions. Every Exposed API item with specified behavior has a section, and an item that
-  isn't implemented yet gets a placeholder section whose synopsis says so; items with no behavior of their own
-  (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private types (SRS-NO-HELPER-SECTIONS) get none. Don't put several
-  functions in one section or group requirements by concept.
+  (`### Type`). Every section's item is in the Exposed API, except C static callbacks passed to other modules and large
+  shared helpers (SRS-NO-HELPER-SECTIONS), whose sections follow the exposed functions. Every Exposed API item with
+  specified behavior has a section, and an item that isn't implemented yet gets a placeholder section whose synopsis
+  says so; items with no behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private types
+  (SRS-NO-HELPER-SECTIONS) get none. Don't put several functions in one section or group requirements by concept.
 
   Why: readers find a function's behavior under its name; requirements grouped by concept or shared between functions
   can't be traced to the code that implements them.
@@ -579,11 +582,11 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  After the Exposed API block, the doc holds only function sections: headings, signature blocks, synopses,
-  requirements and `Note:` lines, plus a heading such as "Static functions" over the sections of C static callbacks,
-  and the per-state `####` headings of SRS-STATE-MACHINE. Don't add prose paragraphs, definitions or other
-  sub-headings between requirements; put module-wide prose before the Exposed API (in Rust, in the rustdoc). A
-  one-line link to another doc for reused types is fine.
+  After the Exposed API block, the doc holds only function sections: headings, signature blocks, synopses, requirements
+  and `Note:` lines, plus a heading such as "Static functions" over the sections of C static callbacks and large shared
+  helpers, and the per-state `####` headings of SRS-STATE-MACHINE. Don't add prose paragraphs, definitions or other
+  sub-headings between requirements; put module-wide prose before the Exposed API (in Rust, in the rustdoc). A one-line
+  link to another doc for reused types is fine.
 
   Why: prose between requirements hides normative statements among explanations and splits the requirements of one
   function.

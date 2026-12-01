@@ -33,4 +33,5 @@ text that the change makes wrong (SRS-MATCHES-CODE).
 
 Each rule ends with a "Why:" line; a violation has that consequence for whoever implements, tests or reads the
 requirement next. Rate a violation of a `Correctness` or `Testability` rule `suggestion`, and of a `Readability` or
-`Maintainability` rule `info`. Use `blocking` only when a requirement contradicts the code it specifies.
+`Maintainability` rule `info`, unless the rule gives another rating. Use `blocking` only when a requirement
+contradicts the code it specifies.
