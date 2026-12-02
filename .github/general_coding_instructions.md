@@ -561,11 +561,11 @@ else
 ### Multi-Condition Validation
 ```c
 if (
-    /*Codes_SRS_MODULE_42_001: [ If param1 is NULL then function shall fail. ]*/
+    /*Codes_SRS_MODULE_42_001: [ If param1 is NULL then function shall fail and return a non-zero value. ]*/
     (param1 == NULL) ||
-    /*Codes_SRS_MODULE_42_002: [ If param2 is zero then function shall fail. ]*/
+    /*Codes_SRS_MODULE_42_002: [ If param2 is 0 then function shall fail and return a non-zero value. ]*/
     (param2 == 0) ||
-    /*Codes_SRS_MODULE_42_003: [ If param3 is invalid then function shall fail. ]*/
+    /*Codes_SRS_MODULE_42_003: [ If param3 is less than MIN_VALUE then function shall fail and return a non-zero value. ]*/
     (param3 < MIN_VALUE)
     )
 {
@@ -1177,19 +1177,19 @@ TEST_FUNCTION(...)
 TEST_FUNCTION(...)
 
 // Correct - tests grouped by function with requirement tags
-/* Tests_SRS_MODULE_42_001: [ If handle is NULL then function_a shall fail. ] */
+/* Tests_SRS_MODULE_42_001: [ If handle is NULL then function_a shall fail and return a non-zero value. ] */
 TEST_FUNCTION(when_handle_is_NULL_then_function_a_fails)
 {
     ...
 }
 
-/* Tests_SRS_MODULE_42_002: [ On success function_a shall return 0. ] */
+/* Tests_SRS_MODULE_42_002: [ function_a shall succeed and return 0. ] */
 TEST_FUNCTION(when_all_calls_succeed_then_function_a_succeeds)
 {
     ...
 }
 
-/* Tests_SRS_MODULE_42_010: [ If handle is NULL then function_b shall fail. ] */
+/* Tests_SRS_MODULE_42_010: [ If handle is NULL then function_b shall fail and return a non-zero value. ] */
 TEST_FUNCTION(when_handle_is_NULL_then_function_b_fails)
 {
     ...
@@ -1363,13 +1363,17 @@ SRS_MSI_TOKEN_CACHE_01_015
 ```
 
 #### Requirements Documentation Format
-Requirements in `.md` files use backticks for better readability:
+Requirements in `.md` files use backticks for better readability. Each requirement is one line, with a blank line
+between requirements. In C, one "If there are any failures" requirement, after the success requirement, covers the
+failures of the calls a function makes:
 ```markdown
-**SRS_MODULE_42_001: [** If `parameter` is `NULL` then `function_name` shall fail and return a non-zero value. **]**
+**SRS_MODULE_42_001: [** If `parameter` is `NULL` then `module_function` shall fail and return a non-zero value. **]**
 
-**SRS_MODULE_42_002: [** `function_name` shall allocate memory for the `HANDLE_TYPE` structure. **]**
+**SRS_MODULE_42_002: [** `module_function` shall call `malloc` to allocate a `HANDLE_TYPE`. **]**
 
-**SRS_MODULE_42_003: [** If `malloc` fails then `function_name` shall return `NULL`. **]**
+**SRS_MODULE_42_003: [** `module_function` shall succeed and return `0`. **]**
+
+**SRS_MODULE_42_004: [** If there are any failures then `module_function` shall fail and return a non-zero value. **]**
 ```
 
 #### Code Implementation Tracing
@@ -1377,9 +1381,9 @@ Requirements are traced to implementation using `Codes_SRS_` comments. **Codes_ 
 
 ```c
 // WRONG: Leading Codes_ tags as a block before the function
-/*Codes_SRS_MODULE_42_001: [ If parameter is NULL then module_function shall fail. ]*/
-/*Codes_SRS_MODULE_42_002: [ module_function shall allocate memory. ]*/
-/*Codes_SRS_MODULE_42_003: [ If malloc fails then module_function shall return NULL. ]*/
+/*Codes_SRS_MODULE_42_001: [ If parameter is NULL then module_function shall fail and return a non-zero value. ]*/
+/*Codes_SRS_MODULE_42_002: [ module_function shall call malloc to allocate a HANDLE_TYPE. ]*/
+/*Codes_SRS_MODULE_42_004: [ If there are any failures then module_function shall fail and return a non-zero value. ]*/
 int module_function(void* parameter)
 {
     ...
@@ -1398,17 +1402,17 @@ int module_function(void* parameter)
     }
     else
     {
-        /*Codes_SRS_MODULE_42_002: [ module_function shall allocate memory for the HANDLE_TYPE structure. ]*/
+        /*Codes_SRS_MODULE_42_002: [ module_function shall call malloc to allocate a HANDLE_TYPE. ]*/
         HANDLE_TYPE* handle = malloc(sizeof(HANDLE_TYPE));
-        /*Codes_SRS_MODULE_42_003: [ If malloc fails then module_function shall return NULL. ]*/
         if (handle == NULL)
         {
+            /*Codes_SRS_MODULE_42_004: [ If there are any failures then module_function shall fail and return a non-zero value. ]*/
             LogError("malloc failed");
             result = MU_FAILURE;
         }
         else
         {
-            // Success path
+            /*Codes_SRS_MODULE_42_003: [ module_function shall succeed and return 0. ]*/
             result = 0;
         }
     }
@@ -1432,8 +1436,8 @@ TEST_FUNCTION(when_parameter_is_NULL_then_module_function_fails)
     ASSERT_ARE_NOT_EQUAL(int, 0, result);
 }
 
-// Tests_SRS_MODULE_42_002: [ module_function shall allocate memory for the HANDLE_TYPE structure. ]
-// Tests_SRS_MODULE_42_003: [ If malloc fails then module_function shall return NULL. ]
+// Tests_SRS_MODULE_42_002: [ module_function shall call malloc to allocate a HANDLE_TYPE. ]
+// Tests_SRS_MODULE_42_004: [ If there are any failures then module_function shall fail and return a non-zero value. ]
 TEST_FUNCTION(when_malloc_fails_then_module_function_returns_failure)
 {
     ///arrange
@@ -1456,7 +1460,7 @@ TEST_FUNCTION(when_malloc_fails_then_module_function_returns_failure)
 
 #### Traceability Rules
 1. **Unique IDs**: Each requirement must have a globally unique ID within the module
-2. **Sequential Numbering**: Requirement numbers should be sequential within each module and author ID (for example, `SRS_MODULE_01_001`, `SRS_MODULE_01_002`, ...)
+2. **Sequential Numbering**: Requirement numbers should be sequential within each module and author ID (for example, `SRS_MODULE_01_001`, `SRS_MODULE_01_002`, ...). Never renumber existing requirements, even to restore their order
 3. **Consistent Text**: The requirement specification text must be **identical** in all three places:
    - Requirements `.md` file (with backticks for readability)
    - Code implementation (`Codes_SRS_` comments - no backticks)
@@ -1469,8 +1473,8 @@ TEST_FUNCTION(when_malloc_fails_then_module_function_returns_failure)
 #### Adding New Spec IDs Workflow
 When adding new requirement spec IDs, follow this order to avoid ID conflicts and text mismatches:
 1. **Determine whether the requirement is new**:
-   - When modifying an existing requirement, preserve its existing ID and author ID.
-   - When adding a new requirement, allocate a new ID using the remaining steps below.
+   - When rewording an existing requirement without changing its behavior, keep its ID and author ID.
+   - When a requirement's behavior changes, or a requirement is added, allocate a new ID using the remaining steps below.
 2. **Identify the developer represented by the change**:
    - All requirements shall use a developer ID owned by a human.
    - An agent working for a named human developer shall use that human's developer ID, not an ID copied from surrounding requirements.
@@ -1527,13 +1531,13 @@ static void setup_test_state(void)
 
 #### Best Practices
 - Write requirements from the caller's perspective
-- Use precise language: "shall", "must", "will" for mandatory behavior
+- Use "shall" for mandatory behavior, with the function being specified as its subject
 - Include error conditions and edge cases
-- Group related requirements logically
+- List each function's requirements in the order the code runs them
 - Update all three locations (spec, code, tests) when modifying requirements
 - **Never reuse or repurpose an existing SRS tag** — when adding new requirements, always create new SRS tags. Reusing an existing tag by replacing its text breaks the traceability chain and makes git history misleading. If a requirement is removed, retire the tag rather than reassigning it.
 - **Keep requirements docs in sync with code** — when modifying function signatures (adding, removing, or changing parameters), always update the corresponding `_requirements.md` code blocks in the Exposed API section to match the actual API.
-- **Each SRS requirement must describe a single testable behavior** so it can be tagged on exactly one test. If a requirement describes multiple outcomes, split it into separate specs:
+- **Each SRS requirement must describe a single testable behavior** so a test can verify it on its own (several tests may carry its tag). If a requirement describes multiple outcomes, split it into separate specs:
 
 ```markdown
 // BAD - combined spec, can't tag individually per test
@@ -1541,14 +1545,15 @@ static void setup_test_state(void)
 and `FEATURE_DISABLED` if the feature is disabled. **]**
 
 // GOOD - split into individually taggable specs
-**SRS_MODULE_01_022: [** If the feature flag is enabled, `is_enabled` shall return `FEATURE_ENABLED`. **]**
-**SRS_MODULE_01_023: [** If the feature flag is not enabled, `is_enabled` shall return `FEATURE_DISABLED`. **]**
+**SRS_MODULE_01_022: [** If the feature flag is enabled then `is_enabled` shall return `FEATURE_ENABLED`. **]**
+
+**SRS_MODULE_01_023: [** If the feature flag is not enabled then `is_enabled` shall return `FEATURE_DISABLED`. **]**
 ```
 
 #### Exposed API Section in Requirements
 The `Exposed API` section in `_requirements.md` must mirror the public header file exactly. Include all public enums, typedefs, and function declarations as they appear in the header:
 
-```markdown
+````markdown
 ## Exposed API
 
 ```c
@@ -1562,7 +1567,7 @@ MU_DEFINE_ENUM(MY_RESULT, MY_RESULT_VALUES)
 MOCKABLE_FUNCTION_WITH_RETURNS(, THANDLE(MY_MODULE), my_module_create, const char*, param)(valid, NULL);
 MOCKABLE_FUNCTION_WITH_RETURNS(, MY_RESULT, my_module_operation, THANDLE(MY_MODULE), handle)(MY_RESULT_OK, MY_RESULT_ERROR);
 ```
-```
+````
 
 ## Internal Callback Functions in Requirements {#internal-callback-requirements}
 
@@ -1575,17 +1580,17 @@ When creating internal/static callback functions that are passed to other module
 
 **Note:** This applies ONLY to static functions that are passed to other dependent modules (callbacks). Internal functions that are truly internal and never used to interact with other modules should NOT be exposed in the requirements doc.
 
-```markdown
+````markdown
 ### internal_my_item_dispose
-
-`internal_my_item_dispose` is a dispose function passed to `THANDLE_TYPE_DEFINE_WITH_MALLOC_FUNCTIONS` for automatic cleanup.
 
 ```c
 static void internal_my_item_dispose(MY_ITEM* item);
 ```
 
-**SRS_MY_MODULE_42_050: [** `internal_my_item_dispose` shall release the `child` reference by calling `THANDLE_ASSIGN(CHILD)(&item->child, NULL)`. **]**
-```
+`internal_my_item_dispose` is a dispose function passed to `THANDLE_TYPE_DEFINE_WITH_MALLOC_FUNCTIONS` for automatic cleanup.
+
+**SRS_MY_MODULE_42_050: [** `internal_my_item_dispose` shall call `THANDLE_ASSIGN(CHILD)` with the address of the `child` field of `item` and `NULL`. **]**
+````
 
 ## Error Result Type Guidelines {#error-result-types}
 
@@ -1624,17 +1629,17 @@ Place `Codes_SRS_*` comments immediately before the specific line of code they t
 
 ```c
 // Good - each comment directly before the line it describes:
-/*Codes_SRS_MODULE_01_001: [ function shall allocate memory ]*/
+/*Codes_SRS_MODULE_01_001: [ function shall call malloc to allocate the buffer. ]*/
 void* ptr = malloc(size);
-/*Codes_SRS_MODULE_01_002: [ if allocation fails, function shall return NULL ]*/
 if (ptr == NULL)
 {
+    /*Codes_SRS_MODULE_01_003: [ If there are any failures then function shall fail and return NULL. ]*/
     result = NULL;
 }
 
 // Bad - comments grouped at the top:
-/*Codes_SRS_MODULE_01_001: [ function shall allocate memory ]*/
-/*Codes_SRS_MODULE_01_002: [ if allocation fails, function shall return NULL ]*/
+/*Codes_SRS_MODULE_01_001: [ function shall call malloc to allocate the buffer. ]*/
+/*Codes_SRS_MODULE_01_003: [ If there are any failures then function shall fail and return NULL. ]*/
 void* ptr = malloc(size);
 if (ptr == NULL)
 {

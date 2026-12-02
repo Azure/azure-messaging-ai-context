@@ -46,6 +46,15 @@ plugins/azure-messaging-review/
     │   ├── SKILL.md
     │   └── reference/
     │       └── existing_design_guidelines.md
+    ├── srs-conventions/
+    │   ├── SKILL.md
+    │   └── reference/
+    │       └── srs_conventions.md
+    ├── srs-guidelines/
+    │   ├── SKILL.md
+    │   └── reference/
+    │       ├── srs_guidelines.md
+    │       └── srs_traceability.md
     └── review-history-decisions/  # Used by strict-rules-review, not a rule family
         ├── SKILL.md
         └── history_decisions.py
@@ -66,10 +75,13 @@ to, then one section per rule with a stable ID.
 | `design-doc-guidelines`       | `DD-TYPE`, `DD-DESIGN`, `DD-DEPTH`                              | Agency Review |
 | `existing-design-conventions` | `ED-SHAPE`, `ED-LINKS`, `ED-DIAGRAMS`                           | Strict rules  |
 | `existing-design-guidelines`  | `ED-CODE`, `ED-DEPTH`                                           | Agency Review |
+| `srs-conventions`             | 44 `SRS-*` conventions for requirements docs                    | Strict rules  |
+| `srs-guidelines`              | 36 `SRS-*` rules for requirements docs, 4 for the code          | Agency Review |
 
 The ctest rules apply to `**/tests/**/*.c` and `**/tests/**/*.cpp`, and the
 design doc rules to `**/doc/design/**/*.md`, `**/*design*.md` and
-`**/*Design*.md`.
+`**/*Design*.md`. The SRS rules apply to `**/devdoc/**/*_requirements.md`,
+and the SRS traceability rules to C, C++, Rust and C# source files.
 
 The design doc rules and conventions are also what the
 [write-design-doc](../../.github/skills/write-design-doc/SKILL.md),
@@ -80,16 +92,24 @@ apply only to docs that describe how the system works today, which have a
 `Verified against code at` line under their title; the DD-TYPE, DD-OUTLINE,
 DD-DESIGN and DD-DEPTH rules apply only to docs that propose a change.
 
+The SRS rules come from the review threads on requirements docs in the Azure
+Messaging repositories between May and November 2026, and the SRS sections of
+`.github/general_coding_instructions.md` follow them. The deterministic ones,
+such as the Exposed API matching the header, move to `repo_validation` in
+c-build-tools as checks are added there.
+
 ## Adding a rule
 
 - Add a rule to an existing file in a skill's `reference/` folder, or add a new
   file there with its own `applyTo`.
 - Pick the review by the rule:
   - A rule whose every violation must be fixed or resolved by a person, such
-    as a naming, formatting, structure or traceability convention, goes in a
+    as a naming, formatting, structure or marker syntax convention, goes in a
     skill of the strict rules review.
   - A rule that needs judgment against the code, where a reviewer can be wrong,
     goes in a skill of Agency Review, whose critic filters out wrong findings.
+    The SRS traceability rules, which compare the code with its requirements,
+    are of this kind.
 - Add a new skill for a new family of rules, then add it to the
   `[[review.strict.guidelines]]` or `[[review.default.guidelines]]` list in
   `review.toml`, or in the `agency.toml` of a repository that alone should use
