@@ -53,7 +53,10 @@ plugins/azure-messaging-review/
     ├── srs-guidelines/
     │   ├── SKILL.md
     │   └── reference/
-    │       ├── srs_guidelines.md
+    │       └── srs_guidelines.md
+    ├── srs-traceability/
+    │   ├── SKILL.md
+    │   └── reference/
     │       └── srs_traceability.md
     └── review-history-decisions/  # Used by strict-rules-review, not a rule family
         ├── SKILL.md
@@ -76,7 +79,8 @@ to, then one section per rule with a stable ID.
 | `existing-design-conventions` | `ED-SHAPE`, `ED-LINKS`, `ED-DIAGRAMS`                           | Strict rules  |
 | `existing-design-guidelines`  | `ED-CODE`, `ED-DEPTH`                                           | Agency Review |
 | `srs-conventions`             | 44 `SRS-*` conventions for requirements docs                    | Strict rules  |
-| `srs-guidelines`              | 36 `SRS-*` rules for requirements docs, 4 for the code          | Agency Review |
+| `srs-guidelines`              | 36 `SRS-*` rules for requirements docs                          | Both          |
+| `srs-traceability`            | 4 `SRS-*` rules for the code of specified modules               | Agency Review |
 
 The ctest rules apply to `**/tests/**/*.c` and `**/tests/**/*.cpp`, and the
 design doc rules to `**/doc/design/**/*.md`, `**/*design*.md` and
@@ -113,7 +117,9 @@ c-build-tools as checks are added there.
 - Add a new skill for a new family of rules, then add it to the
   `[[review.strict.guidelines]]` or `[[review.default.guidelines]]` list in
   `review.toml`, or in the `agency.toml` of a repository that alone should use
-  it. Never list a skill in both, or both reviews post the same findings.
+  it. A skill can be in both when one pass misses too many violations, as
+  `srs-guidelines` is: each review skips findings that an existing thread
+  already reports, so the second pass mostly adds what the first missed.
 - Give each rule a new, unique ID and never reuse a retired one.
 - End each rule with a `Why:` line that states the consequence of a violation.
   Reviewers quote it as the impact of a finding.

@@ -12,6 +12,8 @@
 #   drops findings it judges immaterial.
 # - [review.strict]: the strict rules review (the strict-rules-review agent).
 #   The convention rules, with no critic, so every violation is posted.
+# srs-guidelines is in both: each pass misses some violations, and each review
+# skips findings that an existing thread already reports.
 # Every finding of both is posted as an active thread, so the Comment
 # requirements branch policy blocks completion until someone fixes or resolves
 # it.
@@ -44,6 +46,9 @@ source = "azure-messaging-review:existing-design-guidelines"
 [[review.default.guidelines]]
 source = "azure-messaging-review:srs-guidelines"
 
+[[review.default.guidelines]]
+source = "azure-messaging-review:srs-traceability"
+
 # The strict rules review selects this config by name. It matches no branch,
 # so Agency Review's own run always selects [review.default].
 [review.strict]
@@ -67,3 +72,6 @@ source = "azure-messaging-review:existing-design-conventions"
 
 [[review.strict.guidelines]]
 source = "azure-messaging-review:srs-conventions"
+
+[[review.strict.guidelines]]
+source = "azure-messaging-review:srs-guidelines"

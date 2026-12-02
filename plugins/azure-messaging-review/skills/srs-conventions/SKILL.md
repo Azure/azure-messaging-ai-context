@@ -6,8 +6,8 @@ description: Writing conventions for SRS requirements docs (devdoc/*_requirement
 # SRS requirements doc conventions
 
 The conventions are in `reference/srs_conventions.md`. They apply to the requirements docs of the C, C# and Rust
-modules (`devdoc/<module>_requirements.md`). The judgment rules for the same docs are in the srs-guidelines skill,
-which Agency Review checks; don't report them here.
+modules (`devdoc/<module>_requirements.md`). The judgment rules for the same docs are in the srs-guidelines skill;
+don't report them here.
 
 ## Requirements docs
 
