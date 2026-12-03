@@ -261,11 +261,12 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Write one requirement per argument check at the entry point ("If `a` is `NULL` then `f` shall fail and return ...",
-  "If `size` is `0` then ..."). Don't combine checks of different arguments or fields with "or" or commas, even when
-  they share an outcome ("If `a` is `NULL` or `b` is `NULL`" is two requirements). Checks that together say one item is
-  absent or empty, with exactly the same outcome, may share a requirement: "If `key` is `NULL` or empty then ...", "If
-  the `items` field of `payloads` is `NULL` or its `item_count` is `0` then ...". In C, when the result enum has an
-  invalid-argument value (such as `*_INVALID_ARG` or `*_INVALID_ARGS`), argument checks return it.
+  "If `size` is `0` then ..."). This covers the checks `f`'s own code makes on its arguments, not the fields a parser
+  reads from its input, whose errors follow SRS-CASES. Don't combine checks of different arguments or fields with "or"
+  or commas, even when they share an outcome ("If `a` is `NULL` or `b` is `NULL`" is two requirements). Checks that
+  together say one item is absent or empty, with exactly the same outcome, may share a requirement: "If `key` is `NULL`
+  or empty then ...", "If the `items` field of `payloads` is `NULL` or its `item_count` is `0` then ...". In C, when the
+  result enum has an invalid-argument value (such as `*_INVALID_ARG` or `*_INVALID_ARGS`), argument checks return it.
 
   Why: each argument check is its own test; checks of different arguments combined can't be tested or tagged one at a
   time, while an "absent or empty" requirement gets a test for each form, sharing its tag.
@@ -549,10 +550,11 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  Each function section, including internal callbacks and trait methods, starts with a code block holding the
-  function's exact signature, then a synopsis of what the function does, then its requirements. Don't delete a
-  synopsis when rewriting the requirements. (How long the synopsis may be is SRS-BRIEF-PROSE in the srs-guidelines
-  skill; don't report its length here.)
+  Each function section, including internal callbacks and trait methods, starts with a code block holding the function's
+  exact signature, then a synopsis of what the function does, then its requirements. A trait method's signature may use
+  lifetimes and generics that the trait or its impl declares, without the `impl` around it. Don't delete a synopsis when
+  rewriting the requirements. (How long the synopsis may be is SRS-BRIEF-PROSE in the srs-guidelines skill; don't report
+  its length here.)
 
   Why: the signature gives the names the requirements use, and the synopsis tells readers what the function is for
   before the details.

@@ -174,8 +174,11 @@ top-level bullet in this file as a rule of its own.
   Write one requirement per independent condition or failure point, placed after the step that produces it; don't join
   independent conditions with "or" or hide them under one umbrella condition ("does not start the open or completes with
   `false`", "fails" for different failure points). In C, failures of calls that only make `f` fail the same way share
-  the catch-all requirement instead (SRS-CATCH-ALL). Merge cases only when they are values of one thing with exactly the
-  same outcome: "If `r` is `A`, `B` or `C` then `f` shall ...". Argument checks follow SRS-ARGUMENTS.
+  the catch-all requirement instead (SRS-CATCH-ALL). When derived or generated parsing, such as a derived `Deserialize`,
+  rejects every missing or wrongly typed property with the same error, one requirement may say so, with a test for each
+  property; errors from hand-written decoding code get their own requirements. Merge cases only when they are values of
+  one thing with exactly the same outcome: "If `r` is `A`, `B` or `C` then `f` shall ...". Argument checks follow
+  SRS-ARGUMENTS.
 
   Why: independent cases are separate tests and separate branches; one requirement for both gets one test.
 
