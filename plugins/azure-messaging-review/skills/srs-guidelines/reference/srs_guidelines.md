@@ -60,10 +60,12 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  Write values and conditions in words with backticked names: "the `a` field of `x`" (not `x->a` or `x.a`), "the
-  address of `x`" (not `&x`), "the `len` of `buffers` is greater than or equal to `u32::MAX`" (not
-  `buffers.len() >= u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names
-  are fine; casts, operators and method-call syntax aren't.
+  Write values and conditions in words with backticked names: "the `a` field of `x`" (not `x->a` or `x.a`), "the address
+  of `x`" (not `&x`), "the `len` of `buffers` is greater than or equal to `u32::MAX`" (not
+  `buffers.len() >= u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names and
+  call syntax that names a call or its result (`Uuid::nil()`) are fine. Write a value by its named constant when it has
+  one (`u64::MAX`), otherwise as a number or an exponent outside backticks (2^64), since `^` in code is XOR. Casts,
+  operators and expressions built from them (`>`, `&&`, `a + b`) aren't fine.
 
   Why: code expressions in prose are hard to read, invite copy-paste bugs, and lose their meaning when the code is
   refactored.
@@ -174,8 +176,11 @@ top-level bullet in this file as a rule of its own.
   Write one requirement per independent condition or failure point, placed after the step that produces it; don't join
   independent conditions with "or" or hide them under one umbrella condition ("does not start the open or completes with
   `false`", "fails" for different failure points). In C, failures of calls that only make `f` fail the same way share
-  the catch-all requirement instead (SRS-CATCH-ALL). Merge cases only when they are values of one thing with exactly the
-  same outcome: "If `r` is `A`, `B` or `C` then `f` shall ...". Argument checks follow SRS-ARGUMENTS.
+  the catch-all requirement instead (SRS-CATCH-ALL). When derived or generated parsing, such as a derived `Deserialize`,
+  rejects every missing or wrongly typed property with the same error, one requirement may say so, with a test for each
+  property; errors from hand-written decoding code get their own requirements. Merge cases only when they are values of
+  one thing with exactly the same outcome: "If `r` is `A`, `B` or `C` then `f` shall ...". Argument checks follow
+  SRS-ARGUMENTS.
 
   Why: independent cases are separate tests and separate branches; one requirement for both gets one test.
 
@@ -521,9 +526,10 @@ top-level bullet in this file as a rule of its own.
 
   The doc describes the module as it is: no history ("replaced by", "originally", legacy or C-equivalent notes), test
   strategy, TODO plans (track them in work items), or prose about which items have no requirements and how the doc is
-  organized (a one-line synopsis saying an item isn't implemented yet is fine). Design notes about how the module works
-  go before the Exposed API in C and C# docs and in the module's rustdoc in Rust docs, never in synopses or
-  requirements.
+  organized (a one-line synopsis saying an item isn't implemented yet is fine). The formats and components the module
+  must stay compatible with, such as documents an older version still writes, are part of its contract, not history.
+  Design notes about how the module works go before the Exposed API in C and C# docs and in the module's rustdoc in Rust
+  docs, never in synopses or requirements.
 
   Why: history and plans go stale as the code moves on, and the doc then disagrees with the code.
 
@@ -534,10 +540,11 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  When the requirements rely on something a reader can't infer, add a short explanation in the summary, the synopsis
-  or a `Note:`, or link to the source: why a default or constant has its value, how an opaque constant (such as an
-  SDDL string) was built, what an internal object (an event, a thread) is for, how domain concepts relate, what a
-  test hook does, and how to use the API when that isn't obvious.
+  When the requirements rely on something a reader can't infer, add a short explanation in the summary, the synopsis or
+  a `Note:`, or link to the source: why a default or constant has its value, how an opaque constant (such as an SDDL
+  string) was built, what an internal object (an event, a thread) is for, how domain concepts relate, what a test hook
+  does, and how to use the API when that isn't obvious. An explanation in the module's own documentation (Rust module
+  docs, C or C# header comments) counts too; check there before reporting.
 
   Why: an unexplained constant or object gets changed by the next reader who doesn't know why it is there.
 

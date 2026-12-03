@@ -261,11 +261,12 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Write one requirement per argument check at the entry point ("If `a` is `NULL` then `f` shall fail and return ...",
-  "If `size` is `0` then ..."). Don't combine checks of different arguments or fields with "or" or commas, even when
-  they share an outcome ("If `a` is `NULL` or `b` is `NULL`" is two requirements). Checks that together say one item is
-  absent or empty, with exactly the same outcome, may share a requirement: "If `key` is `NULL` or empty then ...", "If
-  the `items` field of `payloads` is `NULL` or its `item_count` is `0` then ...". In C, when the result enum has an
-  invalid-argument value (such as `*_INVALID_ARG` or `*_INVALID_ARGS`), argument checks return it.
+  "If `size` is `0` then ..."). This covers the checks `f`'s own code makes on its arguments, not the fields a parser
+  reads from its input, whose errors follow SRS-CASES. Don't combine checks of different arguments or fields with "or"
+  or commas, even when they share an outcome ("If `a` is `NULL` or `b` is `NULL`" is two requirements). Checks that
+  together say one item is absent or empty, with exactly the same outcome, may share a requirement: "If `key` is `NULL`
+  or empty then ...", "If the `items` field of `payloads` is `NULL` or its `item_count` is `0` then ...". In C, when the
+  result enum has an invalid-argument value (such as `*_INVALID_ARG` or `*_INVALID_ARGS`), argument checks return it.
 
   Why: each argument check is its own test; checks of different arguments combined can't be tested or tagged one at a
   time, while an "absent or empty" requirement gets a test for each form, sharing its tag.
@@ -279,9 +280,11 @@ any other top-level bullet in this file as a rule of its own.
 
   Every parameter that `f` uses appears in a requirement that says what `f` does with it: passes it to a call, stores it
   or returns it. A parameter that any requirement names, such as an argument of a call, is covered; don't ask for a
-  requirement that only restates it. Checking a parameter is enough when that's all `f` does with it, and a parameter
-  `f` doesn't use needs no requirement. A constructor's requirements name every argument it stores and every member it
-  creates; plain stores of several arguments may share one requirement (SRS-ONE-ACTION).
+  requirement that only restates it. Checking a parameter is enough when that's all `f` does with it. A parameter `f`
+  doesn't use needs no requirement, and neither does one that `f` has only because a trait, interface or callback type
+  requires it and that only carries that type's own mechanism, such as the `serializer` of a serde `serialize`. A
+  constructor's requirements name every argument it stores and every member it creates; plain stores of several
+  arguments may share one requirement (SRS-ONE-ACTION).
 
   Why: a parameter that no requirement uses has untested behavior, and tests can't tell which argument a call must
   receive.
@@ -353,7 +356,10 @@ any other top-level bullet in this file as a rule of its own.
   Don't write requirements or clauses for actions `f` doesn't take ("shall not call `g`", "shall skip", "without
   allocating", "and shall not update the cache"), and don't list in prose what the module doesn't do. On a path where
   nothing happens, spec what `f` does instead, such as its return, or nothing. A guarantee a caller relies on, such as
-  an output left unchanged on a failure path, isn't a non-action: state it positively ("`dst` is unchanged").
+  an output left unchanged on a failure path or input `f` tolerates, isn't a non-action: state it as an outcome ("`dst`
+  is unchanged", "`f` shall succeed when the input has other properties"). Describing the form of an output negatively
+  ("without trailing whitespace") isn't a non-action either; suggesting the positive form ("trimmed of whitespace") is a
+  wording preference, rated `info`.
 
   Why: absence is already implied by the requirements that list what each path does, and a list of non-actions is
   never complete.
@@ -526,13 +532,14 @@ any other top-level bullet in this file as a rule of its own.
 
   Give each function, method and property with specified behavior its own `###` section, in Exposed API order, headed by
   its name (`### Type::method` in Rust, `### Type.Method` in C#) with no annotations such as "(crate-internal)". The
-  behavior of a trait impl or derive that callers rely on goes in a section headed by the impl (`### Trait for Type`),
-  and a C# class-level requirement, such as an interface the class implements, in a section headed by the class
-  (`### Type`). Every section's item is in the Exposed API, except C static callbacks passed to other modules and large
-  shared helpers (SRS-NO-HELPER-SECTIONS), whose sections follow the exposed functions. Every Exposed API item with
-  specified behavior has a section, and an item that isn't implemented yet gets a placeholder section whose synopsis
-  says so; items with no behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private types
-  (SRS-NO-HELPER-SECTIONS) get none. Don't put several functions in one section or group requirements by concept.
+  behavior of a trait impl or derive that callers rely on goes in a section per method with behavior, headed by the impl
+  and the method (`### Trait::method for Type`); `::method` may be left out when only one method of the impl has
+  behavior. A C# class-level requirement, such as an interface the class implements, goes in a section headed by the
+  class (`### Type`). Every section's item is in the Exposed API, except C static callbacks passed to other modules and
+  large shared helpers (SRS-NO-HELPER-SECTIONS), whose sections follow the exposed functions. Every Exposed API item
+  with specified behavior has a section, and an item that isn't implemented yet gets a placeholder section whose
+  synopsis says so; items with no behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private
+  types (SRS-NO-HELPER-SECTIONS) get none. Don't put several functions in one section or group requirements by concept.
 
   Why: readers find a function's behavior under its name; requirements grouped by concept or shared between functions
   can't be traced to the code that implements them.
@@ -544,10 +551,11 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  Each function section, including internal callbacks and trait methods, starts with a code block holding the
-  function's exact signature, then a synopsis of what the function does, then its requirements. Don't delete a
-  synopsis when rewriting the requirements. (How long the synopsis may be is SRS-BRIEF-PROSE in the srs-guidelines
-  skill; don't report its length here.)
+  Each function section, including internal callbacks and trait methods, starts with a code block holding the function's
+  exact signature, then a synopsis of what the function does, then its requirements. A trait method's signature may use
+  lifetimes and generics that the trait or its impl declares, without the `impl` around it. Don't delete a synopsis when
+  rewriting the requirements. (How long the synopsis may be is SRS-BRIEF-PROSE in the srs-guidelines skill; don't report
+  its length here.)
 
   Why: the signature gives the names the requirements use, and the synopsis tells readers what the function is for
   before the details.
@@ -683,9 +691,10 @@ any other top-level bullet in this file as a rule of its own.
 
   Keep the ID of a requirement whose behavior doesn't change, even when it is reworded or moved within its doc, and
   never renumber requirements to restore their order. A requirement that moves to another module's doc takes that
-  module's prefix and a new number there. Give a requirement a new ID when its behavior changes. Number a new
-  requirement one past the highest ID with the same developer number in the module, counting IDs the pull request
-  removes, starting at `001`.
+  module's prefix and a new number there. Give a requirement a new ID when its behavior changes: a different call,
+  argument value, condition or outcome. Naming an argument the requirement didn't name before, such as after the callee
+  gained a parameter, is a rewording and keeps the ID. Number a new requirement one past the highest ID with the same
+  developer number in the module, counting IDs the pull request removes, starting at `001`.
 
   Why: markers and tests in the code refer to the ID, so a renumbered requirement breaks or silently retargets them,
   and a reused ID makes old markers claim new behavior.
