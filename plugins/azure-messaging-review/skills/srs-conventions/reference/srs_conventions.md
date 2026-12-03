@@ -279,9 +279,11 @@ any other top-level bullet in this file as a rule of its own.
 
   Every parameter that `f` uses appears in a requirement that says what `f` does with it: passes it to a call, stores it
   or returns it. A parameter that any requirement names, such as an argument of a call, is covered; don't ask for a
-  requirement that only restates it. Checking a parameter is enough when that's all `f` does with it, and a parameter
-  `f` doesn't use needs no requirement. A constructor's requirements name every argument it stores and every member it
-  creates; plain stores of several arguments may share one requirement (SRS-ONE-ACTION).
+  requirement that only restates it. Checking a parameter is enough when that's all `f` does with it. A parameter `f`
+  doesn't use needs no requirement, and neither does one that `f` has only because a trait, interface or callback type
+  requires it and that only carries that type's own mechanism, such as the `serializer` of a serde `serialize`. A
+  constructor's requirements name every argument it stores and every member it creates; plain stores of several
+  arguments may share one requirement (SRS-ONE-ACTION).
 
   Why: a parameter that no requirement uses has untested behavior, and tests can't tell which argument a call must
   receive.
