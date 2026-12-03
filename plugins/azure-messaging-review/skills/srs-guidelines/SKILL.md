@@ -1,13 +1,13 @@
 ---
 name: srs-guidelines
-description: Judgment rules for SRS requirements docs and the code they specify in the Azure Messaging C, C# and Rust repositories - naming the right calls and values, specifying only observable behavior, covering every path, and keeping requirements, markers and code in sync. Loaded by Agency Review as a guideline source.
+description: Judgment rules for SRS requirements docs in the Azure Messaging C, C# and Rust repositories - naming the right calls and values, specifying only observable behavior, covering every path, and matching the code. Checked by both Agency Review and the strict rules review.
 ---
 
 # SRS requirements guidelines
 
-The rules are in `reference/srs_guidelines.md`, for the requirements docs (`devdoc/<module>_requirements.md`), and
-`reference/srs_traceability.md`, for the code those docs specify. The writing conventions for the same docs are in
-the srs-conventions skill, which the strict rules review checks; don't report them here.
+The rules are in `reference/srs_guidelines.md`, for the requirements docs (`devdoc/<module>_requirements.md`). The
+writing conventions for the same docs are in the srs-conventions skill, and the rules for the code they specify in the
+srs-traceability skill; don't report them here.
 
 ## Requirements docs
 
