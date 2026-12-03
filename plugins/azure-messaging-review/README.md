@@ -163,6 +163,9 @@ configuration:
         type: Company
       - name: "<plugin spec>"
         type: Spec
+      modelConfiguration:
+        model: claude-opus-5.5
+        reasoningEffort: xhigh
   - name: strict-rules-review
     eventTypes:
     - "PullRequestPublished"
@@ -178,7 +181,15 @@ configuration:
       plugins:
       - name: "<plugin spec>"
         type: Spec
+      modelConfiguration:
+        model: gpt-6.1-sol
 ```
+
+Each job sets its model, which its reviewers inherit. On four past pull requests,
+Agency Review on `claude-opus-5.5` at `xhigh` found about 20% more real problems
+than on the default `gpt-5.6-sol`, at about 1.7 times its cost. The strict rules
+review on `gpt-6.1-sol` found nearly as much as on `claude-opus-5.5`, at a fifth
+of the cost.
 
 `agency.toml` imports `review.toml` and loads the plugin, both at the same
 commit, and adds what only this repository needs:
@@ -209,7 +220,7 @@ its findings without posting them:
 
 ```powershell
 agency copilot --plugin market:agency-review@agency-microsoft/.github-private --allow-all `
-    -p "/agency-review Review ADO pull request <id>"
-agency copilot --agent azure-messaging-review:strict-rules-review --allow-all `
+    --model claude-opus-5.5 --reasoning-effort xhigh -p "/agency-review Review ADO pull request <id>"
+agency copilot --agent azure-messaging-review:strict-rules-review --allow-all --model gpt-6.1-sol `
     -p "Review pull request <id> in <org>/<project>/<repository>."
 ```
