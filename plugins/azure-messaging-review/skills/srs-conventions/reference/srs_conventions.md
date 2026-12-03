@@ -356,9 +356,10 @@ any other top-level bullet in this file as a rule of its own.
   Don't write requirements or clauses for actions `f` doesn't take ("shall not call `g`", "shall skip", "without
   allocating", "and shall not update the cache"), and don't list in prose what the module doesn't do. On a path where
   nothing happens, spec what `f` does instead, such as its return, or nothing. A guarantee a caller relies on, such as
-  an output left unchanged on a failure path, isn't a non-action: state it positively ("`dst` is unchanged"). Describing
-  the form of an output negatively ("without trailing whitespace") isn't a non-action either; suggesting the positive
-  form ("trimmed of whitespace") is a wording preference, rated `info`.
+  an output left unchanged on a failure path or input `f` ignores, isn't a non-action: state it positively ("`dst` is
+  unchanged", "`f` shall ignore other properties"). Describing the form of an output negatively ("without trailing
+  whitespace") isn't a non-action either; suggesting the positive form ("trimmed of whitespace") is a wording
+  preference, rated `info`.
 
   Why: absence is already implied by the requirements that list what each path does, and a list of non-actions is
   never complete.
