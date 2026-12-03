@@ -355,7 +355,9 @@ any other top-level bullet in this file as a rule of its own.
   Don't write requirements or clauses for actions `f` doesn't take ("shall not call `g`", "shall skip", "without
   allocating", "and shall not update the cache"), and don't list in prose what the module doesn't do. On a path where
   nothing happens, spec what `f` does instead, such as its return, or nothing. A guarantee a caller relies on, such as
-  an output left unchanged on a failure path, isn't a non-action: state it positively ("`dst` is unchanged").
+  an output left unchanged on a failure path, isn't a non-action: state it positively ("`dst` is unchanged"). Describing
+  the form of an output negatively ("without trailing whitespace") isn't a non-action either; suggesting the positive
+  form ("trimmed of whitespace") is a wording preference, rated `info`.
 
   Why: absence is already implied by the requirements that list what each path does, and a list of non-actions is
   never complete.
@@ -528,13 +530,14 @@ any other top-level bullet in this file as a rule of its own.
 
   Give each function, method and property with specified behavior its own `###` section, in Exposed API order, headed by
   its name (`### Type::method` in Rust, `### Type.Method` in C#) with no annotations such as "(crate-internal)". The
-  behavior of a trait impl or derive that callers rely on goes in a section headed by the impl (`### Trait for Type`),
-  and a C# class-level requirement, such as an interface the class implements, in a section headed by the class
-  (`### Type`). Every section's item is in the Exposed API, except C static callbacks passed to other modules and large
-  shared helpers (SRS-NO-HELPER-SECTIONS), whose sections follow the exposed functions. Every Exposed API item with
-  specified behavior has a section, and an item that isn't implemented yet gets a placeholder section whose synopsis
-  says so; items with no behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private types
-  (SRS-NO-HELPER-SECTIONS) get none. Don't put several functions in one section or group requirements by concept.
+  behavior of a trait impl or derive that callers rely on goes in a section per method with behavior, headed by the impl
+  and the method (`### Trait::method for Type`); `::method` may be left out when only one method of the impl has
+  behavior. A C# class-level requirement, such as an interface the class implements, goes in a section headed by the
+  class (`### Type`). Every section's item is in the Exposed API, except C static callbacks passed to other modules and
+  large shared helpers (SRS-NO-HELPER-SECTIONS), whose sections follow the exposed functions. Every Exposed API item
+  with specified behavior has a section, and an item that isn't implemented yet gets a placeholder section whose
+  synopsis says so; items with no behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private
+  types (SRS-NO-HELPER-SECTIONS) get none. Don't put several functions in one section or group requirements by concept.
 
   Why: readers find a function's behavior under its name; requirements grouped by concept or shared between functions
   can't be traced to the code that implements them.

@@ -60,10 +60,10 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  Write values and conditions in words with backticked names: "the `a` field of `x`" (not `x->a` or `x.a`), "the
-  address of `x`" (not `&x`), "the `len` of `buffers` is greater than or equal to `u32::MAX`" (not
-  `buffers.len() >= u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names
-  are fine; casts, operators and method-call syntax aren't.
+  Write values and conditions in words with backticked names: "the `a` field of `x`" (not `x->a` or `x.a`), "the address
+  of `x`" (not `&x`), "the `len` of `buffers` is greater than or equal to `u32::MAX`" (not
+  `buffers.len() >= u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names and
+  numeric values written as exponents (`2^64`) are fine; casts, operators and method-call syntax aren't.
 
   Why: code expressions in prose are hard to read, invite copy-paste bugs, and lose their meaning when the code is
   refactored.
@@ -521,9 +521,10 @@ top-level bullet in this file as a rule of its own.
 
   The doc describes the module as it is: no history ("replaced by", "originally", legacy or C-equivalent notes), test
   strategy, TODO plans (track them in work items), or prose about which items have no requirements and how the doc is
-  organized (a one-line synopsis saying an item isn't implemented yet is fine). Design notes about how the module works
-  go before the Exposed API in C and C# docs and in the module's rustdoc in Rust docs, never in synopses or
-  requirements.
+  organized (a one-line synopsis saying an item isn't implemented yet is fine). The formats and components the module
+  must stay compatible with, such as documents an older version still writes, are part of its contract, not history.
+  Design notes about how the module works go before the Exposed API in C and C# docs and in the module's rustdoc in Rust
+  docs, never in synopses or requirements.
 
   Why: history and plans go stale as the code moves on, and the doc then disagrees with the code.
 
@@ -534,10 +535,11 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  When the requirements rely on something a reader can't infer, add a short explanation in the summary, the synopsis
-  or a `Note:`, or link to the source: why a default or constant has its value, how an opaque constant (such as an
-  SDDL string) was built, what an internal object (an event, a thread) is for, how domain concepts relate, what a
-  test hook does, and how to use the API when that isn't obvious.
+  When the requirements rely on something a reader can't infer, add a short explanation in the summary, the synopsis or
+  a `Note:`, or link to the source: why a default or constant has its value, how an opaque constant (such as an SDDL
+  string) was built, what an internal object (an event, a thread) is for, how domain concepts relate, what a test hook
+  does, and how to use the API when that isn't obvious. An explanation in the module's own documentation (Rust module
+  docs, C or C# header comments) counts too; check there before reporting.
 
   Why: an unexplained constant or object gets changed by the next reader who doesn't know why it is there.
 
