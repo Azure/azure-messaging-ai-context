@@ -690,9 +690,10 @@ any other top-level bullet in this file as a rule of its own.
 
   Keep the ID of a requirement whose behavior doesn't change, even when it is reworded or moved within its doc, and
   never renumber requirements to restore their order. A requirement that moves to another module's doc takes that
-  module's prefix and a new number there. Give a requirement a new ID when its behavior changes. Number a new
-  requirement one past the highest ID with the same developer number in the module, counting IDs the pull request
-  removes, starting at `001`.
+  module's prefix and a new number there. Give a requirement a new ID when its behavior changes: a different call,
+  condition or outcome. Naming the arguments of the same call, such as after the callee gained a parameter, is a
+  rewording and keeps the ID. Number a new requirement one past the highest ID with the same developer number in the
+  module, counting IDs the pull request removes, starting at `001`.
 
   Why: markers and tests in the code refer to the ID, so a renumbered requirement breaks or silently retargets them,
   and a reused ID makes old markers claim new behavior.
