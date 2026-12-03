@@ -62,9 +62,10 @@ top-level bullet in this file as a rule of its own.
 
   Write values and conditions in words with backticked names: "the `a` field of `x`" (not `x->a` or `x.a`), "the address
   of `x`" (not `&x`), "the `len` of `buffers` is greater than or equal to `u32::MAX`" (not
-  `buffers.len() >= u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names,
-  numeric values written as exponents (`2^64`), and call syntax that names a call or its result (`Uuid::nil()`) are
-  fine; casts, operators and expressions built from them (`>`, `&&`, `a + b`) aren't.
+  `buffers.len() >= u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names and
+  call syntax that names a call or its result (`Uuid::nil()`) are fine. Write a value by its named constant when it has
+  one (`u64::MAX`), otherwise as a number or an exponent outside backticks (2^64), since `^` in code is XOR. Casts,
+  operators and expressions built from them (`>`, `&&`, `a + b`) aren't fine.
 
   Why: code expressions in prose are hard to read, invite copy-paste bugs, and lose their meaning when the code is
   refactored.
