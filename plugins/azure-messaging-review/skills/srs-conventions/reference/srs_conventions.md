@@ -516,7 +516,9 @@ any other top-level bullet in this file as a rule of its own.
   module exposes (in Rust, including `pub(crate)` items) with its full signature, parameter names, return type, enum
   values, fields, generic bounds and, in Rust, `#[derive(...)]` attributes. Format it as the language's formatter would.
   Update it in the change that changes the code. No `use` lines (Rust) or `#include` lines (C), and no declarations the
-  code doesn't have. In C there are no placeholders, except that a macro shows its `#define` line with `...` in place of
+  code doesn't have. In Rust, leave out `mod name;` lines, even `pub` or feature-gated ones: a submodule in its own
+  file is specified in its own doc (SRS-MODULE-DOC). An inline `mod name { ... }` whose items this doc specifies stays
+  in the block. In C there are no placeholders, except that a macro shows its `#define` line with `...` in place of
   its replacement list. In Rust and C#, where there is no header, the block may elide what isn't API:
   `pub struct FooImpl { /* opaque */ }` for private fields, and a one-line `impl Trait for Type { /* ... */ }` marker
   for a trait impl.
