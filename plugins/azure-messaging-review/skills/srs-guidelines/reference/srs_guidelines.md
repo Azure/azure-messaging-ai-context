@@ -378,7 +378,9 @@ top-level bullet in this file as a rule of its own.
   Reject them with a validation requirement or state the outcome. Check pointer arguments at the entry point, including
   ones only a later call uses, rather than relying on the callee to reject them. In C, when the result enum has no
   invalid-argument value, consider adding one rather than reusing another status. Values that the platform, a marshaller
-  or the type system rules out need no requirement.
+  or the type system rules out need no requirement, and neither do inputs that derived or generated parsing handles the
+  same way for every type, such as a derived `Deserialize` rejecting a duplicated property; spec the ones the module's
+  own code handles, such as two aliases of one property.
 
   Why: edge values are where implementations differ, and an unspecified one gets whatever the code happens to do.
 
