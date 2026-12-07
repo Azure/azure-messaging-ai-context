@@ -22,6 +22,9 @@
 mergeStrategy = "merge"
 postComments = true
 muteBelowSeverity = "info"
+# The default budget, 125000, drops the requirements docs of large pull
+# requests: they are the lowest-priority files.
+maxTokens = 400000
 filePatterns = ["!deps/**"]
 
 [review.default.guidelinesReviewer]
@@ -50,13 +53,24 @@ source = "azure-messaging-review:srs-guidelines"
 source = "azure-messaging-review:srs-traceability"
 
 # The strict rules review selects this config by name. It matches no branch,
-# so Agency Review's own run always selects [review.default].
+# so Agency Review's own run always selects [review.default]. Its filePatterns
+# list only the files its rules apply to, so code doesn't use up the review's
+# size budget (maxTokens) and push those files out of large pull requests.
 [review.strict]
 mergeStrategy = "merge"
 branches = ["!**"]
 postComments = true
 muteBelowSeverity = "info"
-filePatterns = ["!deps/**"]
+filePatterns = [
+  "**/devdoc/*_requirements.md",
+  "**/devdoc/**/*_requirements.md",
+  "**/tests/**/*.c",
+  "**/tests/**/*.cpp",
+  "**/doc/design/**/*.md",
+  "**/*design*.md",
+  "**/*Design*.md",
+  "!deps/**",
+]
 
 [review.strict.domainReviewers.general]
 enabled = false
