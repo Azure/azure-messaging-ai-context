@@ -120,6 +120,8 @@ c-build-tools as checks are added there.
   it. A skill can be in both when one pass misses too many violations, as
   `srs-guidelines` is: each review skips findings that an existing thread
   already reports, so the second pass mostly adds what the first missed.
+- A skill in the strict rules review also needs the `applyTo` globs of its
+  files in `[review.strict]` `filePatterns`; the review skips any other file.
 - Give each rule a new, unique ID and never reuse a retired one.
 - End each rule with a `Why:` line that states the consequence of a violation.
   Reviewers quote it as the impact of a finding.
