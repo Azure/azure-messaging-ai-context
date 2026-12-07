@@ -521,7 +521,10 @@ any other top-level bullet in this file as a rule of its own.
   in the block. In C there are no placeholders, except that a macro shows its `#define` line with `...` in place of
   its replacement list. In Rust and C#, where there is no header, the block may elide what isn't API:
   `pub struct FooImpl { /* opaque */ }` for private fields, and a one-line `impl Trait for Type { /* ... */ }` marker
-  for a trait impl.
+  for a trait impl. In Rust, a spec-first rewrite of a module may land the requirements before the code: when the pull
+  request doesn't change the module's source and its new requirements have no `Codes_SRS_` markers yet, the block and
+  the section signatures may show the planned API. Check them against the requirements and the design rather than the
+  source; the pull request that implements them makes them match.
 
   Why: readers take the Exposed API as the module's contract; a stale or partial copy misstates it.
 
