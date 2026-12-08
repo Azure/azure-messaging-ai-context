@@ -211,7 +211,9 @@ default = ["<plugin spec>"]
 are added to the shared ones; its other settings replace the shared values. Run
 `agency config list --show-source` to see where each value comes from. In a
 pull request review, a failure to fetch `review.toml` is only a warning, and the
-review runs without the shared settings.
+review runs without the shared settings. The strict rules review reads
+`agency.toml` from the default branch, not from the pull request's branch, so it
+also reviews branches created before the repository added the file.
 
 `muteBelowSeverity = "info"` posts every finding as an active thread, so the
 Comment requirements branch policy blocks completion until someone fixes or
