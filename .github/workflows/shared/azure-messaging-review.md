@@ -4,6 +4,9 @@
 tools:
   github:
     toolsets: [pull_requests, repos]
+    # On public repositories gh-aw hides pull request content below "approved" integrity, which includes the changes
+    # under review. Only users with write access start the reviews, and the agent can only post review comments.
+    min-integrity: none
   bash: ["cat", "head", "tail", "grep", "ls", "find", "wc", "sort", "git diff:*", "git show:*", "git log:*"]
 pre-agent-steps:
   # The rules from the same commit of Azure/azure-messaging-ai-context as this workflow, so a repository that pins
