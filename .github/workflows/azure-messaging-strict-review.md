@@ -14,6 +14,8 @@ permissions:
 engine:
   id: copilot
   model: gpt-6.1-sol
+# Embed the instructions in the lock file: a repository that calls this workflow has no copy of them.
+inlined-imports: true
 imports:
   - shared/azure-messaging-review.md
 safe-outputs:

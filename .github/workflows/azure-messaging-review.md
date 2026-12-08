@@ -15,6 +15,8 @@ engine:
   id: copilot
   model: claude-sonnet-5.5
   args: ["--reasoning-effort", "xhigh"]
+# Embed the instructions in the lock file: a repository that calls this workflow has no copy of them.
+inlined-imports: true
 imports:
   - shared/azure-messaging-review.md
 safe-outputs:
