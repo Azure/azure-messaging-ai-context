@@ -1,0 +1,49 @@
+---
+description: >-
+  Reviews a pull request the way the strict rules review does on Azure DevOps: the convention rules of
+  [review.strict] in plugins/azure-messaging-review/review.toml, with every violation posted. Each finding is a
+  review thread that blocks merging until it is fixed or resolved.
+on:
+  workflow_call:
+  # In this repository's own pull requests, use the pull request's version of the workflow, which may be new.
+  activation-context: current
+permissions:
+  contents: read
+  pull-requests: read
+  copilot-requests: write
+engine:
+  id: copilot
+  model: gpt-6.1-sol
+imports:
+  - shared/azure-messaging-review.md
+safe-outputs:
+  # Failures show in the workflow run; don't open issues in the reviewed repository.
+  report-issues: false
+  create-pull-request-review-comment:
+    max: 100
+  submit-pull-request-review:
+    max: 1
+    allowed-events: [COMMENT]
+timeout-minutes: 60
+max-daily-ai-credits: 20000
+---
+
+# Azure Messaging strict rules review
+
+You check a pull request in an Azure Messaging repository against the team's convention rules: naming, formatting,
+structure and marker syntax. Every violation must be fixed or explicitly resolved by a person, so report every one.
+
+## What to review
+
+- Only the changed files that match `[review.strict]` `filePatterns` in `review.toml`; a pattern starting with `!`
+  excludes files. Some pull requests have none: then call `noop`.
+- Only the guidelines of `[review.strict]` in `review.toml` (see "The rules" below), each on the changed files it
+  applies to. Don't do a general code review.
+
+## Report every violation
+
+- Report each violation in what the pull request adds or changes, however minor; rate a minor one `info`.
+- Drop a finding only when the rule doesn't apply to that text, the text doesn't break it, or the pull request didn't
+  add or change the text.
+- Report each occurrence of a rule on its own line, except many occurrences of one rule in one block of text: report
+  those once, listing them.

@@ -23,6 +23,10 @@ are right, with fewer nits on a small push. A push that changes more than a
 quarter of the pull request gets a full review again. `skills/review-rounds`
 describes the rounds.
 
+Agency Review runs only in Azure DevOps. GitHub repositories run the same rules
+with two GitHub Agentic Workflows instead; see
+[GitHub repositories](#github-repositories).
+
 ## Layout
 
 ```
@@ -233,4 +237,66 @@ agency copilot --plugin market:agency-review@agency-microsoft/.github-private --
     --model claude-opus-5.5 --reasoning-effort xhigh -p "/agency-review Review ADO pull request <id>"
 agency copilot --agent azure-messaging-review:strict-rules-review --allow-all --model gpt-6.1-sol `
     -p "Review pull request <id> in <org>/<project>/<repository>."
+```
+
+## GitHub repositories
+
+GitHub repositories run the two reviews as
+[GitHub Agentic Workflows](https://github.github.com/gh-aw/) from this
+repository:
+
+- `.github/workflows/azure-messaging-review.md` runs a general review plus the
+  `[review.default]` guidelines, and checks each finding against the code before
+  posting it, as Agency Review's critic does.
+- `.github/workflows/azure-messaging-strict-review.md` runs the
+  `[review.strict]` guidelines on the files that match its `filePatterns`, and
+  posts every violation.
+
+Both read `review.toml` and the rules from the same commit of this repository as
+the workflow, and add the guidelines of the repository's own `agency.toml` when
+its default branch has one. They run Copilot with the GitHub Actions token
+(`copilot-requests: write`), so they need no secret. Each finding is an inline
+review comment; the repositories require every conversation to be resolved
+before merging, so it blocks the pull request until someone fixes the problem or
+resolves the thread.
+
+A repository calls both from `.github/workflows/pr-review.yml`, pinned to a
+reviewed commit of this repository's `master`:
+
+```yaml
+name: PR review
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  actions: read
+  checks: read
+  contents: read
+  copilot-requests: write
+  id-token: write
+  issues: write
+  pull-requests: write
+jobs:
+  review:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: Azure/azure-messaging-ai-context/.github/workflows/azure-messaging-review.lock.yml@<commit>
+  strict-review:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: Azure/azure-messaging-ai-context/.github/workflows/azure-messaging-strict-review.lock.yml@<commit>
+```
+
+The reviews skip drafts, as Agency Review does, and run when the pull request
+is published and on each push after that. They don't run on pull requests from
+forks or from users without write access to the repository.
+
+After changing a workflow's `.md` file or `shared/azure-messaging-review.md`,
+recompile the workflows with the [gh-aw](https://github.com/github/gh-aw)
+extension of the GitHub CLI and commit the `.lock.yml` files with them:
+
+```powershell
+gh extension install github/gh-aw
+gh aw compile
 ```

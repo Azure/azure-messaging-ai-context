@@ -1,0 +1,30 @@
+name: PR review
+# The AI reviews of the azure-messaging-review rules; see plugins/azure-messaging-review/README.md. This repository
+# calls its own copy of the reviews, so a pull request that changes the rules or the reviews is reviewed with them.
+# Drafts are skipped: the reviews run when a pull request is published and on each push after that.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# What the called reviews need; a called workflow can never hold more permission than its caller.
+permissions:
+  actions: read
+  checks: read
+  contents: read
+  copilot-requests: write
+  id-token: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  review:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: ./.github/workflows/azure-messaging-review.lock.yml
+  strict-review:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: ./.github/workflows/azure-messaging-strict-review.lock.yml
