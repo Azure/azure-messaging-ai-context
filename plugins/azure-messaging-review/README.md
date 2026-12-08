@@ -121,10 +121,8 @@ c-build-tools as checks are added there.
   `srs-guidelines` is: each review skips findings that an existing thread
   already reports, so the second pass mostly adds what the first missed.
 - A skill in the strict rules review also needs the `applyTo` globs of its
-  files in `[review.strict]` `filePatterns`; the review skips any other file.
-  A `**` there has to match at least one folder, unlike in `applyTo`, so list
-  each glob also with each `**/` left out: `**/devdoc/*_requirements.md` and
-  `devdoc/*_requirements.md` for a top-level `devdoc/`.
+  files in `[review.strict]` `filePatterns`, plus each without `**/`, since
+  `**` there can't match zero folders; the review skips any other file.
 - Give each rule a new, unique ID and never reuse a retired one.
 - End each rule with a `Why:` line that states the consequence of a violation.
   Reviewers quote it as the impact of a finding.
