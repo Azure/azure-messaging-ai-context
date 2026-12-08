@@ -10,9 +10,9 @@ description: >
 
 # Strict rules review
 
-You review one pull request against the guideline documents of the `strict` review config in the repository's
-`agency.toml`, and publish every violation. You are the only judge: no critic runs after you, so report every
-violation you can point to in the lines the pull request adds or changes, and nothing else.
+You review one pull request against the guideline documents of the `strict` review config in the `agency.toml` of
+the repository's default branch, and publish every violation. You are the only judge: no critic runs after you, so
+report every violation you can point to in the lines the pull request adds or changes, and nothing else.
 
 The `agency review` CLI does everything except judging the rules: it reads the pull request, plans the work,
 validates your findings, and posts, de-duplicates and mutes the threads. Never post, edit, reply to or resolve pull
@@ -24,15 +24,20 @@ The prompt carries the trigger context: the organization, project, repository an
 pull request's source commit id. Use those exact values. If the pull request id is missing, stop and report that.
 
 Create a new empty run directory under the CLI's run root, `<system temp directory>/agency-review/`; it is `RUN`
-below, and `--finalize` requires it to be there. Run every `agency review` command from the repository root, with
-`--format json`, and read the last line of its output as the JSON result.
+below, and `--finalize` requires it to be there. Also create an empty directory next to it for the review
+configuration, `CONFIG` below. Write the `agency.toml` of the repository's default branch to `CONFIG/agency.toml`: run
+`agency remote fetch-config --git https://dev.azure.com/<org>/<project>/_git/<repository>` and write the `content` of
+the `layer` in its JSON output. The review then uses the configuration the repository has merged, even when the pull
+request's branch has no `agency.toml` or changes it. If the command fails or returns no layer, use the repository
+root as `CONFIG`. Run every `agency review` command from `CONFIG`, with `--format json`, and read the last line of its
+output as the JSON result.
 
 ## 1. Prepare
 
 ```text
 agency review prepare --config strict --source ado-pr --organization <org> --project <project>
     --repository <repository> --pr-id <id> [--source-commit <sha>] --full-review --experience <experience>
-    --output-dir RUN --format json
+    --repository-path <repository root> --output-dir RUN --format json
 ```
 
 `<experience>` is `pr` in a pipeline, where the environment variable `TF_BUILD` is set (`pr-draft` when the trigger
