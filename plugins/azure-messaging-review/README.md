@@ -122,6 +122,9 @@ c-build-tools as checks are added there.
   already reports, so the second pass mostly adds what the first missed.
 - A skill in the strict rules review also needs the `applyTo` globs of its
   files in `[review.strict]` `filePatterns`; the review skips any other file.
+  A `**` there has to match at least one folder, unlike in `applyTo`, so list
+  each glob also with each `**/` left out: `**/devdoc/*_requirements.md` and
+  `devdoc/*_requirements.md` for a top-level `devdoc/`.
 - Give each rule a new, unique ID and never reuse a retired one.
 - End each rule with a `Why:` line that states the consequence of a violation.
   Reviewers quote it as the impact of a finding.
@@ -147,10 +150,7 @@ configuration:
     eventTypes:
     - "PullRequestPublished"
     - "PullRequestCommitPublished"
-    filter:
-      pullRequest:
-        authorTypes:
-        - user
+    selfTriggering: allow
     job:
       # A full review every time: Agency Review otherwise reviews only the
       # changes after the newest iteration in any Agency-signed thread, and the
@@ -172,10 +172,7 @@ configuration:
     eventTypes:
     - "PullRequestPublished"
     - "PullRequestCommitPublished"
-    filter:
-      pullRequest:
-        authorTypes:
-        - user
+    selfTriggering: allow
     job:
       agent:
         name: "ado-git:msazure/One/Azure-Messaging-AI-Context:plugins/azure-messaging-review/agents/strict-rules-review@<commit>"
@@ -192,6 +189,11 @@ Agency Review on `claude-opus-5.5` at `xhigh` found about 20% more real problems
 than on the default `gpt-5.6-sol`, at about 1.7 times its cost. The strict rules
 review on `gpt-6.1-sol` found nearly as much as on `claude-opus-5.5`, at a fifth
 of the cost.
+
+`selfTriggering: allow` also reviews pull requests that a bot or an agent
+publishes or pushes to, such as those of the AI Agent Pool: by default a trigger
+ignores events from an automated identity, whoever authored the pull request.
+The reviews only post comments, so they never trigger themselves.
 
 `agency.toml` imports `review.toml` and loads the plugin, both at the same
 commit, and adds what only this repository needs:
