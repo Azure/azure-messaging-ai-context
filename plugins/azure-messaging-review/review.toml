@@ -56,17 +56,31 @@ source = "azure-messaging-review:srs-traceability"
 # so Agency Review's own run always selects [review.default]. Its filePatterns
 # list only the files its rules apply to, so code doesn't use up the review's
 # size budget (maxTokens) and push those files out of large pull requests.
+# Each glob is also listed without `**/`: here `**` can't match zero folders.
 [review.strict]
 mergeStrategy = "merge"
 branches = ["!**"]
 postComments = true
 muteBelowSeverity = "info"
 filePatterns = [
+  "devdoc/*_requirements.md",
+  "devdoc/**/*_requirements.md",
   "**/devdoc/*_requirements.md",
   "**/devdoc/**/*_requirements.md",
+  "tests/*.c",
+  "tests/*.cpp",
+  "tests/**/*.c",
+  "tests/**/*.cpp",
+  "**/tests/*.c",
+  "**/tests/*.cpp",
   "**/tests/**/*.c",
   "**/tests/**/*.cpp",
+  "doc/design/*.md",
+  "doc/design/**/*.md",
+  "**/doc/design/*.md",
   "**/doc/design/**/*.md",
+  "*design*.md",
+  "*Design*.md",
   "**/*design*.md",
   "**/*Design*.md",
   "!deps/**",
