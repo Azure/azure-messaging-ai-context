@@ -1,6 +1,6 @@
 ---
 name: ctest-parameterized-tests
-description: Replace repeated, near-identical ctest TEST_FUNCTIONs with one PARAMETERIZED_TEST_FUNCTION, and keep their Tests_SRS tags when converting.
+description: Replace repeated, near-identical ctest TEST_FUNCTIONs with one PARAMETERIZED_TEST_FUNCTION.
 applyTo:
   - "**/tests/**/*.c"
   - "**/tests/**/*.cpp"
@@ -85,32 +85,3 @@ the refactored test written from the actual code in the pull request.
 
   Fix: one `PARAMETERIZED_TEST_FUNCTION` whose `ARGS` are the values that vary,
   with one `CASE` per former test.
-
----
-# CTEST-PARAM-003
-- Title: Keep the Tests_SRS tags when converting tests to PARAMETERIZED_TEST_FUNCTION
-- Category: Traceability
-- Risk: High
-- State: Enabled
-
-  When the pull request replaces `TEST_FUNCTION`s with a
-  `PARAMETERIZED_TEST_FUNCTION`, every `Tests_SRS_*` tag that was above the
-  replaced tests must be kept, deduplicated, as comments immediately above the
-  `PARAMETERIZED_TEST_FUNCTION`.
-
-  Flag any tag that was dropped, left behind where the old tests were, or
-  repeated, and any converted test marked `// no-srs` when the replaced tests
-  had tags. A dropped tag leaves its requirement without a test, which the
-  traceability check reports as untested.
-
-  ```c
-  /* Tests_SRS_FOO_42_042: [ If result is ERROR, the callback shall be called with ERROR. ] */
-  /* Tests_SRS_FOO_42_043: [ If result is OK, the callback shall be called with OK. ] */
-  PARAMETERIZED_TEST_FUNCTION(on_complete_calls_callback,
-      ARGS(SOME_RESULT, result, EXPECTED_RESULT, expected),
-      CASE((ERROR, EXPECTED_ERROR), with_ERROR),
-      CASE((OK, EXPECTED_OK), with_OK))
-  {
-      // arrange / act / assert
-  }
-  ```

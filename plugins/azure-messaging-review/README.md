@@ -73,7 +73,7 @@ to, then one section per rule with a stable ID.
 
 | Skill                         | Rules                                                           | Review        |
 |-------------------------------|-----------------------------------------------------------------|---------------|
-| `ctest-guidelines`            | `CTEST-PARAM-001` to `CTEST-PARAM-003`                          | Strict rules  |
+| `ctest-guidelines`            | `CTEST-PARAM-001` and `CTEST-PARAM-002`                         | Strict rules  |
 | `design-doc-conventions`      | `DD-OUTLINE`, `DD-ORDER`, `DD-CONTENT`, `DD-WORDS`, `DD-FORMAT` | Strict rules  |
 | `design-doc-guidelines`       | `DD-TYPE`, `DD-DESIGN`, `DD-DEPTH`                              | Agency Review |
 | `existing-design-conventions` | `ED-SHAPE`, `ED-LINKS`, `ED-DIAGRAMS`                           | Strict rules  |
