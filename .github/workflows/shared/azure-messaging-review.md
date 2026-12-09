@@ -63,8 +63,13 @@ Each finding becomes one review thread, and the repository requires every thread
 request can merge. So report each problem once, and only problems you can point to.
 
 - Post each finding with `create_pull_request_review_comment` on the line it is about, in the new version of the
-  file (`side: RIGHT`). Use `start_line` and `line` for a range. The line must be part of the diff; for a problem in
-  text the pull request didn't change, use the nearest changed line of the same file and quote the text.
+  file (`side: RIGHT`). Use `start_line` and `line` for a range. A comment must be on a line inside a hunk of the
+  pull request's diff, in a file the pull request changes; any other comment ends up in the review body or is
+  dropped, and doesn't block merging. So:
+  - for a problem in text of a changed file that the diff doesn't show, use the nearest line inside a hunk of the
+    same file and quote the text;
+  - for a problem in a file the pull request doesn't change, use the changed line that causes it, and name the
+    other file and line.
 - Write the body as: the rule ID in bold (or **General** for a finding no rule covers), then ` - <severity>`, a
   blank line, the problem in one or two sentences that quote or point to the text, the consequence for this
   occurrence in one sentence, and the fix. Severity is `blocking`, `suggestion` or `info`, as the skill says.
