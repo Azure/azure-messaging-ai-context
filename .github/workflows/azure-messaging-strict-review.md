@@ -5,6 +5,8 @@ description: >-
   review thread that blocks merging until it is fixed or resolved.
 on:
   workflow_call:
+  # A run that gh-aw blocks for its compiler version fails without opening an issue in the reviewed repository.
+  report-blocked-version: false
 permissions:
   contents: read
   pull-requests: read
