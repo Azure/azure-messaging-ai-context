@@ -518,8 +518,10 @@ any other top-level bullet in this file as a rule of its own.
   Update it in the change that changes the code. No `use` lines (Rust) or `#include` lines (C), and no declarations the
   code doesn't have. In Rust, leave out `mod name;` lines, even `pub` or feature-gated ones: a submodule in its own
   file is specified in its own doc (SRS-MODULE-DOC). An inline `mod name { ... }` whose items this doc specifies stays
-  in the block. In C there are no placeholders, except that a macro shows its `#define` line with `...` in place of
-  its replacement list. In Rust and C#, where there is no header, the block may elide what isn't API:
+  in the block. In C there are no placeholders, except that a function-like macro whose replacement list is
+  implementation logic may show its `#define` line with `...` in place of that logic. Every other `#define`, such as an
+  enum's value list (`FOO_VALUES`), a constant or a flag, shows its full replacement list as the header has it.
+  In Rust and C#, where there is no header, the block may elide what isn't API:
   `pub struct FooImpl { /* opaque */ }` for private fields, and a one-line `impl Trait for Type { /* ... */ }` marker
   for a trait impl. In Rust, a spec-first rewrite of a module may land the requirements before the code: when the pull
   request doesn't change the module's source and its new requirements have no `Codes_SRS_` markers yet, the block and
