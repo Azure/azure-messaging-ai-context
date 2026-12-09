@@ -26,5 +26,7 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     uses: ./.github/workflows/azure-messaging-review.lock.yml
   strict-review:
-    if: ${{ !github.event.pull_request.draft }}
+    # After the general review, so that it sees the general review's threads and doesn't repeat them.
+    needs: review
+    if: ${{ !cancelled() && !github.event.pull_request.draft }}
     uses: ./.github/workflows/azure-messaging-strict-review.lock.yml

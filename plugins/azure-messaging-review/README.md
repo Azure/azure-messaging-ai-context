@@ -292,13 +292,16 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     uses: Azure/azure-messaging-ai-context/.github/workflows/azure-messaging-review.lock.yml@<commit>
   strict-review:
-    if: ${{ !github.event.pull_request.draft }}
+    needs: review
+    if: ${{ !cancelled() && !github.event.pull_request.draft }}
     uses: Azure/azure-messaging-ai-context/.github/workflows/azure-messaging-strict-review.lock.yml@<commit>
 ```
 
 The reviews skip drafts, as Agency Review does, and run when the pull request
 is published and on each push after that. They don't run on pull requests from
-forks or from users without write access to the repository.
+forks or from users without write access to the repository. The strict rules
+review runs after the general review, so that it skips what the general review's
+threads already report, as each review does in Azure DevOps.
 
 After changing a workflow's `.md` file or `shared/azure-messaging-review.md`,
 recompile the workflows with the [gh-aw](https://github.com/github/gh-aw)
