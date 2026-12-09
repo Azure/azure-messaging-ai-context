@@ -29,6 +29,7 @@ safe-outputs:
     max: 1
     allowed-events: [COMMENT]
 timeout-minutes: 60
+max-ai-credits: 3000
 max-daily-ai-credits: 30000
 ---
 
