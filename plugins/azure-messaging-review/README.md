@@ -256,11 +256,13 @@ Both read `review.toml` and the rules from the same commit of this repository as
 the workflow, and add the guidelines of the repository's own `agency.toml` when
 its default branch has one. They run Copilot with the GitHub Actions token
 (`copilot-requests: write`), so they need no secret. Each finding is an inline
-review comment; the repositories require every conversation to be resolved
-before merging, so it blocks the pull request until someone fixes the problem or
-resolves the thread. Findings over a review's limit (50 for the general review,
-100 for the strict one), and any comment GitHub can't place on a line of the
-diff, go into the review's summary instead, which doesn't block.
+review comment, which blocks the pull request until someone fixes the problem or
+resolves the thread, when the repository turns on "Require conversation
+resolution before merging" in its branch protection or ruleset. Turn it on in
+each repository that adopts the reviews. Findings over a review's limit (50 for
+the general review, 100 for the strict one), and any comment GitHub can't place
+on a line of the diff, go into the review's summary instead, which doesn't
+block.
 
 The Actions token can't use `claude-opus-5.5`, so the general review runs on
 `claude-sonnet-5.5` at `xhigh`. On the four past pull requests of the Azure
