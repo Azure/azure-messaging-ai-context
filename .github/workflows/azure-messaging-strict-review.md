@@ -11,6 +11,9 @@ permissions:
   copilot-requests: write
 engine:
   id: copilot
+  # One review at a time per pull request, not per repository. (github.workflow is the caller's name here.)
+  concurrency:
+    group: "gh-aw-copilot-azure-messaging-strict-review-${{ github.event.pull_request.number }}"
   model: gpt-6.1-sol
 # Embed the instructions in the lock file: a repository that calls this workflow has no copy of them.
 inlined-imports: true
