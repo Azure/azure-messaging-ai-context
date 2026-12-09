@@ -260,6 +260,14 @@ review comment; the repositories require every conversation to be resolved
 before merging, so it blocks the pull request until someone fixes the problem or
 resolves the thread.
 
+The Actions token can't use `claude-opus-5.5`, so the general review runs on
+`claude-sonnet-5.5` at `xhigh`. On the four past pull requests of the Azure
+DevOps comparison, it found about as many real problems as Opus and caught 80 to
+90% of the human review threads that Opus caught, at half its cost.
+`gpt-6.2-sol` posted more findings, but more of them were debatable, and it
+caught fewer of those threads. The strict rules review runs on `gpt-6.1-sol`, as
+in Azure DevOps.
+
 A repository calls both from `.github/workflows/pr-review.yml`, pinned to a
 reviewed commit of this repository's `master`:
 
