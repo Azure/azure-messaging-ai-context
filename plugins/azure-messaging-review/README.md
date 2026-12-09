@@ -315,3 +315,9 @@ extension of the GitHub CLI and commit the `.lock.yml` files with them:
 gh extension install github/gh-aw
 gh aw compile
 ```
+
+A pinned commit can stop working: each run checks the gh-aw version that
+compiled its lock files against the minimum and blocked versions gh-aw
+publishes, and fails when that version is below the minimum or blocked. Every
+calling repository then has to move its pin to a commit whose lock files were
+recompiled with a newer gh-aw.
