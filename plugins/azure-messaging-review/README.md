@@ -289,11 +289,11 @@ permissions:
   pull-requests: write
 jobs:
   review:
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
     uses: Azure/azure-messaging-ai-context/.github/workflows/azure-messaging-review.lock.yml@<commit>
   strict-review:
     needs: review
-    if: ${{ !cancelled() && !github.event.pull_request.draft }}
+    if: ${{ !cancelled() && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
     uses: Azure/azure-messaging-ai-context/.github/workflows/azure-messaging-strict-review.lock.yml@<commit>
 ```
 
