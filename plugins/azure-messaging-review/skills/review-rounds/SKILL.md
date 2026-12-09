@@ -13,7 +13,9 @@ push.
 ## First round
 
 The first review of a pull request, and any review whose changes since the last review are more than a quarter of
-the lines the pull request changes, such as a rewrite. Review everything the pull request adds or changes, and report
+the lines the whole pull request changes at its new head, such as a rewrite. The whole pull request is measured from
+its merge base, not from its first iteration: a 5-line push to a pull request that now changes 115 lines is a later
+round, even when its first iteration changed only 10. Review everything the pull request adds or changes, and report
 every violation the review's own instructions ask for.
 
 ## Later rounds

@@ -5,8 +5,8 @@ Usage: review_round.py <incremental review bundle> <full review bundle>
 
 Both bundles come from `agency review prepare` for the same pull request: the first without `--full-review`, the
 second with it. Prints {"round": "first" | "later", "pushLines": n, "pullRequestLines": m}, where a line is an
-added or removed line of a hunk. The round is "first" when the push changes more than a quarter of the lines the
-pull request changes.
+added or removed line of a hunk. pullRequestLines counts the whole pull request at the new head, from its merge
+base, not its first iteration. The round is "first" when the push changes more than a quarter of those lines.
 """
 
 import json
