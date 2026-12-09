@@ -1,0 +1,39 @@
+---
+name: review-rounds
+description: How the azure-messaging-review reviews scale their findings to the review round - every violation in the first review of a pull request, then only the new changes, in proportion to their size. Used by the strict-rules-review agent and the GitHub review workflows; not a rule family.
+---
+
+# Review rounds
+
+A pull request is reviewed when it is published and again after each push. A person reviews the first round for
+everything, down to the nits, and later rounds mostly for whether the new changes fix what was raised and are right
+themselves. The reviews do the same, so a pull request that was reviewed thoroughly doesn't collect new nits on every
+push.
+
+## First round
+
+The first review of a pull request, and any review whose changes since the last review are more than a quarter of
+the lines the whole pull request changes at its new head, such as a rewrite. The whole pull request is measured from
+its merge base, not from its first iteration: a 5-line push to a pull request that now changes 115 lines is a later
+round, even when its first iteration changed only 10. Review everything the pull request adds or changes, and report
+every violation the review's own instructions ask for.
+
+## Later rounds
+
+Every other review. Its changes are the lines added or changed since the last review, the push. Read them in the
+context of the whole pull request, then:
+
+1. For each existing thread the push responds to, check that the change fixes it without a new problem. Report a fix
+   that is incomplete or wrong.
+2. Report problems in the lines the push adds or changes, and in text the push makes wrong. Don't go back over text
+   the push doesn't touch, even when it breaks a rule: earlier rounds reviewed it.
+3. When the push adds or changes fewer than 10 lines, report only `blocking` and `suggestion` problems, not `info`
+   ones. A small push rarely needs more than one or two findings.
+
+## Deciding the round
+
+In Azure DevOps, `agency review prepare` reviews the changes since the last completed review when there was one: its
+result has `pullRequestScope.reviewMode` set to `incremental`. Run prepare again with `--full-review` into another
+directory, then `python review_round.py <incremental bundle> <full bundle>` from this skill's folder. It counts the
+changed lines in each bundle and prints `{"round", "pushLines", "pullRequestLines"}`; `round` is `first` when the
+push is more than a quarter of the pull request, and `later` otherwise.
