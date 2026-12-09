@@ -48,8 +48,12 @@ structure and marker syntax. Every violation must be fixed or explicitly resolve
 
 ## Report every violation
 
-- Report each violation in what the pull request adds or changes, however minor; rate a minor one `info`.
+- Report each violation in what the pull request adds or changes, however minor, and respect each rule's own
+  exceptions.
 - Drop a finding only when the rule doesn't apply to that text, the text doesn't break it, or the pull request didn't
   add or change the text.
-- Report each occurrence of a rule on its own line, except many occurrences of one rule in one block of text: report
-  those once, listing them.
+- Report each problem once. When the same text breaks several rules, report it under the rule whose fix resolves it:
+  a plan or test list section is one content finding, not also an outline finding. When one rule is broken several
+  times in the same paragraph, list or block, report one finding on that block and name every occurrence in it.
+- Rate each finding as the skill says. Without guidance, use `suggestion` when a reader or maintainer loses
+  information or would misread the text, and `info` otherwise. Use `blocking` only where a rule says so.
