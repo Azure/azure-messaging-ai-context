@@ -72,8 +72,9 @@ plugins/azure-messaging-review/
     ├── review-history-decisions/  # Used by strict-rules-review, not a rule family
     │   ├── SKILL.md
     │   └── history_decisions.py
-    └── review-rounds/             # Used by strict-rules-review, not a rule family
+    └── review-rounds/             # Used by strict-rules-review and the GitHub workflows, not a rule family
         ├── SKILL.md
+        ├── github_review_round.py
         └── review_round.py
 ```
 
@@ -302,10 +303,14 @@ jobs:
 ```
 
 The reviews skip drafts, as Agency Review does, and run when the pull request
-is published and on each push after that. They don't run on pull requests from
-forks or from users without write access to the repository. The strict rules
-review runs after the general review, so that it skips what the general review's
-threads already report, as each review does in Azure DevOps.
+is published and on each push after that. After the first review, each review
+covers only the push, unless the push changes more than a quarter of the pull
+request (see `skills/review-rounds`). Each run submits a review, even with no
+findings, so that the next run knows which commit it reviewed. They don't run
+on pull requests from forks or from users without write access to the
+repository. The strict rules review runs after the general review, so that it
+skips what the general review's threads already report, as each review does in
+Azure DevOps.
 
 After changing a workflow's `.md` file or `shared/azure-messaging-review.md`,
 recompile the workflows with the [gh-aw](https://github.com/github/gh-aw)

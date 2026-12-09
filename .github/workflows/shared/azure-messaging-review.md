@@ -19,6 +19,15 @@ pre-agent-steps:
       path: .azure-messaging-review
       sparse-checkout: plugins/azure-messaging-review
       persist-credentials: false
+  # The review round, as skills/review-rounds describes: from this workflow's last review on the pull request.
+  - name: Decide the review round
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    run: >-
+      python3 .azure-messaging-review/plugins/azure-messaging-review/skills/review-rounds/github_review_round.py
+      > .azure-messaging-review/round.json
 ---
 
 ## The pull request
@@ -51,6 +60,19 @@ The guidelines are mandatory team rules, not preferences, and the team wants eve
 text, and its `Why:` line, states the consequence of a violation: treat it as the impact of every occurrence the pull
 request adds or changes. Check only text and code the pull request adds or changes, unless a rule says otherwise.
 
+## The review round
+
+Read `.azure-messaging-review/plugins/azure-messaging-review/skills/review-rounds/SKILL.md`, then
+`.azure-messaging-review/round.json`, which gives this review's `round`:
+
+- `first`: review everything the pull request changes, as the rest of these instructions say.
+- `later`: review the push, the changes from `lastReviewCommit` to `headCommit` (`git diff <lastReviewCommit>
+  <headCommit> -- <file>` for each file the pull request changes), in the context of the whole pull request, as the
+  skill's "Later rounds" says. Wherever these instructions say what the pull request adds or changes, read what the
+  push adds or changes. With `pushLines` under 10, report only `blocking` and `suggestion` findings.
+
+Start the review body with the round, for example "Later round: a push of 12 of the pull request's 480 changed lines".
+
 ## Threads already on the pull request
 
 Read the review comments already on the pull request (`pull_request_read` with `get_review_comments`). Don't report a
@@ -76,4 +98,5 @@ request can merge. So report each problem once, and only problems you can point 
 - When you have more findings than you may post, post the most severe ones and list the rest in the review body.
 - Then call `submit_pull_request_review` once, with event `COMMENT` and a body that gives the number of findings by
   severity and says that each thread blocks merging until someone fixes the problem or resolves the thread.
-- With no findings, call `noop` with a one-line summary instead, and submit no review.
+- With no findings, still submit the review, with a body that says there are none: the next review starts from the
+  commit of this one.

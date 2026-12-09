@@ -37,3 +37,8 @@ result has `pullRequestScope.reviewMode` set to `incremental`. Run prepare again
 directory, then `python review_round.py <incremental bundle> <full bundle>` from this skill's folder. It counts the
 changed lines in each bundle and prints `{"round", "pushLines", "pullRequestLines"}`; `round` is `first` when the
 push is more than a quarter of the pull request, and `later` otherwise.
+
+On GitHub, the review workflows run `github_review_round.py` before the review. It finds the commit of the
+workflow's last review on the pull request, counts the changed lines from that commit to the head in the files the
+pull request changes, and decides the round the same way. A review with no findings still submits a review, so that
+the next one finds its commit.
