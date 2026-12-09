@@ -5,8 +5,6 @@ description: >-
   finding is a review thread that blocks merging until it is fixed or resolved.
 on:
   workflow_call:
-  # In this repository's own pull requests, use the pull request's version of the workflow, which may be new.
-  activation-context: current
 permissions:
   contents: read
   pull-requests: read
