@@ -16,6 +16,13 @@ opt in, and both post findings as pull request threads:
   file formats, so it checks their versions first and, when they change, tells
   the pull request that the review could not proceed.
 
+Both reviews check everything the pull request changes when it is published.
+After each push, they review only the push, in the context of the whole pull
+request: whether it fixes the threads it responds to and whether its own lines
+are right, with fewer nits on a small push. A push that changes more than a
+quarter of the pull request gets a full review again. `skills/review-rounds`
+describes the rounds.
+
 ## Layout
 
 ```
@@ -58,9 +65,12 @@ plugins/azure-messaging-review/
     │   ├── SKILL.md
     │   └── reference/
     │       └── srs_traceability.md
-    └── review-history-decisions/  # Used by strict-rules-review, not a rule family
+    ├── review-history-decisions/  # Used by strict-rules-review, not a rule family
+    │   ├── SKILL.md
+    │   └── history_decisions.py
+    └── review-rounds/             # Used by strict-rules-review, not a rule family
         ├── SKILL.md
-        └── history_decisions.py
+        └── review_round.py
 ```
 
 Each skill is one family of rules. Its `SKILL.md` gives reviewers background,
@@ -150,10 +160,6 @@ configuration:
     - "PullRequestCommitPublished"
     selfTriggering: allow
     job:
-      # A full review every time: Agency Review otherwise reviews only the
-      # changes after the newest iteration in any Agency-signed thread, and the
-      # strict rules review's threads carry the same signature.
-      prompt: "Run a full re-review of this pull request: review every change in the pull request, not only the changes since the last review."
       agent:
         name: "agency-code-review"
         pluginName: "agency-review"

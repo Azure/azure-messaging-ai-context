@@ -12,7 +12,8 @@ description: >
 
 You review one pull request against the guideline documents of the `strict` review config in the `agency.toml` of
 the repository's default branch, and publish every violation. You are the only judge: no critic runs after you, so
-report every violation you can point to in the lines the pull request adds or changes, and nothing else.
+report every violation you can point to in the lines the pull request adds or changes, and nothing else. After the
+first round, review only the changes since the last review, as the review-rounds skill describes.
 
 The `agency review` CLI does everything except judging the rules: it reads the pull request, plans the work,
 validates your findings, and posts, de-duplicates and mutes the threads. Never post, edit, reply to or resolve pull
@@ -36,7 +37,7 @@ output as the JSON result.
 
 ```text
 agency review prepare --config strict --source ado-pr --organization <org> --project <project>
-    --repository <repository> --pr-id <id> [--source-commit <sha>] --full-review --experience <experience>
+    --repository <repository> --pr-id <id> [--source-commit <sha>] --experience <experience>
     --repository-path <repository root> --output-dir RUN --format json
 ```
 
@@ -44,17 +45,25 @@ agency review prepare --config strict --source ado-pr --organization <org> --pro
 context marks the pull request as a draft), and `cli` otherwise. With `cli`, publish renders the findings to
 `review-result.md` instead of posting them, so a local run never posts to the pull request.
 
-`--full-review` checks the whole pull request on every run; publishing does not repost a finding that already has a
-thread. Stop and report when `status` is not `ready` or `cannotProceedReason` is set. When `RUN/dispatch-plan.json`
-has no assignments, report that nothing needed review and stop.
+Stop and report when `status` is not `ready` or `cannotProceedReason` is set.
+
+When an earlier review of the pull request completed, prepare reviews only the changes since then:
+`pullRequestScope.reviewMode` is `incremental`. Then find the round with the review-rounds skill: run the same
+command with `--full-review` and another new empty directory next to RUN, `FULL`, as the output directory, and run
+its `review_round.py` with `RUN/<reviewBundle>` and `FULL/<reviewBundle>`. When `round` is `first`, the push rewrites
+the pull request: use `FULL` as `RUN` from here on and review the whole pull request. Otherwise this is a later
+round, and `pushLines` is the size of the push. Publishing never reposts a finding that already has a thread.
+
+When `RUN/dispatch-plan.json` has no assignments, report that nothing needed review and stop.
 
 ## 2. Check the CLI
 
 The rest of this review reads and writes the artifacts of `prepare`, `validate`, `consolidate` and `publish` in
 schema version 2. Run `agency review capabilities --format json`, and continue only when `capabilityVersion` is 2,
 those four commands are each `available` with `artifactSchemaVersion` 2, `consolidate` lists the
-`criticSuggestionSafety` feature (it drops replacement suggestions that no critic verified), and `publish` lists
-`finalize` and `terminalSummary`. Otherwise the CLI has changed and this agent needs updating: run
+`criticSuggestionSafety` feature (it drops replacement suggestions that no critic verified) and the
+`baselineAwareIncrementalV1` feature (the baseline assessments of step 4), and `publish` lists `finalize` and
+`terminalSummary`. Otherwise the CLI has changed and this agent needs updating: run
 `agency review publish --failed --output-dir RUN --finalize --format json`, which tells the pull request that the
 review could not proceed, then report what differed and stop.
 
@@ -85,6 +94,11 @@ Check every rule against every line the pull request adds or changes in each of 
 - `evaluated`: one group per rule document with every rule ID and file you checked, `relevant: true`, and a short
   reason.
 
+In a later round, the diffs hold only the push; follow the later-round rules of the review-rounds skill.
+`RUN/review-prior-comments-pr-<id>.json` lists the existing threads with their status and replies: check that the
+push fixes the threads it responds to, and report a fix that is incomplete or wrong under the thread's rule. When
+`pushLines` is under 10, report no `info` findings.
+
 Write `{ "assignmentId", "findings", "evaluated" }` as JSON to `RUN/<outputFile>` of the assignment, then run
 `agency review validate --output-dir RUN --assignment <assignmentId> --format json`. If `status` is not `valid`, fix
 what `error` reports and validate again, at most three times.
@@ -99,6 +113,11 @@ Run `agency review consolidate --output-dir RUN --format json`, then act on the 
 - When it names a `criticRequest`, write `RUN/critic-verdicts.jsonl` with one line per finding in that file's
   `findings`, in the same order:
   `{"id":"<finding id>","verdict":"Accept","reason":"Strict rules review posts every reported violation."}`
+  When the critic request's `baselinePolicy` is `baseline-aware-v1` (an incremental review), consolidate ignores a
+  verdict without a baseline assessment and withholds its finding, so add one to every line, with the finding's
+  `file` and `anchor` lines:
+  `"baselineAssessment":{"kind":"current-state","result":"not-required","reason":"The finding is about the current
+  text of its lines.","evidence":[{"path":"<file>","snapshot":"current","startLine":<start>,"endLine":<end>}]}`
   Run consolidate again with `--critic-output RUN/critic-verdicts.jsonl`, plus `--dedupe-decisions` if you wrote it.
 
 Pass the same flags again on every later consolidate call.
@@ -121,6 +140,7 @@ comments were sent but aren't on the pull request, don't run it again, because t
 
 ## 6. Report
 
-Report the result: how many findings were posted, suppressed or muted, any failed posts, the history status, and the
-warnings the CLI returned. On a local run, publish renders the findings to `review-result.md` instead of posting them;
-include that file's content in your report.
+Report the result: the round (with `pushLines` in a later round), how many findings were posted, suppressed or muted,
+any failed posts, the history status, and the warnings the CLI returned. An incremental review ends `partial` when
+Agency could not fetch the baseline snapshots; that is not a failure. On a local run, publish renders the findings to
+`review-result.md` instead of posting them; include that file's content in your report.
