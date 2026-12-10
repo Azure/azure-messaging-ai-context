@@ -7,10 +7,11 @@ The review workflows run it before the agent, in the checkout of the pull reques
 PR_NUMBER, HEAD_SHA, GH_TOKEN and GH_AW_WORKFLOW_ID_SANITIZED (set by gh-aw) from the environment.
 
 The last review is the newest review on the pull request that the same workflow submitted, found by the gh-aw marker
-in its body. The push is the change from that review's commit to the head, counted only in the files the pull request
-changes, so that a rebase doesn't count the base branch's changes. Prints {"round", "pushLines", "pullRequestLines",
-"lastReviewCommit", "headCommit", "reason"}. "round" is "first" when there is no earlier review or when its commit
-can't be fetched; then pushLines and lastReviewCommit are null.
+in its body. The push is the change from that review's commit to the head. Both counts cover only the files the
+reviews read: the files the pull request changes, except `deps/` and files that .gitattributes marks
+`linguist-generated`. So a rebase doesn't count the base branch's changes, and generated files don't hide a rewrite.
+Prints {"round", "pushLines", "pullRequestLines", "lastReviewCommit", "headCommit", "reason"}. "round" is "first"
+when there is no earlier review or when its commit can't be fetched; then pushLines and lastReviewCommit are null.
 """
 
 import json
@@ -69,13 +70,48 @@ def fetch(sha):
     return subprocess.run(["git", "fetch", "--quiet", "--no-tags", "--depth=1", "origin", sha]).returncode == 0
 
 
+def generated(paths):
+    """Returns the paths that .gitattributes marks linguist-generated."""
+    if not paths:
+        return set()
+    output = subprocess.run(
+        ["git", "check-attr", "-z", "--stdin", "linguist-generated"],
+        input="\0".join(paths) + "\0",
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    ).stdout
+    fields = output.split("\0")
+    # Output is path, attribute, value, repeated.
+    return {fields[i] for i in range(0, len(fields) - 2, 3) if fields[i + 2] in ("set", "true")}
+
+
+def reviewed_files(repo, pr):
+    """Returns {path: changed lines} for the files the reviews read; a renamed file's old path maps to 0."""
+    files = {}
+    for changed in get_all(f"/repos/{repo}/pulls/{pr}/files"):
+        files[changed["filename"]] = changed["additions"] + changed["deletions"]
+        if changed.get("previous_filename"):
+            files.setdefault(changed["previous_filename"], 0)
+    skipped = generated(list(files)) | {path for path in files if path.startswith("deps/")}
+    return {path: lines for path, lines in files.items() if path not in skipped}
+
+
 def push_lines(base, head, files):
+    # -z leaves paths unquoted, so that they match the API's file names.
     numstat = subprocess.run(
-        ["git", "diff", "--numstat", "--no-renames", base, head], check=True, capture_output=True, text=True
+        ["git", "diff", "--numstat", "-z", "--no-renames", base, head],
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     ).stdout
     count = 0
-    for line in numstat.splitlines():
-        added, removed, path = line.split("\t", 2)
+    for record in numstat.split("\0"):
+        if not record:
+            continue
+        added, removed, path = record.split("\t", 2)
         # Binary files show "-" for both counts.
         if path in files and added != "-":
             count += int(added) + int(removed)
@@ -83,19 +119,19 @@ def push_lines(base, head, files):
 
 
 def review_round(repo, pr, head, workflow):
-    result = {"round": "first", "pushLines": None, "lastReviewCommit": None, "headCommit": head}
-    pull_request = get(f"/repos/{repo}/pulls/{pr}")
-    result["pullRequestLines"] = pull_request["additions"] + pull_request["deletions"]
+    files = reviewed_files(repo, pr)
+    result = {
+        "round": "first",
+        "pushLines": None,
+        "pullRequestLines": sum(files.values()),
+        "lastReviewCommit": None,
+        "headCommit": head,
+    }
     last = last_review_commit(repo, pr, workflow)
     if last is None:
         return dict(result, reason="no earlier review by this workflow")
     if not (fetch(last) and fetch(head)):
         return dict(result, reason=f"could not fetch the last reviewed commit {last} or the head {head}")
-    files = set()
-    for changed in get_all(f"/repos/{repo}/pulls/{pr}/files"):
-        files.add(changed["filename"])
-        if changed.get("previous_filename"):
-            files.add(changed["previous_filename"])
     lines = push_lines(last, head, files)
     return dict(
         result,
