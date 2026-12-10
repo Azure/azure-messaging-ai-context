@@ -42,7 +42,8 @@ structure and marker syntax. Every violation must be fixed or explicitly resolve
 ## What to review
 
 - Only the changed files that match `[review.strict]` `filePatterns` in `review.toml`; a pattern starting with `!`
-  excludes files. Some pull requests have none: then call `noop`.
+  excludes files. When the pull request changes none, call `noop` and submit no review: with no review to start
+  from, a later push that adds such files gets a first round, which reviews them all.
 - Only the guidelines of `[review.strict]` in `review.toml` (see "The rules" below), each on the changed files it
   applies to. Don't do a general code review.
 

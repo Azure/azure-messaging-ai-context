@@ -306,8 +306,10 @@ The reviews skip drafts, as Agency Review does, and run when the pull request
 is published and on each push after that. After the first review, each review
 covers only the push, unless the push changes more than a quarter of the pull
 request (see `skills/review-rounds`). Each run submits a review, even with no
-findings, so that the next run knows which commit it reviewed. They don't run
-on pull requests from forks or from users without write access to the
+findings, so that the next run knows which commit it reviewed. The exception is
+a strict review of a pull request that changes no file it covers: it submits
+none, and a later push that adds such a file gets a first round. The reviews
+don't run on pull requests from forks or from users without write access to the
 repository. The strict rules review runs after the general review, so that it
 skips what the general review's threads already report, as each review does in
 Azure DevOps.

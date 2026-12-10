@@ -99,4 +99,5 @@ request can merge. So report each problem once, and only problems you can point 
 - Then call `submit_pull_request_review` once, with event `COMMENT` and a body that gives the number of findings by
   severity and says that each thread blocks merging until someone fixes the problem or resolves the thread.
 - With no findings, still submit the review, with a body that says there are none: the next review starts from the
-  commit of this one.
+  commit of this one. (The strict review's `noop` for a pull request that changes no file it covers is the one
+  exception.)
