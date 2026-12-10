@@ -23,6 +23,10 @@ are right, with fewer nits on a small push. A push that changes more than a
 quarter of the pull request gets a full review again. `skills/review-rounds`
 describes the rounds.
 
+Agency Review runs only in Azure DevOps. GitHub repositories run the same rules
+with two GitHub Agentic Workflows instead; see
+[GitHub repositories](#github-repositories).
+
 ## Layout
 
 ```
@@ -68,8 +72,9 @@ plugins/azure-messaging-review/
     ├── review-history-decisions/  # Used by strict-rules-review, not a rule family
     │   ├── SKILL.md
     │   └── history_decisions.py
-    └── review-rounds/             # Used by strict-rules-review, not a rule family
+    └── review-rounds/             # Used by strict-rules-review and the GitHub workflows, not a rule family
         ├── SKILL.md
+        ├── github_review_round.py
         └── review_round.py
 ```
 
@@ -234,3 +239,92 @@ agency copilot --plugin market:agency-review@agency-microsoft/.github-private --
 agency copilot --agent azure-messaging-review:strict-rules-review --allow-all --model gpt-6.1-sol `
     -p "Review pull request <id> in <org>/<project>/<repository>."
 ```
+
+## GitHub repositories
+
+GitHub repositories run the two reviews as
+[GitHub Agentic Workflows](https://github.github.com/gh-aw/) from this
+repository:
+
+- `.github/workflows/azure-messaging-review.md` runs a general review plus the
+  `[review.default]` guidelines, and checks each finding against the code before
+  posting it, as Agency Review's critic does.
+- `.github/workflows/azure-messaging-strict-review.md` runs the
+  `[review.strict]` guidelines on the files that match its `filePatterns`, and
+  posts every violation.
+
+Both read `review.toml` and the rules from the same commit of this repository as
+the workflow, and add the guidelines of the repository's own `agency.toml` when
+its default branch has one. They run Copilot with the GitHub Actions token
+(`copilot-requests: write`), so they need no secret. Each finding is an inline
+review comment, which blocks the pull request until someone fixes the problem or
+resolves the thread, when the repository turns on "Require conversation
+resolution before merging" in its branch protection or ruleset. Turn it on in
+each repository that adopts the reviews. Findings over a review's limit (50 for
+the general review, 100 for the strict one), and any comment GitHub can't place
+on a line of the diff, go into the review's summary instead, which doesn't
+block.
+
+The Actions token can't use `claude-opus-5.5`, so the general review runs on
+`claude-sonnet-5.5` at `xhigh`. On the four past pull requests of the Azure
+DevOps comparison, it found at least as many real problems as Opus and caught 75
+to 90% of the human review threads that Opus caught, at half its cost.
+`gpt-6.2-sol` posted more findings, but more of them were debatable, and it
+caught fewer of those threads. The strict rules review runs on `gpt-6.1-sol`, as
+in Azure DevOps.
+
+A repository calls both from `.github/workflows/pr-review.yml`, pinned to a
+reviewed commit of this repository's `master`:
+
+```yaml
+name: PR review
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  actions: read
+  checks: read
+  contents: read
+  copilot-requests: write
+  id-token: write
+  issues: write
+  pull-requests: write
+jobs:
+  review:
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
+    uses: Azure/azure-messaging-ai-context/.github/workflows/azure-messaging-review.lock.yml@<commit>
+  strict-review:
+    needs: review
+    if: ${{ !cancelled() && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
+    uses: Azure/azure-messaging-ai-context/.github/workflows/azure-messaging-strict-review.lock.yml@<commit>
+```
+
+The reviews skip drafts, as Agency Review does, and run when the pull request
+is published and on each push after that. After the first review, each review
+covers only the push, unless the push changes more than a quarter of the pull
+request (see `skills/review-rounds`). Each run submits a review, even with no
+findings, so that the next run knows which commit it reviewed. The exception is
+a strict review of a pull request that changes no file it covers: it submits
+none, and a later push that adds such a file gets a first round. The reviews
+don't run on pull requests from forks or from users without write access to the
+repository. The strict rules review runs after the general review, so that it
+skips what the general review's threads already report, as each review does in
+Azure DevOps.
+
+After changing a workflow's `.md` file or `shared/azure-messaging-review.md`,
+recompile the workflows with the [gh-aw](https://github.com/github/gh-aw)
+extension of the GitHub CLI and commit the `.lock.yml` files with them:
+
+```powershell
+gh extension install github/gh-aw
+gh aw compile
+```
+
+A pinned commit can stop working: each run checks the gh-aw version that
+compiled its lock files against the minimum and blocked versions gh-aw
+publishes, and fails when that version is below the minimum or blocked. Every
+calling repository then has to move its pin to a commit whose lock files were
+recompiled with a newer gh-aw.

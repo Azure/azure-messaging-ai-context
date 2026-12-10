@@ -28,3 +28,5 @@
 *.snk binary
 *.vsdx binary
 *.xps binary
+
+.github/workflows/*.lock.yml linguist-generated=true
