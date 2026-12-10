@@ -63,9 +63,11 @@ top-level bullet in this file as a rule of its own.
   Write values and conditions in words with backticked names: "the `a` field of `x`" (not `x->a` or `x.a`), "the address
   of `x`" (not `&x`), "the `len` of `buffers` is greater than or equal to `u32::MAX`" (not
   `buffers.len() >= u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names and
-  call syntax that names a call or its result (`Uuid::nil()`) are fine. Write a value by its named constant when it has
-  one (`u64::MAX`), otherwise as a number or an exponent outside backticks (2^64), since `^` in code is XOR. Casts,
-  operators and expressions built from them (`>`, `&&`, `a + b`) aren't fine.
+  call syntax that names a call or its result (`Uuid::nil()`) are fine. Write a value by its named constant when the
+  constant is public, in the Exposed API or another module's or library's API (`u64::MAX`); otherwise, including for a
+  private constant (SRS-OBSERVABLE), write the value as a number in backticks (`134217728`), or as an exponent outside
+  backticks (2^64), since `^` in code is XOR. Casts, operators and expressions built from them (`>`, `&&`, `a + b`)
+  aren't fine.
 
   Why: code expressions in prose are hard to read, invite copy-paste bugs, and lose their meaning when the code is
   refactored.
@@ -263,7 +265,9 @@ top-level bullet in this file as a rule of its own.
   observe through the API: casting `context`, initializing or accumulating a local (name the computed value where it is
   used instead, such as "the sum of the sizes of `payloads`"), or which field a value is read from. Spec the observable
   call or result instead, such as "shall call `sm_fault`". Storing arguments in a context for a later callback is fine
-  (SRS-ONE-ACTION).
+  (SRS-ONE-ACTION). A value that a later requirement passes to a call or branches on isn't bookkeeping when a phrase
+  can't name it, such as a range chosen by which optional arguments are set: its own requirements, one per case,
+  produce it (SRS-PRODUCING-STEPS), and tests check it through the call it feeds.
 
   Why: bookkeeping that nothing depends on can't be tested, so the requirement is either untested or forces tests to
   inspect internals.
@@ -320,7 +324,8 @@ top-level bullet in this file as a rule of its own.
 
   Word requirements as outcomes a test can tell apart ("shall return the cached pool"), not as mechanics a test can't
   observe or that may change: returning a clone, using a backing array without copying, the internal representation
-  of a result, or the names of private types that aren't in the Exposed API (name the variable or role instead).
+  of a result, or the names of private types and constants that aren't in the Exposed API (name a private type by its
+  variable or role, and write a private constant by its value).
 
   Why: mechanics in a requirement make refactoring change the spec, and tests can't check them.
 
@@ -393,9 +398,10 @@ top-level bullet in this file as a rule of its own.
 
   Spec every step that produces something a later requirement uses: allocating a context, the call whose result a later
   requirement branches on, the conversion that feeds a later argument, the code that sets a flag later requirements
-  test. A value computed from inputs, such as a sum, is named where it is used, not built up step by step. No
-  requirement may use a value that `f` produces unless an earlier requirement produces it; parameters, constants, and
-  state that other functions set may be named directly.
+  test. A value that a phrase can name, such as a sum, is named where it is used, not built up step by step; a value
+  chosen by cases, such as a range that depends on which optional arguments are set, gets one requirement per case. No
+  requirement may use a value that `f` produces unless an earlier requirement produces it; parameters, constants (a
+  private one by its value, SRS-OBSERVABLE), and state that other functions set may be used directly.
 
   Why: a requirement that uses a value nothing produces can't be implemented or tested from the doc.
 
