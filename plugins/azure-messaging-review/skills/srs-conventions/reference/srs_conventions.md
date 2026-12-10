@@ -418,8 +418,8 @@ any other top-level bullet in this file as a rule of its own.
   not found", "If `g` reports X" or "If `g` returns an invalid-offset error"). When every failure of `g` is handled the
   same way, "If `g` fails" is fine. Don't invent identifiers or write "any resources it holds". A module's private
   context may be called "the context", and state kept in it may be described in words ("an indication in the context
-  that a retry was attempted"). A private type or constant that isn't in the Exposed API is the exception: write it by
-  its role or value (SRS-OBSERVABLE).
+  that a retry was attempted"). A private type or constant that isn't in the Exposed API is the exception: name the type
+  by its role and write the constant by its value (SRS-OBSERVABLE).
 
   Why: a paraphrase leaves the test author to guess which value to return from a mock or assert, and goes stale
   silently when the code renames the item.
