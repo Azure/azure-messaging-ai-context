@@ -432,7 +432,8 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   Put every identifier and literal (`true`, `false`, `NULL`, numbers) in backticks, and string literals in double
-  quotes inside backticks (`"local"`).
+  quotes inside backticks (`"local"`). An exponent such as 2^64 stays outside backticks, since `^` in code is XOR
+  (SRS-PROSE-NOT-CODE).
 
   Why: without backticks, readers can't tell identifiers and literals from prose, or a string value from a name.
 
