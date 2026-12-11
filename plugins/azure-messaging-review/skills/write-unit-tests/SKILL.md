@@ -1,6 +1,6 @@
 ---
 name: write-unit-tests
-description: Write or change the unit tests of a C, C# or Rust module that has an SRS requirements doc, with Tests_SRS tags and arrange/act/assert comments, so that they pass the strict rules review and Agency Review without comments. Use for C tests with ctest and umock-c (tests/<module>_ut), Rust #[cfg(test)] mod tests, and C# unit test projects.
+description: Write or change the unit tests of a C, C# or Rust module that has an SRS requirements doc, with Tests_SRS tags and arrange/act/assert comments, so that they pass the strict rules review and Agency Review without comments. Use for C tests with ctest and umock-c (tests/<module>_ut), Rust unit tests and C# unit test projects.
 ---
 
 # Write unit tests
@@ -37,8 +37,9 @@ Unit tests verify the requirements of a module one by one, with every dependency
    - expect every call with `STRICT_EXPECTED_CALL` and the exact arguments the requirement names; when the arrange
      step allocates what a later call takes, such as the entry `free` releases, capture it with `.CaptureReturn()` and
      expect that value; use `IGNORED_ARG` only for a value the test can't know, such as an allocation size;
-   - end every test with
-     `ASSERT_ARE_EQUAL(char_ptr, umock_c_get_expected_calls(), umock_c_get_actual_calls());`;
+   - end every test except the negative-test loop with
+     `ASSERT_ARE_EQUAL(char_ptr, umock_c_get_expected_calls(), umock_c_get_actual_calls());`, also when it expects no
+     calls, as an invalid-argument test does: the assertion checks that nothing else was called;
    - cover the catch-all failure requirement with one `umock_c_negative_tests` loop, marking calls that can't fail
      with `.CallCannotFail()`;
    - assert `NOT_NULL` after every create call, name constants instead of using magic numbers, and name tests
@@ -56,4 +57,5 @@ Unit tests verify the requirements of a module one by one, with every dependency
 - Every requirement in the doc has a test with its tag, unless the repository's rules say an integration test covers
   it.
 - Every tag's text matches its requirement, and every tagged test verifies what the tag says.
-- No two tests differ only in literal values; no test is missing its expected-calls assertion (C).
+- No two tests differ only in literal values; every C test except the negative-test loop ends with the expected-calls
+  assertion.

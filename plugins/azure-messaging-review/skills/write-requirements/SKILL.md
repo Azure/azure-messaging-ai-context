@@ -26,8 +26,8 @@ rule files.
 - Use the developer number of the person you work for, from `deps/c-build-tools/dev/developer_numbers.md`
   (SRS-AUTHOR-ID), and don't copy a number from neighboring requirements. If you don't know the number, ask. Use `88`
   only when no person drives the work, such as an agent working on its own in a pipeline.
-- Keep existing IDs. Number new requirements after the highest ID with your developer number in the doc
-  (SRS-ID-STABILITY).
+- Keep existing IDs. Number new requirements after the highest ID with your developer number in the doc, counting
+  IDs you remove (SRS-ID-STABILITY).
 
 ## Write the doc
 
@@ -40,9 +40,10 @@ rule files.
 3. One `###` section per item with behavior, in Exposed API order. Each has the signature in a code block, a synopsis
    of one sentence that says what the item does, not how, then the requirements (SRS-SECTIONS, SRS-SECTION-LAYOUT,
    SRS-BRIEF-PROSE). Private helpers get no section and no requirements; spec what they do in each function that calls
-   them, including every branch. The exception is a helper that several functions share and that would take more than
-   about five requirements under each of them: give it one section after the exposed items, and have each caller say
-   where it runs it (SRS-NO-HELPER-SECTIONS).
+   them, including every branch. SRS-NO-HELPER-SECTIONS has two exceptions, each with its own section after the
+   exposed items: a helper that several functions share and that would take more than about five requirements under
+   each of them, where each caller says where it runs it; and a C static callback passed to another module, in an
+   `internal_*` section.
 4. Write each function's requirements in execution order (SRS-EXECUTION-ORDER):
    - one requirement per argument check, condition first: "If `x` is `NULL` then `f` shall fail and return `NULL`."
      (SRS-ARGUMENTS, SRS-CONDITION-FIRST). A pointer or `Option` argument that may be `NULL` or `None` gets a
@@ -87,7 +88,7 @@ twice:
 | SRS-BRIEF-PROSE        | Keep synopses brief, and design prose before the Exposed API           |
 | SRS-NO-NEGATIVE        | Spec what happens, not what doesn't                                    |
 | SRS-BACKTICKS          | Backtick identifiers and literals, but not section headings            |
-| SRS-NO-HELPER-SECTIONS | No helper sections, except for a long helper several functions share   |
+| SRS-NO-HELPER-SECTIONS | No helper sections, except a long shared helper or a C static callback |
 | SRS-CALL-ARGUMENTS     | Give every argument and where each value comes from                    |
 | SRS-EXACT-NAMES        | Use the code's exact names                                             |
 | SRS-ONE-ACTION         | One action per requirement; stores and the return are separate         |

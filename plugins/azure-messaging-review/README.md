@@ -40,7 +40,7 @@ plugins/azure-messaging-review/
 ├── review.toml                    # Shared Agency Review config, imported by each repository
 ├── agents/
 │   └── strict-rules-review.agent.md
-└── skills/                        # One skill per rule family
+└── skills/                        # One skill per rule family, plus the authoring skills
     ├── ctest-guidelines/
     │   ├── SKILL.md               # Context for reviewers
     │   └── reference/
@@ -88,7 +88,7 @@ plugins/azure-messaging-review/
         └── SKILL.md
 ```
 
-Each skill is one family of rules. Its `SKILL.md` gives reviewers background,
+Each rule skill is one family of rules. Its `SKILL.md` gives reviewers background,
 and each file in `reference/` holds rules in the
 [guideline format](https://eng.ms/docs/agency/partners/agencyreview/agency-review#guidelines):
 a frontmatter `applyTo` glob that limits which changed files the file applies
