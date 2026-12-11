@@ -27,13 +27,16 @@ write:
 1. Implement the requirements in doc order, one at a time. Each requirement gets a marker on the line before the code
    that does what it says: the call, the branch or the return, inside the branch it belongs to, never grouped at the
    top of a function or block.
-   - C: `/*Codes_SRS_<ID>: [ <requirement text> ]*/`, with the doc's text and the backticks removed.
-   - Rust: `// Codes_SRS_<ID>: [ <requirement text> ]`, with the doc's text copied exactly, backticks included.
+   - C: `/*Codes_SRS_<ID>: [ <requirement text> ]*/`, with the doc's text without backticks or other Markdown
+     formatting, such as bold.
+   - Rust: `// Codes_SRS_<ID>: [ <requirement text> ]`, with the doc's text copied exactly, Markdown formatting
+     included.
    - A catch-all failure requirement gets a marker on every failure path it covers.
 2. Every branch, early return, error arm, guard and callback the code has needs a requirement (SRS-CODE-HAS-SPEC).
-   When the code needs behavior the doc doesn't specify, add the requirement to the doc; don't tag the code with the
-   nearest existing ID (SRS-NO-BORROWED-TAGS). Don't add code for cases the doc doesn't need, such as checks that
-   can't fail.
+   The rare exception is a defensive check that no test can reach, such as an overflow check on a value the API
+   can't produce (SRS-NO-UNREACHABLE). When the code needs behavior the doc doesn't specify, add the requirement to the
+   doc; don't tag the code with the nearest existing ID (SRS-NO-BORROWED-TAGS). Don't add code for cases the doc
+   doesn't need, such as checking the result of a call that can't fail.
 3. A private helper carries the markers of the specified functions that call it. When two of them call it, each
    function's requirements cover every branch of the helper, and the helper carries the markers of both. A large
    shared helper that has its own section in the doc carries its own markers instead (SRS-NO-HELPER-SECTIONS).
@@ -48,8 +51,8 @@ write:
    - errors are logged only for failures, not for results that are part of normal use, such as a full queue.
 6. C: give each enum that the header declares with `MU_DEFINE_ENUM` its `MU_DEFINE_ENUM_STRINGS` in the source file,
    as the other modules do.
-7. Build, and follow the repository's validation rules (for example ELS's Rust pre-commit steps, or repo validation
-   and traceability for C).
+7. Build, and follow the repository's validation rules (for example the Rust pre-commit steps in its instructions, or
+   repo validation and traceability for C).
 
 ## Check before you finish
 

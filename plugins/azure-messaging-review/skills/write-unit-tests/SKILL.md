@@ -25,7 +25,8 @@ Unit tests verify the requirements of a module one by one, with every dependency
    both sides and the edge values when they matter; those tests may share the tag. Name and label each test case for
    what it actually arranges.
 2. Put the tags of the requirements a test verifies directly above it, with the requirement's text:
-   - C: `// Tests_SRS_<ID>: [ <requirement text> ]` above `TEST_FUNCTION`, backticks removed.
+   - C: `// Tests_SRS_<ID>: [ <requirement text> ]` above `TEST_FUNCTION`, without backticks or other Markdown
+     formatting.
    - Rust: `// Tests_SRS_<ID>: [ <requirement text> ]` above `#[test]`, text copied exactly.
    Tag a test only with the requirements it actually verifies. A test that only calls a code path, or that calls a
    private helper directly, doesn't carry the tag. When a shared helper has its own section in the doc, each caller's
@@ -47,7 +48,7 @@ Unit tests verify the requirements of a module one by one, with every dependency
 5. Rust: mock the module's dependencies the way the repository does (for example `mockall` for traits), set every
    expectation the requirement implies, and assert the exact `Ok` value or `Err` variant. Use the repository's async
    test attribute for async code.
-6. Build and run the module's tests, and follow the repository's validation rules (for example ELS's `cargo run -p
+6. Build and run the module's tests, and follow the repository's validation rules (for example its `cargo run -p
    xtask -- validate`, or repo validation and traceability for C).
 
 ## Check before you finish
