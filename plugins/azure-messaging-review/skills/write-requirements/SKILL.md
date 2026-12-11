@@ -31,63 +31,75 @@ rule files.
 
 ## Write the doc
 
-1. A `#` title that names the module and says "requirements", then a summary of what the module does. C and C# docs
-   may add design notes there; Rust docs keep to one to three sentences (SRS-DOC-TITLE).
+1. A `#` title that names the module and says "requirements", then a summary of what the module does, not who uses it
+   or for what (SRS-THIS-MODULE-ONLY). C and C# docs may add design notes there; Rust docs keep to one to three
+   sentences (SRS-DOC-TITLE).
 2. `## Exposed API`: one code block that matches the header (C) or the source (Rust, C#) exactly (SRS-EXPOSED-API).
 3. One `###` section per item with behavior, in Exposed API order. Each has the signature in a code block, a synopsis
    of one sentence that says what the item does, not how, then the requirements (SRS-SECTIONS, SRS-SECTION-LAYOUT,
    SRS-BRIEF-PROSE). Private helpers get no section and no requirements; spec what they do in each function that calls
-   them, including every branch (SRS-NO-HELPER-SECTIONS).
+   them, including every branch. The exception is a helper that several functions share and that would take more than
+   about five requirements under each of them: give it one section after the exposed items, and have each caller say
+   where it runs it (SRS-NO-HELPER-SECTIONS). Copies of a long helper's steps under each caller drift apart.
 4. Write each function's requirements in execution order (SRS-EXECUTION-ORDER):
    - one requirement per argument check, condition first: "If `x` is `NULL` then `f` shall fail and return `NULL`."
-     (SRS-ARGUMENTS, SRS-CONDITION-FIRST);
+     (SRS-ARGUMENTS, SRS-CONDITION-FIRST). A pointer or `Option` argument that may be `NULL` or `None` gets a
+     requirement for that case too, whether `f` rejects it or accepts it (SRS-EDGE-INPUTS);
    - every call, by its exact name, with every argument and where each comes from: "`f` shall call `g` with `x` and
      the result of `h`." (SRS-NAME-THE-CALL, SRS-CALL-ARGUMENTS). A call whose result is an argument of another call
-     gets its own requirement first (SRS-NESTED-CALL);
+     gets its own requirement first (SRS-NESTED-CALL). Every value a requirement uses is produced by an earlier
+     requirement, or by another function's requirement, such as a field that `new` sets (SRS-PRODUCING-STEPS);
    - what `f` does when a call fails (SRS-CALLEE-FAILURE). C: one catch-all, "If there are any failures then `f` shall
      fail and return ...", as the last requirement, after the success requirement (SRS-CATCH-ALL). Rust: which `Err`
      variant `f` returns (SRS-RUST-ERRORS);
    - the success outcome and every output: "`f` shall succeed and return ..." in C and C# (SRS-SUCCEED-AND-RETURN,
-     SRS-EVERY-OUTPUT).
+     SRS-EVERY-OUTPUT). Stores come before it, in their own requirements, not folded into the return
+     (SRS-ONE-ACTION).
 5. Each requirement is one line, `**SRS_<MODULE>_<DEV>_<NNN>: [** ... **]**`, with one action and one outcome and a
    blank line after it (SRS-ONE-LINE, SRS-ONE-ACTION, SRS-ONE-OUTCOME). A condition shared by two or more requirements
    is a lead, "If <condition> then:", with nested `- ` requirements (SRS-LEAD). A loop is a lead with one requirement
    per step (SRS-LOOP).
-6. Spec what happens, never what doesn't (SRS-NO-NEGATIVE). No logging requirements in C and C# docs
+6. Write values in words, not code: "the value pointed to by `count`", not `*count`; "the sum of `a` and `b`", not
+   `a + b` (SRS-PROSE-NOT-CODE). Word the same kind of outcome the same way in every function (SRS-ONE-TERM).
+7. Spec what happens, never what doesn't (SRS-NO-NEGATIVE). No logging requirements in C and C# docs
    (SRS-NO-LOGGING), no notes or rationale inside requirement text (SRS-NOTES), and no references to other
    requirements (SRS-SELF-CONTAINED).
-7. Spec only what a test can observe through the API: the calls, the results and the state that later requirements
-   branch on. Leave out bookkeeping nothing depends on, such as initializing a field or a local that no requirement
-   reads, the order of private entries, or how a value is computed when a phrase can name it where it's used
-   (SRS-NO-INTERNAL-STATE, SRS-OBSERVABLE). Leave out what the signature or conventions already say, and purpose
-   clauses such as "to allocate the queue" after a call (SRS-NO-IMPLIED, SRS-NO-FILLER).
+8. Spec only what a test can observe through the API: the calls, the results and the state that later requirements
+   use. Leave out bookkeeping nothing depends on, such as initializing a field or a local that no requirement reads,
+   or how a value is computed when a phrase can name it where it's used (SRS-NO-INTERNAL-STATE, SRS-OBSERVABLE). The
+   order of a private collection is observable when a requirement walks it with a call per entry, such as `free`,
+   because tests expect those calls in order: then say where new entries go and the order of the walk. Leave out
+   what the signature or conventions already say, and purpose clauses such as "to allocate the queue" after a call
+   (SRS-NO-IMPLIED, SRS-NO-FILLER).
 
 ## Check before you finish
 
 Go through both rule files rule by rule, check the doc against each rule, and fix what you find. Reviews of past pull
-requests flagged the first 16 of these rules most often, and reviews of docs written with this skill flagged the last
-two; check them twice:
+requests flagged the first 16 of these rules most often, and reviews of docs written with this skill flagged the rest;
+check them twice:
 
-| Rule                   | Check                                                                 |
-|------------------------|-----------------------------------------------------------------------|
-| SRS-NESTED-CALL        | A call whose result feeds another call gets its own requirement first |
-| SRS-NAME-THE-CALL      | Name the call instead of describing its effect                        |
-| SRS-BRIEF-PROSE        | Keep synopses brief, and design prose before the Exposed API          |
-| SRS-NO-NEGATIVE        | Spec what happens, not what doesn't                                   |
-| SRS-BACKTICKS          | Backtick identifiers and literals                                     |
-| SRS-NO-HELPER-SECTIONS | No sections or requirements for private helpers                       |
-| SRS-CALL-ARGUMENTS     | Give every argument and where each value comes from                   |
-| SRS-EXACT-NAMES        | Use the code's exact names                                            |
-| SRS-ONE-ACTION         | One action per requirement                                            |
-| SRS-SECTIONS           | One section per item, in Exposed API order                            |
-| SRS-UNIT-TESTABLE      | Make requirements unit-testable                                       |
-| SRS-EVERY-OUTPUT       | State every output on every path                                      |
-| SRS-VOCABULARY         | Use the standard spec phrasing                                        |
-| SRS-LEAD               | Write a shared condition once, as a lead with nested requirements     |
-| SRS-PLAIN-PROSE        | Write sentences that read on the first pass                           |
-| SRS-LOOP               | Write a loop as a lead with one requirement per step                  |
-| SRS-NO-INTERNAL-STATE  | No bookkeeping that nothing depends on and no test can observe        |
-| SRS-OBSERVABLE         | Spec outcomes a test can tell apart, not the mechanism                |
+| Rule                   | Check                                                                  |
+|------------------------|------------------------------------------------------------------------|
+| SRS-NESTED-CALL        | A call whose result feeds another call gets its own requirement first  |
+| SRS-NAME-THE-CALL      | Name the call instead of describing its effect                         |
+| SRS-BRIEF-PROSE        | Keep synopses brief, and design prose before the Exposed API           |
+| SRS-NO-NEGATIVE        | Spec what happens, not what doesn't                                    |
+| SRS-BACKTICKS          | Backtick identifiers and literals, but not section headings            |
+| SRS-NO-HELPER-SECTIONS | No helper sections, except for a long helper several functions share   |
+| SRS-CALL-ARGUMENTS     | Give every argument and where each value comes from                    |
+| SRS-EXACT-NAMES        | Use the code's exact names                                             |
+| SRS-ONE-ACTION         | One action per requirement; stores and the return are separate         |
+| SRS-SECTIONS           | One section per item, in Exposed API order                             |
+| SRS-UNIT-TESTABLE      | Make requirements unit-testable                                        |
+| SRS-EVERY-OUTPUT       | State every output on every path                                       |
+| SRS-VOCABULARY         | Use the standard spec phrasing                                         |
+| SRS-LEAD               | Write a shared condition once, as a lead with nested requirements      |
+| SRS-PLAIN-PROSE        | One idea per sentence; short lists that name each item once            |
+| SRS-LOOP               | Write a loop as a lead with one requirement per step                   |
+| SRS-PROSE-NOT-CODE     | Values in words: no `*x`, `&x`, `a + b` or casts                       |
+| SRS-NO-INTERNAL-STATE  | No bookkeeping that nothing depends on and no test can observe         |
+| SRS-OBSERVABLE         | Spec outcomes a test can tell apart, not the mechanism                 |
+| SRS-PRODUCING-STEPS    | Every value a requirement uses was produced by an earlier requirement  |
 
 If you can start a sub-agent, give it the doc, the code it specifies and the two rule files, and have it list every
 violation with its rule ID. Fix them, and repeat once.

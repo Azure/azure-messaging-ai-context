@@ -35,14 +35,20 @@ write:
    nearest existing ID (SRS-NO-BORROWED-TAGS). Don't add code for cases the doc doesn't need, such as checks that
    can't fail.
 3. A private helper carries the markers of the specified functions that call it. When two of them call it, each
-   function's requirements cover every branch of the helper, and the helper carries the markers of both; give it no
-   requirements of its own.
+   function's requirements cover every branch of the helper, and the helper carries the markers of both. A large
+   shared helper that has its own section in the doc carries its own markers instead (SRS-NO-HELPER-SECTIONS).
 4. Follow the doc exactly: call the functions it names, with the arguments it names, in its order. If the doc is
    wrong, fix the doc, then the code.
-5. Review your own code the way a reviewer would: every failure path releases what it acquired and leaves outputs as
-   the doc says, sizes and counts can't overflow, every pointer argument is checked where the doc says so, and shared
-   state is protected where it can be reached from more than one thread.
-6. Build, and follow the repository's validation rules (for example ELS's Rust pre-commit steps, or repo validation
+5. Review your own code the way a reviewer would:
+   - every failure path releases what it acquired and leaves outputs as the doc says;
+   - sizes, counts and time or rate arithmetic can't overflow, and rounding is right at the extreme values of each
+     argument;
+   - every pointer argument is checked where the doc says so;
+   - shared state is protected where it can be reached from more than one thread;
+   - errors are logged only for failures, not for results that are part of normal use, such as a full queue.
+6. C: give each enum that the header declares with `MU_DEFINE_ENUM` its `MU_DEFINE_ENUM_STRINGS` in the source file,
+   as the other modules do.
+7. Build, and follow the repository's validation rules (for example ELS's Rust pre-commit steps, or repo validation
    and traceability for C).
 
 ## Check before you finish
