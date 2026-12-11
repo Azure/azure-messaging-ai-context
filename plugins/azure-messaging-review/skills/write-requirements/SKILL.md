@@ -34,7 +34,8 @@ rule files.
 1. A `#` title that names the module and says "requirements", then a summary of what the module does, not who uses it
    or for what (SRS-THIS-MODULE-ONLY). C and C# docs may add design notes there; Rust docs keep to one to three
    sentences (SRS-DOC-TITLE).
-2. `## Exposed API`: one code block that matches the header (C) or the source (Rust, C#) exactly (SRS-EXPOSED-API).
+2. `## Exposed API`: one code block that matches the header (C) or the source (Rust, C#) exactly, including Rust's
+   `#[derive(...)]` and unconditional `#[automock]` attributes (SRS-EXPOSED-API).
 3. One `###` section per item with behavior, in Exposed API order. Each has the signature in a code block, a synopsis
    of one sentence that says what the item does, not how, then the requirements (SRS-SECTIONS, SRS-SECTION-LAYOUT,
    SRS-BRIEF-PROSE). Private helpers get no section and no requirements; spec what they do in each function that calls
