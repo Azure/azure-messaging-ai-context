@@ -25,7 +25,7 @@ rule files.
   exist yet. Every requirement must match what the code does, or will do (SRS-MATCHES-CODE).
 - Use the developer number of the person you work for, from `deps/c-build-tools/dev/developer_numbers.md`
   (SRS-AUTHOR-ID), and don't copy a number from neighboring requirements. If you don't know the number, ask. Use `88`
-  only when no person drives the work, such as an agent working on its own in a pipeline, and never use `66`.
+  only when no person drives the work, such as an agent working on its own in a pipeline.
 - Keep existing IDs. Number new requirements after the highest ID with your developer number in the doc
   (SRS-ID-STABILITY).
 
@@ -65,8 +65,7 @@ rule files.
    `a + b` (SRS-PROSE-NOT-CODE). Word the same kind of outcome the same way in every function (SRS-ONE-TERM).
 7. Spec what happens, never what doesn't (SRS-NO-NEGATIVE). No logging requirements in C and C# docs
    (SRS-NO-LOGGING), no notes or rationale inside requirement text (SRS-NOTES), and no references to other
-   requirements, except that a C destroy may say "`x_destroy` shall behave as if `x_close` was called"
-   (SRS-SELF-CONTAINED).
+   requirements beyond what the rule allows (SRS-SELF-CONTAINED).
 8. Spec only what a test can observe through the API: the calls, the results and the state that later requirements
    use. The initial state that later requirements read, such as an empty list, a count of `0` or a start time, is
    such state: spec it where it's set (SRS-PRODUCING-STEPS). Leave out bookkeeping nothing depends on, such as a
