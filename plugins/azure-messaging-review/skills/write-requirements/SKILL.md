@@ -1,0 +1,96 @@
+---
+name: write-requirements
+description: Write or update an SRS requirements doc (devdoc/*_requirements.md) for a C, C# or Rust module so that it passes the strict rules review and Agency Review without comments. Use for a new module, new or changed functions, specs written before the code, and review comments on a requirements doc. Use it before creating or editing any *_requirements.md file.
+---
+
+# Write requirements
+
+The reviews check requirements docs against two rule files. Read both in full before you write, every time. They are
+the source of truth; this skill only orders the work and points at the rules reviews flag most.
+
+- [srs_conventions.md](../srs-conventions/reference/srs_conventions.md):
+  the shape, wording, layout and IDs of requirements. The strict rules review reports every violation.
+- [srs_guidelines.md](../srs-guidelines/reference/srs_guidelines.md):
+  what to spec: the calls, their arguments, the failures and every output. Both reviews apply it.
+
+Also read the repository's own spec guide when it has one, such as `rust_lib/doc/dev_spec_guide.md` in Rust code or
+the "Requirements Traceability System" section of
+`deps/azure-messaging-ai-context/.github/general_coding_instructions.md` in C code, and a recent
+requirements doc of a similar module in the same repository. Where a guide disagrees with the rule files, follow the
+rule files.
+
+## Before writing
+
+- Know what the doc specifies: the header or `pub` items and the implementation, or the design when the code doesn't
+  exist yet. Every requirement must match what the code does, or will do (SRS-MATCHES-CODE).
+- Use the developer number of the person you work for, from `deps/c-build-tools/dev/developer_numbers.md`
+  (SRS-AUTHOR-ID). Never use `66` or `88`, and don't copy a number from neighboring requirements. If you don't know
+  the number, ask.
+- Keep existing IDs. Number new requirements after the highest ID with your developer number in the doc
+  (SRS-ID-STABILITY).
+
+## Write the doc
+
+1. A `#` title that names the module and says "requirements", then a summary of what the module does. C and C# docs
+   may add design notes there; Rust docs keep to one to three sentences (SRS-DOC-TITLE).
+2. `## Exposed API`: one code block that matches the header (C) or the source (Rust, C#) exactly (SRS-EXPOSED-API).
+3. One `###` section per item with behavior, in Exposed API order. Each has the signature in a code block, a synopsis
+   of one sentence that says what the item does, not how, then the requirements (SRS-SECTIONS, SRS-SECTION-LAYOUT,
+   SRS-BRIEF-PROSE). Private helpers get no section and no requirements; spec what they do in the functions that call
+   them (SRS-NO-HELPER-SECTIONS).
+4. Write each function's requirements in execution order (SRS-EXECUTION-ORDER):
+   - one requirement per argument check, condition first: "If `x` is `NULL` then `f` shall fail and return `NULL`."
+     (SRS-ARGUMENTS, SRS-CONDITION-FIRST);
+   - every call, by its exact name, with every argument and where each comes from: "`f` shall call `g` with `x` and
+     the result of `h`." (SRS-NAME-THE-CALL, SRS-CALL-ARGUMENTS). A call whose result is an argument of another call
+     gets its own requirement first (SRS-NESTED-CALL);
+   - what `f` does when a call fails (SRS-CALLEE-FAILURE). C: one catch-all, "If there are any failures then `f` shall
+     fail and return ...", as the last requirement, after the success requirement (SRS-CATCH-ALL). Rust: which `Err`
+     variant `f` returns (SRS-RUST-ERRORS);
+   - the success outcome and every output: "`f` shall succeed and return ..." in C and C# (SRS-SUCCEED-AND-RETURN,
+     SRS-EVERY-OUTPUT).
+5. Each requirement is one line, `**SRS_<MODULE>_<DEV>_<NNN>: [** ... **]**`, with one action and one outcome and a
+   blank line after it (SRS-ONE-LINE, SRS-ONE-ACTION, SRS-ONE-OUTCOME). A condition shared by two or more requirements
+   is a lead, "If <condition> then:", with nested `- ` requirements (SRS-LEAD). A loop is a lead with one requirement
+   per step (SRS-LOOP).
+6. Spec what happens, never what doesn't (SRS-NO-NEGATIVE). No logging requirements in C and C# docs
+   (SRS-NO-LOGGING), no notes or rationale inside requirement text (SRS-NOTES), and no references to other
+   requirements (SRS-SELF-CONTAINED).
+7. Spec only what a test can observe through the API: the calls, the results and the state that later requirements
+   branch on. Leave out bookkeeping nothing depends on, such as initializing a field or a local that no requirement
+   reads, the order of private entries, or how a value is computed when a phrase can name it where it's used
+   (SRS-NO-INTERNAL-STATE, SRS-OBSERVABLE). Leave out what the signature or conventions already say, and purpose
+   clauses such as "to allocate the queue" after a call (SRS-NO-IMPLIED, SRS-NO-FILLER).
+
+## Check before you finish
+
+Go through both rule files rule by rule, check the doc against each rule, and fix what you find. Reviews of past pull
+requests flagged the first 16 of these rules most often, and reviews of docs written with this skill flagged the last
+two; check them twice:
+
+| Rule                   | Check                                                                 |
+|------------------------|-----------------------------------------------------------------------|
+| SRS-NESTED-CALL        | A call whose result feeds another call gets its own requirement first |
+| SRS-NAME-THE-CALL      | Name the call instead of describing its effect                        |
+| SRS-BRIEF-PROSE        | Keep synopses brief, and design prose before the Exposed API          |
+| SRS-NO-NEGATIVE        | Spec what happens, not what doesn't                                   |
+| SRS-BACKTICKS          | Backtick identifiers and literals                                     |
+| SRS-NO-HELPER-SECTIONS | No sections or requirements for private helpers                       |
+| SRS-CALL-ARGUMENTS     | Give every argument and where each value comes from                   |
+| SRS-EXACT-NAMES        | Use the code's exact names                                            |
+| SRS-ONE-ACTION         | One action per requirement                                            |
+| SRS-SECTIONS           | One section per item, in Exposed API order                            |
+| SRS-UNIT-TESTABLE      | Make requirements unit-testable                                       |
+| SRS-EVERY-OUTPUT       | State every output on every path                                      |
+| SRS-VOCABULARY         | Use the standard spec phrasing                                        |
+| SRS-LEAD               | Write a shared condition once, as a lead with nested requirements     |
+| SRS-PLAIN-PROSE        | Write sentences that read on the first pass                           |
+| SRS-LOOP               | Write a loop as a lead with one requirement per step                  |
+| SRS-NO-INTERNAL-STATE  | No bookkeeping that nothing depends on and no test can observe        |
+| SRS-OBSERVABLE         | Spec outcomes a test can tell apart, not the mechanism                |
+
+If you can start a sub-agent, give it the doc, the code it specifies and the two rule files, and have it list every
+violation with its rule ID. Fix them, and repeat once.
+
+Then write or update the code with [implement-requirements](../implement-requirements/SKILL.md) and the tests with
+[write-unit-tests](../write-unit-tests/SKILL.md).
