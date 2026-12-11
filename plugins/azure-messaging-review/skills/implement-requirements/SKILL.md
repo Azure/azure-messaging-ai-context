@@ -34,7 +34,9 @@ write:
    When the code needs behavior the doc doesn't specify, add the requirement to the doc; don't tag the code with the
    nearest existing ID (SRS-NO-BORROWED-TAGS). Don't add code for cases the doc doesn't need, such as checks that
    can't fail.
-3. A private helper carries the markers of the specified function that calls it; give it no requirements of its own.
+3. A private helper carries the markers of the specified functions that call it. When two of them call it, each
+   function's requirements cover every branch of the helper, and the helper carries the markers of both; give it no
+   requirements of its own.
 4. Follow the doc exactly: call the functions it names, with the arguments it names, in its order. If the doc is
    wrong, fix the doc, then the code.
 5. Review your own code the way a reviewer would: every failure path releases what it acquired and leaves outputs as
@@ -49,4 +51,4 @@ write:
 - No code path lacks a requirement, and no marker names another function's requirement.
 - The Exposed API in the doc still matches the header or the `pub` items.
 
-Then write the tests with [write-unit-tests](../write-unit-tests/SKILL.md).
+Then load the [write-unit-tests](../write-unit-tests/SKILL.md) skill before you write the tests.

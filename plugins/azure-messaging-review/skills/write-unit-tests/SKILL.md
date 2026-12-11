@@ -20,8 +20,10 @@ Unit tests verify the requirements of a module one by one, with every dependency
 ## Write the tests
 
 1. Go through the requirements in doc order. Each requirement gets at least one test that arranges its case, calls the
-   function and asserts its outcome or expected calls. For a condition, test both sides and the edge values when they
-   matter; those tests may share the tag.
+   function and asserts its outcome or expected calls. Pick inputs for which the requirement's outcome differs from
+   what any other path would produce, so the test fails when the code skips the requirement. For a condition, test
+   both sides and the edge values when they matter; those tests may share the tag. Name and label each test case for
+   what it actually arranges.
 2. Put the tags of the requirements a test verifies directly above it, with the requirement's text:
    - C: `// Tests_SRS_<ID>: [ <requirement text> ]` above `TEST_FUNCTION`, backticks removed.
    - Rust: `// Tests_SRS_<ID>: [ <requirement text> ]` above `#[test]`, text copied exactly.
@@ -30,8 +32,9 @@ Unit tests verify the requirements of a module one by one, with every dependency
 3. Every test has `// arrange`, `// act` and `// assert` comments, in that order, each on its own line (C files may
    use `///arrange`, `///act`, `///assert`, as their neighbors do).
 4. C with umock-c:
-   - expect every call with `STRICT_EXPECTED_CALL` and the exact arguments the requirement names; use `IGNORED_ARG`
-     only for a value the test can't know, such as an allocation size;
+   - expect every call with `STRICT_EXPECTED_CALL` and the exact arguments the requirement names; when the arrange
+     step allocates what a later call takes, such as the entry `free` releases, capture it with `.CaptureReturn()` and
+     expect that value; use `IGNORED_ARG` only for a value the test can't know, such as an allocation size;
    - end every test with
      `ASSERT_ARE_EQUAL(char_ptr, umock_c_get_expected_calls(), umock_c_get_actual_calls());`;
    - cover the catch-all failure requirement with one `umock_c_negative_tests` loop, marking calls that can't fail

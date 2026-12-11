@@ -36,8 +36,8 @@ rule files.
 2. `## Exposed API`: one code block that matches the header (C) or the source (Rust, C#) exactly (SRS-EXPOSED-API).
 3. One `###` section per item with behavior, in Exposed API order. Each has the signature in a code block, a synopsis
    of one sentence that says what the item does, not how, then the requirements (SRS-SECTIONS, SRS-SECTION-LAYOUT,
-   SRS-BRIEF-PROSE). Private helpers get no section and no requirements; spec what they do in the functions that call
-   them (SRS-NO-HELPER-SECTIONS).
+   SRS-BRIEF-PROSE). Private helpers get no section and no requirements; spec what they do in each function that calls
+   them, including every branch (SRS-NO-HELPER-SECTIONS).
 4. Write each function's requirements in execution order (SRS-EXECUTION-ORDER):
    - one requirement per argument check, condition first: "If `x` is `NULL` then `f` shall fail and return `NULL`."
      (SRS-ARGUMENTS, SRS-CONDITION-FIRST);
@@ -92,5 +92,5 @@ two; check them twice:
 If you can start a sub-agent, give it the doc, the code it specifies and the two rule files, and have it list every
 violation with its rule ID. Fix them, and repeat once.
 
-Then write or update the code with [implement-requirements](../implement-requirements/SKILL.md) and the tests with
-[write-unit-tests](../write-unit-tests/SKILL.md).
+Then load the [implement-requirements](../implement-requirements/SKILL.md) skill before you write or change the code,
+and the [write-unit-tests](../write-unit-tests/SKILL.md) skill before you write the tests.
