@@ -32,8 +32,8 @@ rule files.
 ## Write the doc
 
 1. A `#` title that names the module and says "requirements", then a summary of what the module does, not who uses it
-   or for what (SRS-THIS-MODULE-ONLY). C and C# docs may add design notes there; Rust docs keep to one to three
-   sentences (SRS-DOC-TITLE).
+   or for what (SRS-THIS-MODULE-ONLY), in short sentences with one idea each (SRS-PLAIN-PROSE). C and C# docs may add
+   design notes there; Rust docs keep to one to three sentences (SRS-DOC-TITLE).
 2. `## Exposed API`: one code block that matches the header (C) or the source (Rust, C#) exactly, including Rust's
    `#[derive(...)]` and unconditional `#[automock]` attributes (SRS-EXPOSED-API).
 3. One `###` section per item with behavior, in Exposed API order. Each has the signature in a code block, a synopsis
@@ -66,12 +66,13 @@ rule files.
    (SRS-NO-LOGGING), no notes or rationale inside requirement text (SRS-NOTES), and no references to other
    requirements (SRS-SELF-CONTAINED).
 8. Spec only what a test can observe through the API: the calls, the results and the state that later requirements
-   use. Leave out bookkeeping nothing depends on, such as initializing a field or a local that no requirement reads,
-   or how a value is computed when a phrase can name it where it's used (SRS-NO-INTERNAL-STATE, SRS-OBSERVABLE). The
-   order of a private collection is observable when a requirement walks it with a call per entry, such as `free`,
-   because tests expect those calls in order: then say where new entries go and the order of the walk. Leave out
-   what the signature or conventions already say, and purpose clauses such as "to allocate the queue" after a call
-   (SRS-NO-IMPLIED, SRS-NO-FILLER).
+   use. The initial state that later requirements read, such as an empty list, a count of `0` or a start time, is
+   such state: spec it where it's set (SRS-PRODUCING-STEPS). Leave out bookkeeping nothing depends on, such as a
+   local or a field no requirement reads, or how a value is computed when a phrase can name it where it's used
+   (SRS-NO-INTERNAL-STATE, SRS-OBSERVABLE). The order of a private collection is observable when a requirement walks it
+   with a call per entry, such as `free`, because tests expect those calls in order: then say where new entries go and
+   the order of that walk, and leave the order out of other walks. Leave out what the signature or conventions
+   already say, and purpose clauses such as "to allocate the queue" after a call (SRS-NO-IMPLIED, SRS-NO-FILLER).
 
 ## Check before you finish
 
