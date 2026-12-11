@@ -325,7 +325,8 @@ top-level bullet in this file as a rule of its own.
   Word requirements as outcomes a test can tell apart ("shall return the cached pool"), not as mechanics a test can't
   observe or that may change: returning a clone, using a backing array without copying, the internal representation
   of a result, or the names of private types and constants that aren't in the Exposed API (name a private type by its
-  variable or role, and write a private constant by its value).
+  variable or role, and write a private constant by its value). Calls a unit test expects, and their order, are
+  observable, even when a private detail such as the order of a private list decides them.
 
   Why: mechanics in a requirement make refactoring change the spec, and tests can't check them.
 

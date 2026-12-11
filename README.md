@@ -29,7 +29,7 @@ This repository decouples AI context (Copilot instructions, coding conventions, 
     ├── watch-multiple-pr-status/
     └── write-design-doc/
 plugins/
-└── azure-messaging-review/          # Agency Review rules (see its README)
+└── azure-messaging-review/          # Agency Review rules and authoring skills (see its README)
 ```
 
 ## Usage
@@ -47,4 +47,4 @@ Then reference the files in `.github/copilot-instructions.md`:
 
 ## Agency Review rules
 
-[`plugins/azure-messaging-review`](plugins/azure-messaging-review/README.md) holds the review rules Agency Review applies to pull requests in the repositories that opt in.
+[`plugins/azure-messaging-review`](plugins/azure-messaging-review/README.md) holds the review rules Agency Review applies to pull requests in the repositories that opt in. It also has the `write-requirements`, `implement-requirements` and `write-unit-tests` skills, which load in `agency copilot` sessions of those repositories and write requirements docs, code and unit tests that follow the rules.
