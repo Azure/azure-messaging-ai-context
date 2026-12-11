@@ -433,7 +433,7 @@ any other top-level bullet in this file as a rule of its own.
 
   Put every identifier and literal (`true`, `false`, `NULL`, numbers) in backticks, and string literals in double
   quotes inside backticks (`"local"`). An exponent such as 2^64 stays outside backticks, since `^` in code is XOR
-  (SRS-PROSE-NOT-CODE).
+  (SRS-PROSE-NOT-CODE). Section headings are the exception: they hold the item's name as plain text (SRS-SECTIONS).
 
   Why: without backticks, readers can't tell identifiers and literals from prose, or a string value from a name.
 
