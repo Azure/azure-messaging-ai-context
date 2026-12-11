@@ -24,8 +24,8 @@ rule files.
 - Know what the doc specifies: the header or `pub` items and the implementation, or the design when the code doesn't
   exist yet. Every requirement must match what the code does, or will do (SRS-MATCHES-CODE).
 - Use the developer number of the person you work for, from `deps/c-build-tools/dev/developer_numbers.md`
-  (SRS-AUTHOR-ID). Never use `66` or `88`, and don't copy a number from neighboring requirements. If you don't know
-  the number, ask.
+  (SRS-AUTHOR-ID), and don't copy a number from neighboring requirements. If you don't know the number, ask. Use `88`
+  only when no person drives the work, such as an agent working on its own in a pipeline, and never use `66`.
 - Keep existing IDs. Number new requirements after the highest ID with your developer number in the doc
   (SRS-ID-STABILITY).
 
@@ -34,14 +34,15 @@ rule files.
 1. A `#` title that names the module and says "requirements", then a summary of what the module does, not who uses it
    or for what (SRS-THIS-MODULE-ONLY), in short sentences with one idea each (SRS-PLAIN-PROSE). C and C# docs may add
    design notes there; Rust docs keep to one to three sentences (SRS-DOC-TITLE).
-2. `## Exposed API`: one code block that matches the header (C) or the source (Rust, C#) exactly, including Rust's
-   `#[derive(...)]` and unconditional `#[automock]` attributes (SRS-EXPOSED-API).
+2. `## Exposed API`: one code block with every declaration the module exposes, as the header (C) or the source (Rust,
+   C#) declares it. Functions are signatures without bodies, and Rust items keep their `#[derive(...)]` and
+   unconditional `#[automock]` attributes (SRS-EXPOSED-API).
 3. One `###` section per item with behavior, in Exposed API order. Each has the signature in a code block, a synopsis
    of one sentence that says what the item does, not how, then the requirements (SRS-SECTIONS, SRS-SECTION-LAYOUT,
    SRS-BRIEF-PROSE). Private helpers get no section and no requirements; spec what they do in each function that calls
    them, including every branch. The exception is a helper that several functions share and that would take more than
    about five requirements under each of them: give it one section after the exposed items, and have each caller say
-   where it runs it (SRS-NO-HELPER-SECTIONS). Copies of a long helper's steps under each caller drift apart.
+   where it runs it (SRS-NO-HELPER-SECTIONS).
 4. Write each function's requirements in execution order (SRS-EXECUTION-ORDER):
    - one requirement per argument check, condition first: "If `x` is `NULL` then `f` shall fail and return `NULL`."
      (SRS-ARGUMENTS, SRS-CONDITION-FIRST). A pointer or `Option` argument that may be `NULL` or `None` gets a
@@ -64,7 +65,8 @@ rule files.
    `a + b` (SRS-PROSE-NOT-CODE). Word the same kind of outcome the same way in every function (SRS-ONE-TERM).
 7. Spec what happens, never what doesn't (SRS-NO-NEGATIVE). No logging requirements in C and C# docs
    (SRS-NO-LOGGING), no notes or rationale inside requirement text (SRS-NOTES), and no references to other
-   requirements (SRS-SELF-CONTAINED).
+   requirements, except that a C destroy may say "`x_destroy` shall behave as if `x_close` was called"
+   (SRS-SELF-CONTAINED).
 8. Spec only what a test can observe through the API: the calls, the results and the state that later requirements
    use. The initial state that later requirements read, such as an empty list, a count of `0` or a start time, is
    such state: spec it where it's set (SRS-PRODUCING-STEPS). Leave out bookkeeping nothing depends on, such as a
@@ -76,9 +78,8 @@ rule files.
 
 ## Check before you finish
 
-Go through both rule files rule by rule, check the doc against each rule, and fix what you find. Reviews of past pull
-requests flagged the first 16 of these rules most often, and reviews of docs written with this skill flagged the rest;
-check them twice:
+Go through both rule files rule by rule, check the doc against each rule, and fix what you find. Check these rules
+twice:
 
 | Rule                   | Check                                                                  |
 |------------------------|------------------------------------------------------------------------|

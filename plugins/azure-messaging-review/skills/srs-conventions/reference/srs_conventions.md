@@ -517,7 +517,8 @@ any other top-level bullet in this file as a rule of its own.
   "## Exposed API" is one code block that matches the header (C) or source (Rust, C#) exactly: every declaration the
   module exposes (in Rust, including `pub(crate)` items) with its full signature, parameter names, return type, enum
   values, fields, generic bounds and, in Rust, the attributes that add public items: `#[derive(...)]` and an
-  unconditional `#[automock]`, which makes the mock type public. Format it as the language's formatter would.
+  unconditional `#[automock]`, which makes the mock type public. Functions and methods are signatures without bodies
+  (`pub fn new() -> Self;`). Format it as the language's formatter would.
   Update it in the change that changes the code. No `use` lines (Rust) or `#include` lines (C), and no declarations the
   code doesn't have. In Rust, leave out `mod name;` lines, even `pub` or feature-gated ones: a submodule in its own
   file is specified in its own doc (SRS-MODULE-DOC). An inline `mod name { ... }` whose items this doc specifies stays
