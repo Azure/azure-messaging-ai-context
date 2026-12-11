@@ -104,8 +104,8 @@ twice:
 | SRS-OBSERVABLE         | Spec outcomes a test can tell apart, not the mechanism                 |
 | SRS-PRODUCING-STEPS    | Every value a requirement uses was produced by an earlier requirement  |
 
-If you can start a sub-agent, give it the doc, the code it specifies and the two rule files, and have it list every
-violation with its rule ID. Fix them, and repeat once.
+Start a sub-agent, give it the doc, the code it specifies and the two rule files, and have it list every violation
+with its rule ID. Fix them. Without sub-agents, make that pass yourself.
 
 Then load the [implement-requirements](../implement-requirements/SKILL.md) skill before you write or change the code,
 and the [write-unit-tests](../write-unit-tests/SKILL.md) skill before you write the tests.
