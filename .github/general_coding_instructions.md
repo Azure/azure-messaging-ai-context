@@ -1434,6 +1434,7 @@ TEST_FUNCTION(when_parameter_is_NULL_then_module_function_fails)
 
     ///assert
     ASSERT_ARE_NOT_EQUAL(int, 0, result);
+    ASSERT_ARE_EQUAL(char_ptr, umock_c_get_expected_calls(), umock_c_get_actual_calls());
 }
 
 // Tests_SRS_MODULE_42_002: [ module_function shall call malloc to allocate a HANDLE_TYPE. ]
@@ -1765,7 +1766,7 @@ STRICT_EXPECTED_CALL(my_function_create(TEST_DEFAULT_ARRAY_ENTRY_COUNT, test_cle
 ```
 
 ### Assert Expected Calls in Every Test
-All tests that set up `STRICT_EXPECTED_CALL` expectations **must** verify them with `ASSERT_ARE_EQUAL(char_ptr, umock_c_get_expected_calls(), umock_c_get_actual_calls())`. This is not limited to helper functions — it applies to **every** test function that uses mock expectations:
+Every unit test that uses umock, except the negative-test loop, **must** end with `ASSERT_ARE_EQUAL(char_ptr, umock_c_get_expected_calls(), umock_c_get_actual_calls())`. This includes tests that set no `STRICT_EXPECTED_CALL` expectations, such as invalid-argument tests: there the assertion checks that nothing was called. In the negative-test loop the failed call ends the actual calls early, so the loop asserts only the result.
 
 ```c
 TEST_FUNCTION(when_all_calls_succeed_then_operation_succeeds)

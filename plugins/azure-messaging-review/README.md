@@ -27,6 +27,10 @@ Agency Review runs only in Azure DevOps. GitHub repositories run the same rules
 with two GitHub Agentic Workflows instead; see
 [GitHub repositories](#github-repositories).
 
+The plugin also has three authoring skills that make an agent write
+requirements docs, code and unit tests that pass these reviews; see
+[Authoring skills](#authoring-skills).
+
 ## Layout
 
 ```
@@ -36,7 +40,7 @@ plugins/azure-messaging-review/
 ├── review.toml                    # Shared Agency Review config, imported by each repository
 ├── agents/
 │   └── strict-rules-review.agent.md
-└── skills/                        # One skill per rule family
+└── skills/                        # One skill per rule family, plus the authoring skills
     ├── ctest-guidelines/
     │   ├── SKILL.md               # Context for reviewers
     │   └── reference/
@@ -72,13 +76,19 @@ plugins/azure-messaging-review/
     ├── review-history-decisions/  # Used by strict-rules-review, not a rule family
     │   ├── SKILL.md
     │   └── history_decisions.py
-    └── review-rounds/             # Used by strict-rules-review and the GitHub workflows, not a rule family
-        ├── SKILL.md
-        ├── github_review_round.py
-        └── review_round.py
+    ├── review-rounds/             # Used by strict-rules-review and the GitHub workflows, not a rule family
+    │   ├── SKILL.md
+    │   ├── github_review_round.py
+    │   └── review_round.py
+    ├── write-requirements/        # Authoring skills, not rule families
+    │   └── SKILL.md
+    ├── implement-requirements/
+    │   └── SKILL.md
+    └── write-unit-tests/
+        └── SKILL.md
 ```
 
-Each skill is one family of rules. Its `SKILL.md` gives reviewers background,
+Each rule skill is one family of rules. Its `SKILL.md` gives reviewers background,
 and each file in `reference/` holds rules in the
 [guideline format](https://eng.ms/docs/agency/partners/agencyreview/agency-review#guidelines):
 a frontmatter `applyTo` glob that limits which changed files the file applies
@@ -141,6 +151,26 @@ c-build-tools as checks are added there.
 - Give each rule a new, unique ID and never reuse a retired one.
 - End each rule with a `Why:` line that states the consequence of a violation.
   Reviewers quote it as the impact of a finding.
+- When the rule is one that reviews flag often, add it to the checks of the
+  matching authoring skill.
+
+## Authoring skills
+
+| Skill                    | Use                                                          |
+|--------------------------|--------------------------------------------------------------|
+| `write-requirements`     | Write or change a requirements doc                           |
+| `implement-requirements` | Write or change the code of a module with a requirements doc |
+| `write-unit-tests`       | Write or change the unit tests of such a module              |
+
+They cover C, C# and Rust. Each points the agent at the rule files the reviews
+use, orders the work, and ends with a check against the rules the reviews flag
+most. Review configs don't list them, so they don't change what the reviews
+check.
+
+The skills load in every `agency copilot` session in a repository whose
+`agency.toml` loads the plugin, and the agent picks the matching one when a task
+writes a requirements doc, code or unit tests, without being asked to. A plain
+`copilot` session loads them with `--plugin-dir <path to this folder>`.
 
 ## Using the plugin
 
