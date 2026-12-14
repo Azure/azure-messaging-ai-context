@@ -54,7 +54,8 @@ structure and marker syntax. Every violation must be fixed or explicitly resolve
 - Drop a finding only when the rule doesn't apply to that text, the text doesn't break it, or the pull request didn't
   add or change the text.
 - Report each problem once. When the same text breaks several rules, report it under the rule whose fix resolves it:
-  a plan or test list section is one content finding, not also an outline finding. When one rule is broken several
-  times in the same paragraph, list or block, report one finding on that block and name every occurrence in it.
+  a plan or test list section is one content finding, not also an outline finding. When one rule is broken the same
+  way in several places of a file, such as in every function section, report one finding on the first place and name
+  every other place.
 - Rate each finding as the skill says. Without guidance, use `suggestion` when a reader or maintainer loses
   information or would misread the text, and `info` otherwise. Use `blocking` only where a rule says so.

@@ -604,12 +604,13 @@ top-level bullet in this file as a rule of its own.
   function's behavior, arguments, constants or algorithm, or removes a state or field, it updates every requirement,
   synopsis and summary or design statement that the change makes wrong; search the whole doc for what was removed and
   report each remaining mention, even on lines the pull request didn't change. Fix the doc or the code so they agree.
-  Correct a synopsis or summary statement within the length SRS-BRIEF-PROSE allows, or drop it when the requirements
-  already specify the behavior; don't move the algorithm into the synopsis. When the code looks wrong, such as
-  publishing completion (a decrement that can reach `0`, or a signal) before writing state that the completion reads,
-  report the code rather than asking the doc to follow it. A pull request may add requirements before their
-  implementation; don't report code that doesn't exist yet. In Rust, a pull request that rewrites a module's
-  requirements without changing its source describes the planned code: don't report where the current code differs from
-  requirements that have no `Codes_SRS_` markers yet.
+  Correct a synopsis or summary statement within the length SRS-BRIEF-PROSE allows, and don't move the algorithm into
+  the synopsis. A synopsis statement that only repeats the requirements becomes one sentence about what the function
+  does; never delete the synopsis itself (SRS-SECTION-LAYOUT). When the code looks wrong, such as publishing completion
+  (a decrement that can reach `0`, or a signal) before writing state that the completion reads, report the code rather
+  than asking the doc to follow it. A pull request may add requirements before their implementation; don't report code
+  that doesn't exist yet. In Rust, a pull request that rewrites a module's requirements without changing its source
+  describes the planned code: don't report where the current code differs from requirements that have no `Codes_SRS_`
+  markers yet.
 
   Why: a requirement that disagrees with the code is implemented and tested wrong by whoever trusts it next.
