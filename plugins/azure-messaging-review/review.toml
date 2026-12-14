@@ -37,7 +37,15 @@ the pull request adds or changes, and report the occurrence. Don't skip a
 violation because it looks minor; rate a minor one `info` instead. In each
 finding, name the rule, quote or point to the violating text, and state the
 consequence for this occurrence in one sentence, so the finding's impact is
-evident on its own.
+evident on its own. When one rule is broken the same way in several places of
+a file, such as in every function section, report one finding at the first
+place and name every other place.
+
+Text the pull request only moves counts as unchanged: a block moved within a
+file or to another file (including a renamed file, and a requirements doc
+whose IDs changed only their module prefix), and lines that are only
+re-indented or re-wrapped, such as requirements nested under a new lead.
+Review only what a move also edits, and text the move makes wrong.
 
 That applies to the first review of a pull request. An incremental review
 covers only the changes since the last completed review, the push: review

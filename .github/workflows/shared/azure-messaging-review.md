@@ -58,7 +58,8 @@ when it has one; where it disagrees with the rules, follow the rules.
 
 The guidelines are mandatory team rules, not preferences, and the team wants every violation reported. Each rule's
 text, and its `Why:` line, states the consequence of a violation: treat it as the impact of every occurrence the pull
-request adds or changes. Check only text and code the pull request adds or changes, unless a rule says otherwise.
+request adds or changes. Check only text and code the pull request adds or changes, unless a rule says otherwise; text
+it only moves counts as unchanged, as the review-rounds skill's "Changed lines" says.
 
 ## The review round
 
@@ -82,7 +83,9 @@ it, or decided not to.
 ## Posting the findings
 
 Each finding becomes one review thread, and the repository requires every thread to be resolved before the pull
-request can merge. So report each problem once, and only problems you can point to.
+request can merge. So report each problem once, and only problems you can point to. When one rule is broken the same
+way in several places of a file, such as in every function section, post one finding on the first place and name
+every other place.
 
 - Post each finding with `create_pull_request_review_comment` on the line it is about, in the new version of the
   file (`side: RIGHT`). Use `start_line` and `line` for a range. A comment must be on a line inside a hunk of the

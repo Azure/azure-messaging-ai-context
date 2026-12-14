@@ -78,11 +78,12 @@ that refer to them.
 Check every rule against every line the pull request adds or changes in each of the document's `eligibleFiles`:
 
 - Report every violation in those lines, including wording and formatting ones, and respect each rule's own
-  exceptions. Don't report text the pull request doesn't touch, and don't report anything no rule covers.
+  exceptions. Don't report text the pull request doesn't touch, and don't report anything no rule covers. Text the
+  pull request only moves counts as untouched, as the review-rounds skill's "Changed lines" says.
 - Report each problem once. When the same text breaks several rules, report it under the rule whose fix resolves
-  it: a plan or test list section is one content finding, not also an outline finding. When one rule is broken
-  several times in the same paragraph, list or block, report one finding anchored to that block and name every
-  occurrence in it.
+  it: a plan or test list section is one content finding, not also an outline finding. When one rule is broken the
+  same way in several places of a file, such as in every function section, report one finding anchored to the first
+  place and name every other place.
 - `message`: quote or point to the violating text, say what to change, then give the rule's consequence for this
   occurrence in one sentence. Don't start with the rule ID; the thread shows it.
 - `severity`: follow the rating guidance in the supporting document. Without guidance, use `suggestion` when a reader

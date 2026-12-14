@@ -1,6 +1,6 @@
 ---
 name: review-rounds
-description: How the azure-messaging-review reviews scale their findings to the review round - every violation in the first review of a pull request, then only the new changes, in proportion to their size. Used by the strict-rules-review agent and the GitHub review workflows; not a rule family.
+description: How the azure-messaging-review reviews scale their findings to the review round - every violation in the first review of a pull request, then only the new changes, in proportion to their size - and which lines count as changed. Used by the strict-rules-review agent and the GitHub review workflows; not a rule family.
 ---
 
 # Review rounds
@@ -29,6 +29,18 @@ context of the whole pull request, then:
    the push doesn't touch, even when it breaks a rule: earlier rounds reviewed it.
 3. When the push adds or changes fewer than 10 lines, report only `blocking` and `suggestion` problems, not `info`
    ones. A small push rarely needs more than one or two findings.
+
+## Changed lines
+
+Every review checks only the lines a pull request adds or changes. Text the pull request only moves counts as
+unchanged:
+
+- a block moved within a file or to another file, including a renamed or moved file, and a requirements doc whose
+  requirement IDs changed only their module prefix;
+- lines that are only re-indented or re-wrapped, such as requirements nested under a new lead.
+
+Review only what a move also edits, and text the move makes wrong. When a file looks new, check whether the pull
+request deletes or renames a file with the same text.
 
 ## Deciding the round
 
