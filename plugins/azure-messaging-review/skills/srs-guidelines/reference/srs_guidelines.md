@@ -23,15 +23,17 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  When `f` acts through another function, name the call and its arguments: "`f` shall call `g` with ...". Don't
-  describe the effect (delegate, forward, own, set up, obtain, read, re-read, build, copy, wait, take a reference)
-  when a specific call does it, such as `THANDLE_INITIALIZE(T)` or `sm_fault`; a THANDLE release names
-  `THANDLE_ASSIGN(T)` with `NULL`. Ending the process is the exception: write "`f` shall terminate the process", not
-  the macro that does it. Spec a constructor as the calls it makes, not as properties of the object it returns. For
-  a trivial library primitive such as `memcmp` or `memcpy`, the effect with the function in parentheses is also
-  fine: "`f` shall compare `a` with `b` (using `memcmp`)". Lock steps written as in SRS-LOCKS ("`f` shall acquire the
-  lock in exclusive mode") are fine too. A call whose result decides a branch is named in its own requirement before
-  the condition, not inside it ("`f` shall call `g`", then "If `g` returns `X`, ..."; SRS-SEPARATE-RESULT).
+  When `f` acts through another function, name the call and its arguments: "`f` shall call `g` with ...". Don't describe
+  the effect (delegate, forward, own, set up, obtain, read, re-read, build, copy, wait, take a reference) when a
+  specific call does it, such as `THANDLE_INITIALIZE(T)` or `sm_fault`; a THANDLE release names `THANDLE_ASSIGN(T)` with
+  `NULL`. Ending the process is the exception: write "`f` shall terminate the process", not the macro that does it. Spec
+  a constructor as the calls it makes, not as properties of the object it returns. For a trivial library primitive such
+  as `memcmp` or `memcpy`, or a call no unit test can expect, such as a Rust standard library call (`Arc::new`,
+  `Option::cloned`, an atomic's `load`), the effect with the function in parentheses is also fine: "`f` shall compare
+  `a` with `b` (using `memcmp`)"; for a call no test can expect, so is the outcome alone (SRS-OBSERVABLE). Lock steps
+  written as in SRS-LOCKS ("`f` shall acquire the lock in exclusive mode") are fine too. A call whose result decides a
+  branch is named in its own requirement before the condition, not inside it ("`f` shall call `g`", then "If `g` returns
+  `X`, ..."; SRS-SEPARATE-RESULT).
 
   Why: tests expect calls to mocked functions, so an effect verb leaves the test author to guess which call to expect,
   and two readers may expect different ones.
@@ -46,10 +48,11 @@ top-level bullet in this file as a rule of its own.
   When a requirement names a call or returns a value, give every argument a test must check and where each value comes
   from ("the `cancellationToken` passed to the constructor", "the context returned by `g`"), including timeouts, values
   obtained earlier such as config values, and correlation ids. The size of an allocation, the module's own single member
-  handle (such as its state machine, tracker, lock, or the object it wraps), and a name used only for logging or latency
-  tracking (such as the name passed to `sm_create`) may stay implicit. State the arguments in the requirement that makes
-  the call, not in a separate "shall pass `x` to `g`" requirement. When `f` returns a callee's result, say so: "shall
-  return the result of `g`".
+  handle (such as its state machine, tracker, lock, or the object it wraps), a name used only for logging or latency
+  tracking (such as the name passed to `sm_create`), and the arguments of a call no unit test can expect
+  (SRS-NAME-THE-CALL), such as an atomic's `Ordering`, may stay implicit. State the arguments in the requirement that
+  makes the call, not in a separate "shall pass `x` to `g`" requirement. When `f` returns a callee's result, say so:
+  "shall return the result of `g`".
 
   Why: a test checks every argument of an expected call, so an argument the requirement leaves out is untested or
   guessed.
@@ -152,7 +155,9 @@ top-level bullet in this file as a rule of its own.
 
   Use one term for each concept in function names, prose and requirements (don't mix "enter", "start" and "begin"
   for the same step), and distinct terms for distinct concepts. Give the same value the same name in symmetric
-  requirements, and prefer a short name ("the cache") over a long phrase repeated in every requirement.
+  requirements, and prefer a short name ("the cache") over a long phrase repeated in every requirement. The exact
+  field, value or call a requirement names, as SRS-UNAMBIGUOUS and SRS-EXACT-NAMES ask, isn't a second term; shorten
+  it only where it stays unambiguous.
 
   Why: two terms for one concept read as two concepts, and readers look for a difference that isn't there.
 
@@ -213,7 +218,9 @@ top-level bullet in this file as a rule of its own.
   List a function's requirements in the order the code runs them: argument and early-return checks first, then each
   step followed by the handling of its result, success-only steps (ownership transfer, setting out arguments) after
   every step that can fail, and the success return last (followed only by the C catch-all). Lay out similar functions
-  the same way. Moving a requirement doesn't change its ID.
+  the same way. A call and the store of what it returns that share a requirement (SRS-ONE-ACTION) are one step: don't
+  split them because the code does something no requirement specifies, such as logging, in between. Moving a
+  requirement doesn't change its ID.
 
   Why: requirements are read as a sequence; out of order, they describe a different function from the one the code
   implements.
@@ -284,7 +291,11 @@ top-level bullet in this file as a rule of its own.
   this layer: an error the dependency never returns, a variant that can't occur, a `NULL` check in a static helper
   whose callers already check, an unused `From`, a failure of a call that can't fail there (such as an accessor like
   `BUFFER_size` or `BUFFER_u_char` on a non-`NULL` buffer), or a branch that the outcomes of earlier requirements
-  already rule out. Remove the requirement, usually with its code.
+  already rule out. Remove the requirement, usually with its code. A branch can be reached when an input a caller can
+  pass, or a result a dependency can return by its own spec, leads to it; a check that only guards against a broken
+  invariant of this module can't. The coverage rules (SRS-EXCLUSIVE-CONDITIONS, SRS-CALLEE-FAILURE, SRS-EVERY-OUTPUT,
+  SRS-EDGE-INPUTS) ask for no requirements of a branch that can't be reached, and a finding that a branch can't be
+  reached asks to remove it, never to "remove or specify" it.
 
   Why: unreachable requirements need contrived tests and suggest a path that doesn't exist.
 
@@ -529,8 +540,8 @@ top-level bullet in this file as a rule of its own.
   hold usage notes and a one-line example. A note about one function goes on a `Note:` line in its section (SRS-NOTES).
   Longer prose about the module, such as design notes, state machines and flows, goes before the Exposed API in C and C#
   docs, where it may be as long as it needs (don't report its length), and in the module's rustdoc in Rust docs, whose
-  summary stays at one to three sentences. When a synopsis holds a reason a reader needs (SRS-EXPLAIN-NON-OBVIOUS), ask
-  to move it to a `Note:` or the module prose, not to delete it.
+  summary stays at one to three sentences. When a synopsis holds more reason than that one short clause
+  (SRS-EXPLAIN-NON-OBVIOUS), ask to move the rest to a `Note:` or the module prose, not to delete it.
 
   Why: long synopses bury the requirements, and behavior described in both prose and requirements drifts apart.
 
@@ -593,10 +604,12 @@ top-level bullet in this file as a rule of its own.
   function's behavior, arguments, constants or algorithm, or removes a state or field, it updates every requirement,
   synopsis and summary or design statement that the change makes wrong; search the whole doc for what was removed and
   report each remaining mention, even on lines the pull request didn't change. Fix the doc or the code so they agree.
-  When the code looks wrong, such as publishing completion (a decrement that can reach `0`, or a signal) before writing
-  state that the completion reads, report the code rather than asking the doc to follow it. A pull request may add
-  requirements before their implementation; don't report code that doesn't exist yet. In Rust, a pull request that
-  rewrites a module's requirements without changing its source describes the planned code: don't report where the
-  current code differs from requirements that have no `Codes_SRS_` markers yet.
+  Correct a synopsis or summary statement within the length SRS-BRIEF-PROSE allows, or drop it when the requirements
+  already specify the behavior; don't move the algorithm into the synopsis. When the code looks wrong, such as
+  publishing completion (a decrement that can reach `0`, or a signal) before writing state that the completion reads,
+  report the code rather than asking the doc to follow it. A pull request may add requirements before their
+  implementation; don't report code that doesn't exist yet. In Rust, a pull request that rewrites a module's
+  requirements without changing its source describes the planned code: don't report where the current code differs from
+  requirements that have no `Codes_SRS_` markers yet.
 
   Why: a requirement that disagrees with the code is implemented and tested wrong by whoever trusts it next.

@@ -123,10 +123,10 @@ any other top-level bullet in this file as a rule of its own.
   fails then `f` shall ...", "If `g` returns `X` then ..."). Returning or storing the result unchanged stays in the
   call's requirement (SRS-ONE-ACTION). Don't attach the handling to the call (", and if it fails ...", ", returning `X`
   if that fails", ", wrapping any error"), and don't branch on the result of a call that no requirement makes ("If the
-  cache has the partition" with no requirement that calls the cache). Don't put the steps after a call under a lead on
-  its success ("If `g` succeeds, then:"): the requirements after the call run when it succeeds, and its failure is the
-  catch-all's or has its own requirement. In C, an attached failure clause that the catch-all covers may be deleted
-  instead of split out (SRS-CATCH-ALL).
+  cache has the partition" with no requirement that calls the cache). When a failure of `g` ends `f` (the catch-all or
+  its own failure requirement), don't put the steps after the call under a lead on its success ("If `g` succeeds,
+  then:"): the requirements after the call already run only when it succeeds. In C, an attached failure clause that the
+  catch-all covers may be deleted instead of split out (SRS-CATCH-ALL).
 
   Why: the call and each of its outcomes are separate expectations in tests and separate branches in the code.
 
@@ -339,7 +339,7 @@ any other top-level bullet in this file as a rule of its own.
   their own section or IDs, and don't write "`f` shall call <helper>". Spec what the helper does (its calls to other
   modules and its outcomes) under each function that uses it, repeating the requirements, or move a large helper into
   its own module with its own doc and mock it. A large private helper that several functions share, one that would take
-  more than about five requirements under each caller, may instead have its own section after the exposed functions,
+  more than about five requirements under each caller, may instead have its own section, placed as SRS-SECTIONS says,
   written once; each caller then says where it runs it ("`f` shall call `<helper>`"), and the tests of each caller that
   reach the helper carry its tags. In Rust, a trait impl on a private type is a helper even when it is handed to another
   module (such as a task provider): spec its effects under the public function that schedules it. C static callbacks

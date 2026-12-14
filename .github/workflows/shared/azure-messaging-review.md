@@ -70,7 +70,8 @@ Read `.azure-messaging-review/plugins/azure-messaging-review/skills/review-round
 - `later`: review the push, the changes from `lastReviewCommit` to `headCommit` (`git diff <lastReviewCommit>
   <headCommit> -- <file>` for each file the pull request changes), in the context of the whole pull request, as the
   skill's "Later rounds" says. Wherever these instructions say what the pull request adds or changes, read what the
-  push adds or changes. With `pushLines` under 10, report only `blocking` and `suggestion` findings.
+  push adds or changes. With `pushLines` under 10, and on text the push writes to fix an earlier thread, report only
+  `blocking` and `suggestion` findings.
 
 Start the review body with the round, for example "Later round: a push of 12 of the pull request's 480 changed lines".
 
@@ -97,7 +98,9 @@ every other place.
     other file and line.
 - Write the body as: the rule ID in bold (or **General** for a finding no rule covers), then ` - <severity>`, a
   blank line, the problem in one or two sentences that quote or point to the text, the consequence for this
-  occurrence in one sentence, and the fix. Severity is `blocking`, `suggestion` or `info`, as the skill says.
+  occurrence in one sentence, and the fix. Severity is `blocking`, `suggestion` or `info`, as the skill says. A fix you
+  suggest follows every rule itself, and offers no fix another rule forbids, such as "or specify it" for a branch you
+  report as unreachable.
 - When you have more findings than you may post, post the most severe ones and list the rest in the review body.
 - Then call `submit_pull_request_review` once, with event `COMMENT` and a body that gives the number of findings by
   severity and says that each thread blocks merging until someone fixes the problem or resolves the thread.

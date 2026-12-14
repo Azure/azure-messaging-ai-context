@@ -29,6 +29,8 @@ context of the whole pull request, then:
    the push doesn't touch, even when it breaks a rule: earlier rounds reviewed it.
 3. When the push adds or changes fewer than 10 lines, report only `blocking` and `suggestion` problems, not `info`
    ones. A small push rarely needs more than one or two findings.
+4. On text the push writes to fix an earlier thread, report only `blocking` and `suggestion` problems: a wording
+   (`info`) finding on fix text starts another round for little gain, and the prose rules always find one.
 
 ## Changed lines
 
@@ -37,10 +39,12 @@ unchanged:
 
 - a block moved within a file or to another file, including a renamed or moved file, and a requirements doc whose
   requirement IDs changed only their module prefix;
-- lines that are only re-indented or re-wrapped, such as requirements nested under a new lead.
+- lines that are only re-indented or re-wrapped.
 
-Review only what a move also edits, and text the move makes wrong. When a file looks new, check whether the pull
-request deletes or renames a file with the same text.
+Review only what a move also edits, and text the move makes wrong. Requirements nested under a new lead keep their
+wording but gain the lead's condition: review the lead, and whether each nested requirement still holds and keeps its
+ID under it, not their wording. When a file looks new, check whether the pull request deletes or renames a file with
+the same text.
 
 ## Deciding the round
 
