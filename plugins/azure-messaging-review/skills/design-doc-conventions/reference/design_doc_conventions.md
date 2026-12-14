@@ -106,6 +106,8 @@ any other top-level bullet in this file as a rule of its own.
 
   - Define each new term in one plain sentence where it first appears. Introduce few new terms; use the code's
     names. Never invent codes (A0, G3) or new labels for things that already have a name.
+  - Make every reference clear: "it", "this", "the check" or "whose" points to one thing the reader has just read.
+    Otherwise name it.
   - Say each fact once. If two sections need it, link one to the other. When several cases behave the same, state
     the rule once and list only the exceptions.
   - Short, declarative, present-tense sentences in short paragraphs, one topic each.
@@ -132,8 +134,8 @@ any other top-level bullet in this file as a rule of its own.
     Number the sections and open with a table of contents only in a long doc that readers navigate rather than read
     straight through.
   - Wrap prose and lists at 120 characters.
-  - Prefer lists. Keep each top-level bullet to one line. Nest details when there are several; fold a single short
-    reason into the line. Give options, alternatives and cases a short bold label:
+  - Prefer lists. Nest details under a bullet when there are several; fold a single short reason into its bullet.
+    Give options, alternatives and cases a short bold label:
     ```
     - **Expire only on read (no sweeper):**
         - Reading an expired key deletes it.

@@ -9,8 +9,10 @@ applyTo:
 # Parameterized ctest tests
 
 These rules apply only to tests the pull request adds or changes. Don't flag
-existing tests the pull request doesn't touch. When you report a finding, show
-the refactored test written from the actual code in the pull request.
+existing tests the pull request doesn't touch, or tests it changes only
+mechanically, such as passing a new argument through, a rename or a changed
+`Tests_SRS` tag. When you report a finding, show the refactored test written
+from the actual code in the pull request.
 
 ---
 # CTEST-PARAM-001

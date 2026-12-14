@@ -30,7 +30,8 @@ top-level bullet in this file as a rule of its own.
   the macro that does it. Spec a constructor as the calls it makes, not as properties of the object it returns. For
   a trivial library primitive such as `memcmp` or `memcpy`, the effect with the function in parentheses is also
   fine: "`f` shall compare `a` with `b` (using `memcmp`)". Lock steps written as in SRS-LOCKS ("`f` shall acquire the
-  lock in exclusive mode") are fine too.
+  lock in exclusive mode") are fine too. A call whose result decides a branch is named in its own requirement before
+  the condition, not inside it ("`f` shall call `g`", then "If `g` returns `X`, ..."; SRS-SEPARATE-RESULT).
 
   Why: tests expect calls to mocked functions, so an effect verb leaves the test author to guess which call to expect,
   and two readers may expect different ones.
@@ -64,8 +65,8 @@ top-level bullet in this file as a rule of its own.
   of `x`" (not `&x`), "the `len` of `buffers` is greater than or equal to `u32::MAX`" (not
   `buffers.len() >= u32::MAX as usize`), "`E::TooMany` with `count` set to `n`" (not a struct literal). Field names and
   call syntax that names a call or its result (`Uuid::nil()`) are fine. Write a value by its named constant when the
-  constant is public, in the Exposed API or another module's or library's API (`u64::MAX`); otherwise, including for a
-  private constant (SRS-OBSERVABLE), write the value as a number in backticks (`134217728`), or as an exponent outside
+  constant is public, in the Exposed API or another module's or library's API (`u64::MAX`), and a private constant as
+  SRS-OBSERVABLE says; otherwise write the value as a number in backticks (`134217728`), or as an exponent outside
   backticks (2^64), since `^` in code is XOR. Casts, operators and expressions built from them (`>`, `&&`, `a + b`)
   aren't fine.
 
@@ -93,11 +94,11 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  State each condition in terms of values or state `f` can check, such as a callee's return value or the form of an
-  input ("If `read` on `client` returns `ReadError::EndOfBlock`", "If the name is `block_X_next`"). Define algorithms by
-  their formula or steps (not "boost-style hash combine"), list the supported and rejected inputs (not "if a setting is
-  unsupported"), and name the call or callback that triggers an event-driven condition and who owns the object that
-  signals it.
+  State each condition in terms of values or state `f` can check, such as what a callee that an earlier requirement
+  calls returns, or the form of an input ("If `read` returns `ReadError::EndOfBlock`", after "`f` shall call `read` on
+  `client`"; "If the name is `block_X_next`"). Define algorithms by their formula or steps (not "boost-style hash
+  combine"), list the supported and rejected inputs (not "if a setting is unsupported"), and name the call or callback
+  that triggers an event-driven condition and who owns the object that signals it.
 
   Why: a test needs a concrete input or mock result to arrange; a descriptive condition leaves the test author to
   invent one.
@@ -311,7 +312,7 @@ top-level bullet in this file as a rule of its own.
   Don't explain how callees work, what a callee returns in which case, what callers do with `f`'s result, or when
   callers pass a value; those belong to the other modules' docs. Don't name higher-level consumers in a lower-level
   module's doc; say "the caller". A one-line mention of the API that consumes a handle or registers a callback
-  (SRS-HANDLE-ORIGIN) is fine.
+  (SRS-HANDLE-ORIGIN), or of what an object `f` is given is used for, is fine.
 
   Why: behavior of other modules described here goes stale when they change, and this module's tests can't verify it.
 
@@ -324,9 +325,10 @@ top-level bullet in this file as a rule of its own.
 
   Word requirements as outcomes a test can tell apart ("shall return the cached pool"), not as mechanics a test can't
   observe or that may change: returning a clone, using a backing array without copying, the internal representation
-  of a result, or the names of private types and constants that aren't in the Exposed API (name a private type by its
-  variable or role, and write a private constant by its value). Calls a unit test expects, and their order, are
-  observable, even when a private detail such as the order of a private list decides them.
+  of a result, or the names of private types that aren't in the Exposed API (name a private type by its variable or
+  role). Write a private constant by its value, or by its name when the doc gives its value once, in a `Note:` or the
+  module prose. Calls a unit test expects, and their order, are observable, even when a private detail such as the
+  order of a private list decides them.
 
   Why: mechanics in a requirement make refactoring change the spec, and tests can't check them.
 
@@ -339,7 +341,9 @@ top-level bullet in this file as a rule of its own.
 
   Write requirements that a unit test can verify with mocked dependencies. If a dependency's concrete type prevents
   that, make it mockable rather than declaring that the requirement is covered by integration tests. Behavior that no
-  mock can observe may be verified by an integration test.
+  mock can observe may be verified by an integration test. Report this only for requirements or dependencies the pull
+  request adds, in one finding per module that lists the requirements, rated `info`: making a dependency mockable is a
+  code change of its own.
 
   Why: a requirement only an integration test can reach usually goes untested on its error paths.
 
@@ -352,7 +356,8 @@ top-level bullet in this file as a rule of its own.
 
   When the same calls and error mappings are specified in many functions, consider moving them into their own
   mockable module with its own requirements, so each caller needs only "`f` shall call `X::y` ..." and "If `X::y`
-  fails, `f` shall ...". This follows the single responsibility principle: each module does one job, and its
+  fails, `f` shall ...". A private helper with its own section isn't such a module (SRS-NO-HELPER-SECTIONS in the
+  srs-conventions skill). This follows the single responsibility principle: each module does one job, and its
   requirements say only that.
 
   Why: the same block of requirements in many functions must be changed in all of them, and their tests repeat the
@@ -402,7 +407,7 @@ top-level bullet in this file as a rule of its own.
   test. A value that a phrase can name, such as a sum, is named where it is used, not built up step by step; a value
   chosen by cases, such as a range that depends on which optional arguments are set, gets one requirement per case. No
   requirement may use a value that `f` produces unless an earlier requirement produces it; parameters, constants (a
-  private one by its value, SRS-OBSERVABLE), and state that other functions set may be used directly.
+  private one as SRS-OBSERVABLE says), and state that other functions set may be used directly.
 
   Why: a requirement that uses a value nothing produces can't be implemented or tested from the doc.
 
@@ -414,10 +419,12 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   For every call that can fail or throw, spec what `f` then does: propagate the error, catch it and continue, or map it
-  to its own error, and word it explicitly ("shall catch the exception and continue"). In C, the catch-all failure
-  requirement covers calls whose failure only makes `f` fail. In C#, spec the exceptions `f` catches, throws, translates
-  or rethrows after cleanup; an exception that `f` doesn't handle, such as `OutOfMemoryException`, just propagates and
-  needs no requirement.
+  to its own error, and word it explicitly in its own requirement after the call ("If `g` fails then `f` shall
+  continue", not ", and shall ignore any failure of `g`"; SRS-SEPARATE-RESULT). In C, the catch-all failure requirement
+  covers calls whose failure only makes `f` fail, and a failure that `f` only logs before going on, as in a teardown
+  that returns nothing, needs no requirement (SRS-NO-LOGGING). In C#, spec the exceptions `f` catches, throws,
+  translates or rethrows after cleanup; an exception that `f` doesn't handle, such as `OutOfMemoryException`, just
+  propagates and needs no requirement.
 
   Why: an unspecified failure path gets whatever the code happens to do, and no test checks it.
 
@@ -522,7 +529,8 @@ top-level bullet in this file as a rule of its own.
   hold usage notes and a one-line example. A note about one function goes on a `Note:` line in its section (SRS-NOTES).
   Longer prose about the module, such as design notes, state machines and flows, goes before the Exposed API in C and C#
   docs, where it may be as long as it needs (don't report its length), and in the module's rustdoc in Rust docs, whose
-  summary stays at one to three sentences.
+  summary stays at one to three sentences. When a synopsis holds a reason a reader needs (SRS-EXPLAIN-NON-OBVIOUS), ask
+  to move it to a `Note:` or the module prose, not to delete it.
 
   Why: long synopses bury the requirements, and behavior described in both prose and requirements drifts apart.
 
@@ -549,11 +557,12 @@ top-level bullet in this file as a rule of its own.
 - Risk: Low
 - State: Enabled
 
-  When the requirements rely on something a reader can't infer, add a short explanation in the summary, the synopsis or
-  a `Note:`, or link to the source: why a default or constant has its value, how an opaque constant (such as an SDDL
-  string) was built, what an internal object (an event, a thread) is for, how domain concepts relate, what a test hook
-  does, and how to use the API when that isn't obvious. An explanation in the module's own documentation (Rust module
-  docs, C or C# header comments) counts too; check there before reporting.
+  When the requirements rely on something a reader can't infer, add a short explanation, or link to the source: why a
+  default or constant has its value, how an opaque constant (such as an SDDL string) was built, what an internal object
+  (an event, a thread) is for, how domain concepts relate, what a test hook does, and how to use the API when that isn't
+  obvious. Explain something about one function in a `Note:` in its section, or in one short clause of its synopsis,
+  and something about the module in the prose before the Exposed API (in Rust, the module's rustdoc). An explanation in
+  the module's own documentation (Rust module docs, C or C# header comments) counts too; check there before reporting.
 
   Why: an unexplained constant or object gets changed by the next reader who doesn't know why it is there.
 

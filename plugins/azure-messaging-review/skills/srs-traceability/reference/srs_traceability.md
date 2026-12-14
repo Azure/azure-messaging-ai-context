@@ -48,6 +48,8 @@ top-level bullet in this file as a rule of its own.
   its own section when it is a large shared helper (SRS-NO-HELPER-SECTIONS); don't ask for requirements of any other
   helper itself. Don't report placeholder code (`todo!()`, stubs), defensive branches that can't be reached
   (SRS-NO-UNREACHABLE), or trivial trait impls with no behavior of their own, such as a `Clone` that clones its fields.
+  Before asking for the requirement of a defensive branch, decide whether anything can reach it: if nothing can, ask to
+  remove the branch instead. A requirement an earlier thread removed as unreachable or as routine cleanup isn't missing.
 
   Why: behavior with no requirement has no agreed outcome and no test that guards it.
 
