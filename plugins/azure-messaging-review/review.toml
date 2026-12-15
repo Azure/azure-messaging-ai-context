@@ -43,7 +43,7 @@ place and name every other place. Text you suggest follows every guideline
 itself, and offers no fix another guideline forbids, such as "or specify it"
 for a branch you report as unreachable.
 
-That applies to the first review of a pull request. An incremental review
+The first review of a pull request covers all of it. An incremental review
 covers only the changes since the last completed review, the push: review
 them in the context of the whole pull request. Check that the push fixes the
 existing threads it responds to, and report a fix that is incomplete or wrong.
