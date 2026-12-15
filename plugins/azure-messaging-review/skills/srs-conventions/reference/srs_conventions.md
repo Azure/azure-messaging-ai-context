@@ -122,11 +122,13 @@ any other top-level bullet in this file as a rule of its own.
   Write "`f` shall call `g` ..." as one requirement and each outcome as its own requirement right after it ("If `g`
   fails then `f` shall ...", "If `g` returns `X` then ..."). Returning or storing the result unchanged stays in the
   call's requirement (SRS-ONE-ACTION). Don't attach the handling to the call (", and if it fails ...", ", returning `X`
-  if that fails", ", wrapping any error"), and don't branch on the result of a call that no requirement makes ("If the
-  cache has the partition" with no requirement that calls the cache). When a failure of `g` ends `f` (the catch-all or
-  its own failure requirement), don't put the steps after the call under a lead on its success ("If `g` succeeds,
-  then:"): the requirements after the call already run only when it succeeds. In C, an attached failure clause that the
-  catch-all covers may be deleted instead of split out (SRS-CATCH-ALL).
+  if that fails", ", wrapping any error"), and don't branch on the result of a call that no requirement makes ("If
+  `cache_get` returns `NULL`" with no requirement that calls `cache_get`). A branch on a call no unit test can expect,
+  such as a lookup in a standard library map, is written as the condition alone (SRS-NAME-THE-CALL in the srs-guidelines
+  skill). When a failure of `g` ends `f` (the catch-all or its own failure requirement), don't put the steps after the
+  call under a lead on its success ("If `g` succeeds, then:"): the requirements after the call already run only when it
+  succeeds. In C, an attached failure clause that the catch-all covers may be deleted instead of split out
+  (SRS-CATCH-ALL).
 
   Why: the call and each of its outcomes are separate expectations in tests and separate branches in the code.
 
@@ -346,7 +348,9 @@ any other top-level bullet in this file as a rule of its own.
   passed to other modules keep their own `internal_*` sections. A private function that unit tests call directly because
   the public function that runs it can't be tested through mocks (a test seam, such as a function that takes a
   dependency the public one creates) also has its own section and IDs: its tests carry its tags, and the public function
-  says where it runs it ("`f` shall call `<seam>` with ...").
+  says where it runs it ("`f` shall call `<seam>` with ..."). A test that runs the public function with its real
+  dependency, a unit test that uses it or an integration test, verifies that requirement and carries its tag; the seam's
+  own tests cover what the real dependency can't produce, such as its failures.
 
   Why: a test can't expect a call to a private helper, so a requirement written in terms of one can't be tested, and
   what the helper does goes unspecified for each caller.

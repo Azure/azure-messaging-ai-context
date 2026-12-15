@@ -31,9 +31,11 @@ top-level bullet in this file as a rule of its own.
   as `memcmp` or `memcpy`, or a call no unit test can expect, such as a Rust standard library call (`Arc::new`,
   `Option::cloned`, an atomic's `load`), the effect with the function in parentheses is also fine: "`f` shall compare
   `a` with `b` (using `memcmp`)"; for a call no test can expect, so is the outcome alone (SRS-OBSERVABLE). Lock steps
-  written as in SRS-LOCKS ("`f` shall acquire the lock in exclusive mode") are fine too. A call whose result decides a
-  branch is named in its own requirement before the condition, not inside it ("`f` shall call `g`", then "If `g` returns
-  `X`, ..."; SRS-SEPARATE-RESULT).
+  written as in SRS-LOCKS ("`f` shall acquire the lock in exclusive mode") are fine too. A call a unit test expects
+  whose result decides a branch is named in its own requirement before the condition, not inside it ("`f` shall call
+  `g`", then "If `g` returns `X`, ..."; SRS-SEPARATE-RESULT). A branch on a call no unit test can expect is written as
+  the condition alone ("If the map holds `id`" for a lookup in a standard library map), because no test can see the
+  call.
 
   Why: tests expect calls to mocked functions, so an effect verb leaves the test author to guess which call to expect,
   and two readers may expect different ones.
@@ -352,9 +354,11 @@ top-level bullet in this file as a rule of its own.
 
   Write requirements that a unit test can verify with mocked dependencies. If a dependency's concrete type prevents
   that, make it mockable rather than declaring that the requirement is covered by integration tests. Behavior that no
-  mock can observe may be verified by an integration test. Report this only for requirements or dependencies the pull
-  request adds, in one finding per module that lists the requirements, rated `info`: making a dependency mockable is a
-  code change of its own.
+  mock can observe may be verified by an integration test. A test seam (SRS-NO-HELPER-SECTIONS in the srs-conventions
+  skill) is an accepted way for unit tests to reach what a concrete dependency's failures do: don't ask to make that
+  dependency mockable, since the public function's call to the seam is verified with the real dependency. Report this
+  only for requirements or dependencies the pull request adds, in one finding per module that lists the requirements,
+  rated `info`: making a dependency mockable is a code change of its own.
 
   Why: a requirement only an integration test can reach usually goes untested on its error paths.
 

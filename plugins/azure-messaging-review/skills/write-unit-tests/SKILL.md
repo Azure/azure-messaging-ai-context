@@ -23,7 +23,8 @@ Unit tests verify the requirements of a module one by one, with every dependency
    function and asserts its outcome or expected calls. Pick inputs for which the requirement's outcome differs from
    what any other path would produce, so the test fails when the code skips the requirement. For a condition, test
    both sides and the edge values when they matter; those tests may share the tag. Name and label each test case for
-   what it actually arranges.
+   what it actually arranges. A public function's requirement that it calls a test seam (SRS-NO-HELPER-SECTIONS) is
+   tested with the real dependency instead of a mock: a unit test that uses it, or an integration test.
 2. Put the tags of the requirements a test verifies directly above it, with the requirement's text:
    - C: `// Tests_SRS_<ID>: [ <requirement text> ]` above `TEST_FUNCTION`, without backticks or other Markdown
      formatting.

@@ -100,7 +100,7 @@ Check every rule against every line the pull request adds or changes in each of 
 In a later round, the diffs hold only the push; follow the later-round rules of the review-rounds skill.
 `RUN/review-prior-comments-pr-<id>.json` lists the existing threads with their status and replies: check that the
 push fixes the threads it responds to, and report a fix that is incomplete or wrong under the thread's rule. When
-`pushLines` is under 10, and on text the push writes to fix an earlier thread, report no `info` findings.
+`pushLines` is under 10, or on text the push writes to fix an earlier thread, report no `info` findings.
 
 Write `{ "assignmentId", "findings", "evaluated" }` as JSON to `RUN/<outputFile>` of the assignment, then run
 `agency review validate --output-dir RUN --assignment <assignmentId> --format json`. If `status` is not `valid`, fix

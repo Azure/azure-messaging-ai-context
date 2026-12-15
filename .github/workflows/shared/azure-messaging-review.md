@@ -70,7 +70,7 @@ Read `.azure-messaging-review/plugins/azure-messaging-review/skills/review-round
 - `later`: review the push, the changes from `lastReviewCommit` to `headCommit` (`git diff <lastReviewCommit>
   <headCommit> -- <file>` for each file the pull request changes), in the context of the whole pull request, as the
   skill's "Later rounds" says. Wherever these instructions say what the pull request adds or changes, read what the
-  push adds or changes. With `pushLines` under 10, and on text the push writes to fix an earlier thread, report only
+  push adds or changes. With `pushLines` under 10, or on text the push writes to fix an earlier thread, report only
   `blocking` and `suggestion` findings.
 
 Start the review body with the round, for example "Later round: a push of 12 of the pull request's 480 changed lines".
