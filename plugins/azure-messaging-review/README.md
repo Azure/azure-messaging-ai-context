@@ -213,7 +213,7 @@ configuration:
     - "PullRequestCommitPublished"
     selfTriggering: allow
     job:
-      prompt: "Run an incremental re-review of this pull request, from the last iteration that Agency Review completed. Before preparing the review, read the pull request's threads and find Agency Review's run summary: the thread whose comment carries the agency-review-run-summary marker, updated after each run, with the reviewed iteration in its Iteration badge. If that summary is of a completed review, pass its iteration as the base iteration. If the pull request has no such summary, or the summary is not of a completed review, run a full review."
+      prompt: "Review this pull request from the last iteration that Agency Review completed. Before preparing the review, read all of the pull request's threads, replies included, and find Agency Review's run summaries: comments that carry the agency-review-run-summary marker and whose Base64 JSON payload lists general in planned_reviewer_ids. The strict rules review posts run summaries with the same marker, author and signature, but without general. Pass the highest iteration among Agency Review's run summaries whose outcome is completed as the base iteration. If there is none, run a full review."
       agent:
         name: "agency-code-review"
         pluginName: "agency-review"
@@ -246,11 +246,12 @@ Agency Review reviews the whole pull request when it's published
 (`agency-review`), then on each later push the changes since its last completed
 review (`agency-review-push`). Left to itself, Agency Review starts a re-review
 from the newest iteration in any thread signed "Posted by Agency Code Review".
-The strict rules review's threads carry the same signature, so a push could go
-unreviewed. The push prompt takes the base from Agency Review's run summary
-thread instead, which only Agency Review writes, and asks for a full review when
-there is no completed summary, such as after a review on publish that could not
-proceed.
+The strict rules review's threads and run summaries carry the same signature and
+marker, so a push could go unreviewed. The push prompt has Agency Review read
+the run summaries instead and keep only its own, the ones that plan the general
+reviewer, which `[review.strict]` turns off. With no completed one, such as
+after a review on publish that could not proceed, the push gets a full review.
+The review on publish doesn't read the threads, so it can't be skipped.
 
 Each job sets its model, which its reviewers inherit. On four past pull requests,
 Agency Review on `claude-opus-5.5` at `xhigh` found about 20% more real problems
