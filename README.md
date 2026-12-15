@@ -20,12 +20,15 @@ This repository decouples AI context (Copilot instructions, coding conventions, 
 └── skills/                          # Copilot skills
     ├── address-pr-comments/
     ├── apply-change-to-repo-hierarchy/
+    ├── complete-pr/
     ├── create-new-task/
     ├── diagnose-blocked-pr/
     ├── document-existing-design/
     ├── extract-learnings/
     ├── review-design-doc/
     ├── run-coverage/
+    ├── team-chat/
+    ├── triage-gate-failure/
     ├── watch-multiple-pr-status/
     └── write-design-doc/
 plugins/
@@ -44,6 +47,14 @@ Then reference the files in `.github/copilot-instructions.md`:
 #file:../deps/azure-messaging-ai-context/.github/copilot-instructions.md
 #file:../deps/azure-messaging-ai-context/.github/general_coding_instructions.md
 ```
+
+## Personal settings for the PR skills
+
+`complete-pr` takes a self-reviewed draft pull request to merged: it publishes it, watches the gate (with
+`triage-gate-failure` for failures), posts the review ask with `team-chat`, and hands review comments back.
+Personal settings stay out of this public repository: each user keeps their team chats, gh account and Teams
+personas in a personal `my-team-settings` skill. See [team-chat](.github/skills/team-chat/SKILL.md) and its
+[settings template](.github/skills/team-chat/settings-template.md).
 
 ## Agency Review rules
 
