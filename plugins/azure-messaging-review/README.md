@@ -192,9 +192,27 @@ configuration:
   - name: agency-review
     eventTypes:
     - "PullRequestPublished"
+    selfTriggering: allow
+    job:
+      prompt: "Run a full review of this pull request: review every change in the pull request."
+      agent:
+        name: "agency-code-review"
+        pluginName: "agency-review"
+        type: Company
+      plugins:
+      - name: "agency-review"
+        type: Company
+      - name: "<plugin spec>"
+        type: Spec
+      modelConfiguration:
+        model: claude-opus-5.5
+        reasoningEffort: xhigh
+  - name: agency-review-push
+    eventTypes:
     - "PullRequestCommitPublished"
     selfTriggering: allow
     job:
+      prompt: "Run an incremental re-review of this pull request: use the pull request iteration just before the triggering commit's iteration as the base iteration, so the review covers only the newest push. If the pull request has only one iteration, run a full review."
       agent:
         name: "agency-code-review"
         pluginName: "agency-review"
@@ -222,6 +240,14 @@ configuration:
       modelConfiguration:
         model: gpt-6.1-sol
 ```
+
+Agency Review reviews the whole pull request when it's published
+(`agency-review`), then each later push on its own (`agency-review-push`). Left
+to itself, Agency Review starts a re-review from the newest iteration in any
+thread signed "Posted by Agency Code Review". The strict rules review's threads
+carry the same signature, so a push could go unreviewed. The push prompt names
+the base iteration instead. If Agency Review fails on a push, no later run
+reviews that push's changes.
 
 Each job sets its model, which its reviewers inherit. On four past pull requests,
 Agency Review on `claude-opus-5.5` at `xhigh` found about 20% more real problems
