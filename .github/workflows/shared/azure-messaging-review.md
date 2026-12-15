@@ -58,7 +58,8 @@ when it has one; where it disagrees with the rules, follow the rules.
 
 The guidelines are mandatory team rules, not preferences, and the team wants every violation reported. Each rule's
 text, and its `Why:` line, states the consequence of a violation: treat it as the impact of every occurrence the pull
-request adds or changes. Check only text and code the pull request adds or changes, unless a rule says otherwise.
+request adds or changes. Check only text and code the pull request adds or changes, unless a rule says otherwise; text
+it only moves counts as unchanged, as the review-rounds skill's "Changed lines" says.
 
 ## The review round
 
@@ -69,7 +70,8 @@ Read `.azure-messaging-review/plugins/azure-messaging-review/skills/review-round
 - `later`: review the push, the changes from `lastReviewCommit` to `headCommit` (`git diff <lastReviewCommit>
   <headCommit> -- <file>` for each file the pull request changes), in the context of the whole pull request, as the
   skill's "Later rounds" says. Wherever these instructions say what the pull request adds or changes, read what the
-  push adds or changes. With `pushLines` under 10, report only `blocking` and `suggestion` findings.
+  push adds or changes. With `pushLines` under 10, or on text the push writes to fix an earlier thread, report only
+  `blocking` and `suggestion` findings.
 
 Start the review body with the round, for example "Later round: a push of 12 of the pull request's 480 changed lines".
 
@@ -82,7 +84,9 @@ it, or decided not to.
 ## Posting the findings
 
 Each finding becomes one review thread, and the repository requires every thread to be resolved before the pull
-request can merge. So report each problem once, and only problems you can point to.
+request can merge. So report each problem once, and only problems you can point to. When one rule is broken the same
+way in several places of a file, such as in every function section, post one finding on the first place and name
+every other place.
 
 - Post each finding with `create_pull_request_review_comment` on the line it is about, in the new version of the
   file (`side: RIGHT`). Use `start_line` and `line` for a range. A comment must be on a line inside a hunk of the
@@ -94,7 +98,9 @@ request can merge. So report each problem once, and only problems you can point 
     other file and line.
 - Write the body as: the rule ID in bold (or **General** for a finding no rule covers), then ` - <severity>`, a
   blank line, the problem in one or two sentences that quote or point to the text, the consequence for this
-  occurrence in one sentence, and the fix. Severity is `blocking`, `suggestion` or `info`, as the skill says.
+  occurrence in one sentence, and the fix. Severity is `blocking`, `suggestion` or `info`, as the skill says. A fix you
+  suggest follows every rule itself, and offers no fix another rule forbids, such as "or specify it" for a branch you
+  report as unreachable.
 - When you have more findings than you may post, post the most severe ones and list the rest in the review body.
 - Then call `submit_pull_request_review` once, with event `COMMENT` and a body that gives the number of findings by
   severity and says that each thread blocks merging until someone fixes the problem or resolves the thread.

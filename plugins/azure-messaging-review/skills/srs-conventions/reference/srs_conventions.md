@@ -59,8 +59,8 @@ any other top-level bullet in this file as a rule of its own.
   per action or sub-case under it as `- ` list items. A lead holds only its condition and ends with a colon, never with
   "`f` shall:" or "`f` shall do the following:". Nested requirements don't repeat the lead's condition. A lead's
   condition is a branch in the code; don't add a lead over requirements the code runs unconditionally. A condition with
-  one action stays one requirement: "If <condition> then `f` shall ...", except the lead that starts a state section
-  (SRS-STATE-MACHINE).
+  one action stays one requirement: "If <condition> then `f` shall ...", except the lead under a state's `####` heading
+  (SRS-SPEC-AREA).
 
   Why: a condition repeated in every requirement is hard to follow and drifts when one copy changes, and a lead with
   a single nested requirement adds an ID with nothing to test.
@@ -122,9 +122,13 @@ any other top-level bullet in this file as a rule of its own.
   Write "`f` shall call `g` ..." as one requirement and each outcome as its own requirement right after it ("If `g`
   fails then `f` shall ...", "If `g` returns `X` then ..."). Returning or storing the result unchanged stays in the
   call's requirement (SRS-ONE-ACTION). Don't attach the handling to the call (", and if it fails ...", ", returning `X`
-  if that fails", ", wrapping any error"), and don't branch on the result of a call that no requirement makes ("If the
-  cache has the partition" with no requirement that calls the cache). In C, an attached failure clause that the
-  catch-all covers may be deleted instead of split out (SRS-CATCH-ALL).
+  if that fails", ", wrapping any error"), and don't branch on the result of a call that no requirement makes ("If
+  `cache_get` returns `NULL`" with no requirement that calls `cache_get`). A branch on a call no unit test can expect,
+  such as a lookup in a standard library map, is written as the condition alone (SRS-NAME-THE-CALL in the srs-guidelines
+  skill). When a failure of `g` ends `f` (the catch-all or its own failure requirement), don't put the steps after the
+  call under a lead on its success ("If `g` succeeds, then:"): the requirements after the call already run only when it
+  succeeds. In C, an attached failure clause that the catch-all covers may be deleted instead of split out
+  (SRS-CATCH-ALL).
 
   Why: the call and each of its outcomes are separate expectations in tests and separate branches in the code.
 
@@ -333,15 +337,20 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Apart from the large shared helpers below, don't give private, static or internal helper functions their own section
-  or IDs, and don't write "`f` shall call <helper>". Spec what the helper does (its calls to other modules and its
-  outcomes) under each function that uses it, repeating the requirements, or move a large helper into its own module
-  with its own doc and mock it. A large private helper that several functions share, one that would take more than about
-  five requirements under each caller, may instead have its own section after the exposed functions, written once; each
-  caller then says where it runs it ("`f` shall call `<helper>`"), and the tests of each caller that reach the helper
-  carry its tags. In Rust, a trait impl on a private type is a helper even when it is handed to another module (such as
-  a task provider): spec its effects under the public function that schedules it. C static callbacks passed to other
-  modules keep their own `internal_*` sections.
+  Apart from the large shared helpers and test seams below, don't give private, static or internal helper functions
+  their own section or IDs, and don't write "`f` shall call <helper>". Spec what the helper does (its calls to other
+  modules and its outcomes) under each function that uses it, repeating the requirements, or move a large helper into
+  its own module with its own doc and mock it. A large private helper that several functions share, one that would take
+  more than about five requirements under each caller, may instead have its own section, placed as SRS-SECTIONS says,
+  written once; each caller then says where it runs it ("`f` shall call `<helper>`"), and the tests of each caller that
+  reach the helper carry its tags. In Rust, a trait impl on a private type is a helper even when it is handed to another
+  module (such as a task provider): spec its effects under the public function that schedules it. C static callbacks
+  passed to other modules keep their own `internal_*` sections. A private function that unit tests call directly because
+  the public function that runs it can't be tested through mocks (a test seam, such as a function that takes a
+  dependency the public one creates) also has its own section and IDs: its tests carry its tags, and the public function
+  says where it runs it ("`f` shall call `<seam>` with ..."). A test that runs the public function with its real
+  dependency, a unit test that uses it or an integration test, verifies that requirement and carries its tag; the seam's
+  own tests cover what the real dependency can't produce, such as its failures.
 
   Why: a test can't expect a call to a private helper, so a requirement written in terms of one can't be tested, and
   what the helper does goes unspecified for each caller.
@@ -359,7 +368,8 @@ any other top-level bullet in this file as a rule of its own.
   an output left unchanged on a failure path or input `f` tolerates, isn't a non-action: state it as an outcome ("`dst`
   is unchanged", "`f` shall succeed when the input has other properties"). Describing the form of an output negatively
   ("without trailing whitespace") isn't a non-action either; suggesting the positive form ("trimmed of whitespace") is a
-  wording preference, rated `info`.
+  wording preference, rated `info`. Nor is saying what a term or metric covers, including what it leaves out ("counts
+  the reads that hit the cache; misses aren't counted"), or that a loop goes on with the next item after a failure.
 
   Why: absence is already implied by the requirements that list what each path does, and a list of non-actions is
   never complete.
@@ -419,7 +429,7 @@ any other top-level bullet in this file as a rule of its own.
   same way, "If `g` fails" is fine. Don't invent identifiers or write "any resources it holds". A module's private
   context may be called "the context", and state kept in it may be described in words ("an indication in the context
   that a retry was attempted"). A private type or constant that isn't in the Exposed API is the exception: name the type
-  by its role and write the constant by its value (SRS-OBSERVABLE).
+  by its role and write the constant as SRS-OBSERVABLE says.
 
   Why: a paraphrase leaves the test author to guess which value to return from a mock or assert, and goes stale
   silently when the code renames the item.
@@ -546,8 +556,9 @@ any other top-level bullet in this file as a rule of its own.
   behavior of a trait impl or derive that callers rely on goes in a section per method with behavior, headed by the impl
   and the method (`### Trait::method for Type`); `::method` may be left out when only one method of the impl has
   behavior. A C# class-level requirement, such as an interface the class implements, goes in a section headed by the
-  class (`### Type`). Every section's item is in the Exposed API, except C static callbacks passed to other modules and
-  large shared helpers (SRS-NO-HELPER-SECTIONS), whose sections follow the exposed functions. Every Exposed API item
+  class (`### Type`). Every section's item is in the Exposed API, except the private functions that
+  SRS-NO-HELPER-SECTIONS gives a section (C static callbacks, large shared helpers and test seams), which go after the
+  exposed functions or right after the function that registers or calls them. Every Exposed API item
   with specified behavior has a section, and an item that isn't implemented yet gets a placeholder section whose
   synopsis says so; items with no behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private
   types (SRS-NO-HELPER-SECTIONS) get none. Don't put several functions in one section or group requirements by concept.
@@ -588,19 +599,6 @@ any other top-level bullet in this file as a rule of its own.
   they read the function.
 
 ---
-# SRS-STATE-MACHINE
-- Title: Spec a state machine one state at a time
-- Category: Structure
-- Risk: Medium
-- State: Enabled
-
-  When a function is a state machine, give each state its own `####` section that starts with the lead "If the state is
-  `X`:" (or "..., then:"), even when the state has a single action, and spec every transition as a requirement that
-  names the next state.
-
-  Why: per-state sections mirror the match arms, so each transition has a place, a test and a marker.
-
----
 # SRS-SPEC-AREA
 - Title: Only headings, signatures, synopses and requirements below the Exposed API
 - Category: Structure
@@ -608,10 +606,10 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   After the Exposed API block, the doc holds only function sections: headings, signature blocks, synopses, requirements
-  and `Note:` lines, plus a heading such as "Static functions" over the sections of C static callbacks and large shared
-  helpers, and the per-state `####` headings of SRS-STATE-MACHINE. Don't add prose paragraphs, definitions or other
-  sub-headings between requirements; put module-wide prose before the Exposed API (in Rust, in the rustdoc). A one-line
-  link to another doc for reused types is fine.
+  and `Note:` lines, plus a heading such as "Static functions" over the sections of private functions
+  (SRS-NO-HELPER-SECTIONS), and `####` headings over the states of a function that switches on its state. Don't add
+  prose paragraphs, definitions or other sub-headings between requirements; put module-wide prose before the Exposed API
+  (in Rust, in the rustdoc). A one-line link to another doc for reused types is fine.
 
   Why: prose between requirements hides normative statements among explanations and splits the requirements of one
   function.
@@ -704,8 +702,10 @@ any other top-level bullet in this file as a rule of its own.
   never renumber requirements to restore their order. A requirement that moves to another module's doc takes that
   module's prefix and a new number there. Give a requirement a new ID when its behavior changes: a different call,
   argument value, condition or outcome. Naming an argument the requirement didn't name before, such as after the callee
-  gained a parameter, is a rewording and keeps the ID. Number a new requirement one past the highest ID with the same
-  developer number in the module, counting IDs the pull request removes, starting at `001`.
+  gained a parameter, or dropping one the callee lost, is a rewording and keeps the ID, and so is a correction that
+  makes the requirement say what code the pull request doesn't change already did. These rules are about IDs on the
+  target branch: an ID the pull request adds may change freely until it merges. Number a new requirement one past the
+  highest ID with the same developer number in the module, counting IDs the pull request removes, starting at `001`.
 
   Why: markers and tests in the code refer to the ID, so a renumbered requirement breaks or silently retargets them,
   and a reused ID makes old markers claim new behavior.

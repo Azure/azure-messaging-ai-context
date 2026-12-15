@@ -45,9 +45,12 @@ top-level bullet in this file as a rule of its own.
   ask for the marker. Otherwise, code with no marker, and a test tagged only with loosely related IDs, mean a
   requirement is missing: ask for the requirement, or for removing the code if it isn't needed, not for tagging the test
   with the nearest existing ID. A private helper's behavior is specified under the public function that calls it, or in
-  its own section when it is a large shared helper (SRS-NO-HELPER-SECTIONS); don't ask for requirements of any other
-  helper itself. Don't report placeholder code (`todo!()`, stubs), defensive branches that can't be reached
-  (SRS-NO-UNREACHABLE), or trivial trait impls with no behavior of their own, such as a `Clone` that clones its fields.
+  its own section when SRS-NO-HELPER-SECTIONS gives it one (a large shared helper or a test seam); don't ask for
+  requirements of any other helper itself. Don't ask for requirements of placeholder code (`todo!()`, stubs) or of
+  trivial trait impls with no behavior of their own, such as a `Clone` that clones its fields. For a defensive branch,
+  first decide whether anything can reach it; if nothing can, ask to remove the branch, not for a requirement
+  (SRS-NO-UNREACHABLE). A requirement an earlier thread removed as unreachable or as routine cleanup isn't missing while
+  the code still can't reach the branch or still only cleans up.
 
   Why: behavior with no requirement has no agreed outcome and no test that guards it.
 

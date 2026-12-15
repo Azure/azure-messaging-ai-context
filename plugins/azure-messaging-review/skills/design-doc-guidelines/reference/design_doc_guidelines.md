@@ -118,7 +118,7 @@ reordering a diagram that is already clear. Give each finding the rule it breaks
     system already works and whether an implementer would find it anyway in existing docs. If both, cut it. If an
     obvious consequence is worth stressing, fold it into its sentence instead of adding sentences about it. Leave
     out what the reader can derive, such as a name that follows a stated pattern or what a caller can do about an
-    error.
+    error. A review quotes each sentence to cut, not only the length of the core.
   - Spend words where an implementer could go wrong: concurrency, ordering, failure and recovery, formats and
     compatibility, limits. Routine plumbing (argument checks, logging) gets a line at most; failure behavior is
     design, not plumbing. List metric and config names as bullets.

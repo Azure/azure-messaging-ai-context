@@ -37,18 +37,33 @@ the pull request adds or changes, and report the occurrence. Don't skip a
 violation because it looks minor; rate a minor one `info` instead. In each
 finding, name the rule, quote or point to the violating text, and state the
 consequence for this occurrence in one sentence, so the finding's impact is
-evident on its own.
+evident on its own. When one rule is broken the same way in several places of
+a file, such as in every function section, report one finding at the first
+place and name every other place. Text you suggest follows every guideline
+itself, and offers no fix another guideline forbids, such as "or specify it"
+for a branch you report as unreachable.
 
-That applies to the first review of a pull request. An incremental review
+The first review of a pull request covers all of it. An incremental review
 covers only the changes since the last completed review, the push: review
 them in the context of the whole pull request. Check that the push fixes the
 existing threads it responds to, and report a fix that is incomplete or wrong.
 Report violations in the lines the push adds or changes and in text it makes
 wrong, but don't go back over text it doesn't touch: earlier reviews covered
 it. When the push adds or changes fewer than 10 lines, report only
-`blocking` and `suggestion` violations. When it changes more than a quarter
-of what the pull request changes, such as a rewrite, review it as strictly as
-a first review.
+`blocking` and `suggestion` violations, and on text the push writes to fix
+an earlier thread, report no `info` violations. When it changes more than a
+quarter of what the pull request changes, such as a rewrite, review it as
+strictly as a first review.
+
+In every review, text the pull request only moves counts as unchanged: a
+block moved within a file or to another file (including a renamed file, and
+a requirements doc whose IDs changed only their module prefix), and lines
+that are only re-indented or re-wrapped. Review only what a move also edits,
+and text the move makes wrong. Requirements nested under a new lead keep
+their wording but gain the lead's condition: review the lead, and whether
+each nested requirement still holds and keeps its ID under it, not their
+wording. When a file looks new, check whether the pull request deletes or
+renames a file with the same text.
 '''
 
 # Agency Review's general reviewer, for its incremental reviews.
