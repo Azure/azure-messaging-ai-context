@@ -20,8 +20,9 @@ Both reviews check everything the pull request changes when it is published.
 After each push, they review only the push, in the context of the whole pull
 request: whether it fixes the threads it responds to and whether its own lines
 are right, with fewer nits on a small push. A push that changes more than a
-quarter of the pull request gets a full review again. `skills/review-rounds`
-describes the rounds.
+quarter of the pull request gets a first-round review: the strict rules review
+checks the whole pull request again, and Agency Review checks the push as
+strictly as a first review. `skills/review-rounds` describes the rounds.
 
 Agency Review runs only in Azure DevOps. GitHub repositories run the same rules
 with two GitHub Agentic Workflows instead; see
@@ -212,7 +213,7 @@ configuration:
     - "PullRequestCommitPublished"
     selfTriggering: allow
     job:
-      prompt: "Run an incremental re-review of this pull request: use the pull request iteration just before the triggering commit's iteration as the base iteration, so the review covers only the newest push. If the pull request has only one iteration, run a full review."
+      prompt: "Run an incremental re-review of this pull request, from the last iteration that Agency Review completed. Before preparing the review, read the pull request's threads and find Agency Review's run summary: the thread whose comment carries the agency-review-run-summary marker, updated after each run, with the reviewed iteration in its Iteration badge. If that summary is of a completed review, pass its iteration as the base iteration. If the pull request has no such summary, or the summary is not of a completed review, run a full review."
       agent:
         name: "agency-code-review"
         pluginName: "agency-review"
@@ -242,12 +243,14 @@ configuration:
 ```
 
 Agency Review reviews the whole pull request when it's published
-(`agency-review`), then each later push on its own (`agency-review-push`). Left
-to itself, Agency Review starts a re-review from the newest iteration in any
-thread signed "Posted by Agency Code Review". The strict rules review's threads
-carry the same signature, so a push could go unreviewed. The push prompt names
-the base iteration instead. If Agency Review fails on a push, no later run
-reviews that push's changes.
+(`agency-review`), then on each later push the changes since its last completed
+review (`agency-review-push`). Left to itself, Agency Review starts a re-review
+from the newest iteration in any thread signed "Posted by Agency Code Review".
+The strict rules review's threads carry the same signature, so a push could go
+unreviewed. The push prompt takes the base from Agency Review's run summary
+thread instead, which only Agency Review writes, and asks for a full review when
+there is no completed summary, such as after a review on publish that could not
+proceed.
 
 Each job sets its model, which its reviewers inherit. On four past pull requests,
 Agency Review on `claude-opus-5.5` at `xhigh` found about 20% more real problems
