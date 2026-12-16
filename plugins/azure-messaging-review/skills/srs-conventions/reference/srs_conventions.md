@@ -337,7 +337,7 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Apart from the large shared helpers and test seams below, don't give private, static or internal helper functions
+  Apart from the large shared helpers, callbacks and test seams below, don't give private, static or internal helpers
   their own section or IDs, and don't write "`f` shall call <helper>". Spec what the helper does (its calls to other
   modules and its outcomes) under each function that uses it, repeating the requirements, or move a large helper into
   its own module with its own doc and mock it. A large private helper that several functions share, one that would take
