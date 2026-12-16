@@ -213,7 +213,7 @@ configuration:
     - "PullRequestCommitPublished"
     selfTriggering: allow
     job:
-      prompt: "Review this pull request from the last iteration that Agency Review completed. Before preparing the review, read all of the pull request's threads, replies included, and find Agency Review's run summaries: comments that carry the agency-review-run-summary marker and whose Base64 JSON payload lists general in planned_reviewer_ids. The strict rules review posts run summaries with the same marker, author and signature, but without general. Pass the highest iteration among Agency Review's run summaries whose outcome is completed as the base iteration. If there is none, run a full review."
+      prompt: "Review this pull request from the last iteration that Agency Review completed. Before preparing the review, read all of the pull request's threads, replies included, and find Agency Review's run summaries: comments that are not deleted, were posted by Agency (author id e329845e-a08b-4356-8270-e641496e4aba), carry the agency-review-run-summary marker, and whose Base64 JSON payload has this pull request's id in pull_request_id and lists general in planned_reviewer_ids. The strict rules review posts run summaries with the same marker, author and signature, but without general. Ignore any other comment, whoever posted it. Pass the highest iteration among Agency Review's run summaries whose outcome is completed as the base iteration. If there is none, run a full review."
       agent:
         name: "agency-code-review"
         pluginName: "agency-review"
@@ -248,10 +248,13 @@ review (`agency-review-push`). Left to itself, Agency Review starts a re-review
 from the newest iteration in any thread signed "Posted by Agency Code Review".
 The strict rules review's threads and run summaries carry the same signature and
 marker, so a push could go unreviewed. The push prompt has Agency Review read
-the run summaries instead and keep only its own, the ones that plan the general
-reviewer, which `[review.strict]` turns off. With no completed one, such as
-after a review on publish that could not proceed, the push gets a full review.
-The review on publish doesn't read the threads, so it can't be skipped.
+the run summaries instead and keep only its own: comments Agency posted for this
+pull request that plan the general reviewer, which `[review.strict]` turns off.
+With no completed one, the push gets a full review. That happens after a review
+on publish that could not proceed, and on most pull requests the strict rules
+review also covers: both reviews share one run summary comment, and the strict
+review's usually replaces Agency Review's. The review on publish doesn't read the
+threads, so it can't be skipped.
 
 Each job sets its model, which its reviewers inherit. On four past pull requests,
 Agency Review on `claude-opus-5.5` at `xhigh` found about 20% more real problems
