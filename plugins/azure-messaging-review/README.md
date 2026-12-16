@@ -19,9 +19,13 @@ opt in, and both post findings as pull request threads:
 Both reviews check everything the pull request changes when it is published.
 After each push, they review only the push, in the context of the whole pull
 request: whether it fixes the threads it responds to and whether its own lines
-are right, with fewer nits on a small push. A push that changes more than a
-quarter of the pull request gets a full review again. `skills/review-rounds`
-describes the rounds.
+are right, with fewer nits on a small push. Agency Review does so only while its
+own run summary is on the pull request; otherwise, as on most pull requests the
+strict rules review also covers, it reviews the whole pull request again (see
+[Using the plugin](#using-the-plugin)). A push that changes more than a
+quarter of the pull request gets a first-round review: the strict rules review
+checks the whole pull request again, and Agency Review checks the push as
+strictly as a first review. `skills/review-rounds` describes the rounds.
 
 Agency Review runs only in Azure DevOps. GitHub repositories run the same rules
 with two GitHub Agentic Workflows instead; see
@@ -181,7 +185,9 @@ whose `upstream/master` branch follows this repository's `master`. Agency jobs
 can't load plugins from the `Azure` GitHub organization yet. Pin the plugin and
 `review.toml` to the same reviewed commit of that branch, so a pull request
 can't change the agent or the rules that review it. Taking a newer version means
-changing that commit everywhere it appears.
+changing that commit everywhere it appears, and checking that `[review.strict]`
+in `review.toml` still turns off the general reviewer, which the
+`agency-review-push` prompt relies on.
 
 `.azuredevops/policies/agency-triggers.yml`, with the plugin spec
 `ado-git:msazure/One/Azure-Messaging-AI-Context:plugins/azure-messaging-review@<commit>`:
@@ -192,9 +198,27 @@ configuration:
   - name: agency-review
     eventTypes:
     - "PullRequestPublished"
+    selfTriggering: allow
+    job:
+      prompt: "Run a full review of this pull request: review every change in the pull request."
+      agent:
+        name: "agency-code-review"
+        pluginName: "agency-review"
+        type: Company
+      plugins:
+      - name: "agency-review"
+        type: Company
+      - name: "<plugin spec>"
+        type: Spec
+      modelConfiguration:
+        model: claude-opus-5.5
+        reasoningEffort: xhigh
+  - name: agency-review-push
+    eventTypes:
     - "PullRequestCommitPublished"
     selfTriggering: allow
     job:
+      prompt: "Review this pull request from the last iteration that Agency Review completed. Before preparing the review, read all of the pull request's threads, replies included, and find Agency Review's run summaries: comments that are not deleted, were posted by Agency (author id e329845e-a08b-4356-8270-e641496e4aba), carry the agency-review-run-summary marker, and whose Base64 JSON payload has this pull request's id in pull_request_id and lists general in planned_reviewer_ids. The strict rules review posts run summaries with the same marker, author and signature, but without general. Ignore any other comment, whoever posted it. Pass the highest iteration among Agency Review's run summaries whose outcome is completed as the base iteration. If there is none, or you can't read every thread and decode the summaries before preparing the review, run a full review: never leave the base iteration to Agency Review's own inference."
       agent:
         name: "agency-code-review"
         pluginName: "agency-review"
@@ -222,6 +246,22 @@ configuration:
       modelConfiguration:
         model: gpt-6.1-sol
 ```
+
+Agency Review reviews the whole pull request when it's published
+(`agency-review`), then on each later push the changes since its last completed
+review (`agency-review-push`). Left to itself, Agency Review starts a re-review
+from the newest iteration in any thread signed "Posted by Agency Code Review".
+The strict rules review's threads and run summaries carry the same signature and
+marker, so a push could go unreviewed. The push prompt has Agency Review read
+the run summaries instead and keep only its own: comments Agency posted for this
+pull request that plan the general reviewer, which `[review.strict]` turns off.
+With no completed one, or when it can't read the threads, the push gets a full
+review. That happens after a review on publish that could not proceed; after a
+push whose Agency Review run didn't complete, since its summary replaces the
+completed one; and on most pull requests the strict rules review also covers:
+both reviews share one run summary comment, and the strict review's usually
+replaces Agency Review's. The review on publish doesn't read the threads, so it
+can't be skipped.
 
 Each job sets its model, which its reviewers inherit. On four past pull requests,
 Agency Review on `claude-opus-5.5` at `xhigh` found about 20% more real problems
