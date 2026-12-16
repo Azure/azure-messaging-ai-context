@@ -39,7 +39,7 @@ write:
    doesn't need, such as checking the result of a call that can't fail.
 3. A private helper carries the markers of the specified functions that call it. When two of them call it, each
    function's requirements cover every branch of the helper, and the helper carries the markers of both. A large
-   shared helper or a test seam that has its own section in the doc carries its own markers instead
+   shared helper, a callback or a test seam that has its own section in the doc carries its own markers instead
    (SRS-NO-HELPER-SECTIONS).
 4. Follow the doc exactly: call the functions it names, with the arguments it names, in its order. If the doc is
    wrong, fix the doc, then the code.
