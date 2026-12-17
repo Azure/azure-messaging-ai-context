@@ -31,7 +31,7 @@ Unit tests verify the requirements of a module one by one, with every dependency
    - Rust: `// Tests_SRS_<ID>: [ <requirement text> ]` above `#[test]`, text copied exactly.
    Tag a test only with the requirements it actually verifies. A test that only calls a code path, or that calls a
    private helper directly, doesn't carry the tag. When a shared helper has its own section in the doc, each caller's
-   tests that reach it carry its tags. A test that calls a test seam with its own section carries the seam's tags.
+   tests that reach it carry its tags. A test that calls a callback or test seam with its own section carries its tags.
 3. Every test has `// arrange`, `// act` and `// assert` comments, in that order, each on its own line (C files may
    use `///arrange`, `///act`, `///assert`, as their neighbors do).
 4. C with umock-c:

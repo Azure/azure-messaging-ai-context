@@ -337,7 +337,7 @@ any other top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Apart from the large shared helpers and test seams below, don't give private, static or internal helper functions
+  Apart from the large shared helpers, callbacks and test seams below, don't give private, static or internal helpers
   their own section or IDs, and don't write "`f` shall call <helper>". Spec what the helper does (its calls to other
   modules and its outcomes) under each function that uses it, repeating the requirements, or move a large helper into
   its own module with its own doc and mock it. A large private helper that several functions share, one that would take
@@ -345,12 +345,16 @@ any other top-level bullet in this file as a rule of its own.
   written once; each caller then says where it runs it ("`f` shall call `<helper>`"), and the tests of each caller that
   reach the helper carry its tags. In Rust, a trait impl on a private type is a helper even when it is handed to another
   module (such as a task provider): spec its effects under the public function that schedules it. C static callbacks
-  passed to other modules keep their own `internal_*` sections. A private function that unit tests call directly because
-  the public function that runs it can't be tested through mocks (a test seam, such as a function that takes a
-  dependency the public one creates) also has its own section and IDs: its tests carry its tags, and the public function
-  says where it runs it ("`f` shall call `<seam>` with ..."). A test that runs the public function with its real
-  dependency, a unit test that uses it or an integration test, verifies that requirement and carries its tag; the seam's
-  own tests cover what the real dependency can't produce, such as its failures.
+  passed to other modules keep their own `internal_*` sections. A Rust callback that the code registers with another
+  module or with the standard library, such as a panic hook passed to `std::panic::set_hook`, is spec'd the same way:
+  the named function that does its work, such as `on_panic`, has its own section, and the requirement that registers the
+  callback names it ("`f` shall call `std::panic::set_hook` with a hook that calls `on_panic` with ..."). A private
+  function that unit tests call directly because the public function that runs it can't be tested through mocks (a test
+  seam, such as a function that takes a dependency the public one creates) also has its own section and IDs: its tests
+  carry its tags, and the public function says where it runs it ("`f` shall call `<seam>` with ..."). A test that runs
+  the public function with its real dependency, a unit test that uses it or an integration test, verifies that
+  requirement and carries its tag; the seam's own tests cover what the real dependency can't produce, such as its
+  failures.
 
   Why: a test can't expect a call to a private helper, so a requirement written in terms of one can't be tested, and
   what the helper does goes unspecified for each caller.
@@ -557,11 +561,11 @@ any other top-level bullet in this file as a rule of its own.
   and the method (`### Trait::method for Type`); `::method` may be left out when only one method of the impl has
   behavior. A C# class-level requirement, such as an interface the class implements, goes in a section headed by the
   class (`### Type`). Every section's item is in the Exposed API, except the private functions that
-  SRS-NO-HELPER-SECTIONS gives a section (C static callbacks, large shared helpers and test seams), which go after the
-  exposed functions or right after the function that registers or calls them. Every Exposed API item
-  with specified behavior has a section, and an item that isn't implemented yet gets a placeholder section whose
-  synopsis says so; items with no behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private
-  types (SRS-NO-HELPER-SECTIONS) get none. Don't put several functions in one section or group requirements by concept.
+  SRS-NO-HELPER-SECTIONS gives a section (callbacks, large shared helpers and test seams), which go after the exposed
+  functions or right after the function that registers or calls them. Every Exposed API item with specified behavior has
+  a section, and an item that isn't implemented yet gets a placeholder section whose synopsis says so; items with no
+  behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private types (SRS-NO-HELPER-SECTIONS) get
+  none. Don't put several functions in one section or group requirements by concept.
 
   Why: readers find a function's behavior under its name; requirements grouped by concept or shared between functions
   can't be traced to the code that implements them.

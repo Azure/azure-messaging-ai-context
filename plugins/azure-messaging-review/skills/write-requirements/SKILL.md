@@ -40,11 +40,13 @@ rule files.
 3. One `###` section per item with behavior, in Exposed API order. Each has the signature in a code block, a synopsis
    of one sentence that says what the item does, not how, then the requirements (SRS-SECTIONS, SRS-SECTION-LAYOUT,
    SRS-BRIEF-PROSE). Private helpers get no section and no requirements; spec what they do in each function that calls
-   them, including every branch. SRS-NO-HELPER-SECTIONS has three exceptions, each with its own section after the
+   them, including every branch. SRS-NO-HELPER-SECTIONS has four exceptions, each with its own section after the
    exposed items or right after the function that uses it: a helper that several functions share and that would take
    more than about five requirements under each of them, where each caller says where it runs it; a C static callback
-   passed to another module, in an `internal_*` section; and a test seam, a private function that unit tests call
-   directly because the public function that runs it can't be tested through mocks.
+   passed to another module, in an `internal_*` section; a Rust callback that the code registers with another module or
+   the standard library (such as a panic hook passed to `std::panic::set_hook`): the named function that does its work,
+   in a section named after it, which the registering requirement names; and a test seam, a private function that unit
+   tests call directly because the public function that runs it can't be tested through mocks.
 4. Write each function's requirements in execution order (SRS-EXECUTION-ORDER):
    - one requirement per argument check, condition first: "If `x` is `NULL` then `f` shall fail and return `NULL`."
      (SRS-ARGUMENTS, SRS-CONDITION-FIRST). A pointer or `Option` argument that may be `NULL` or `None` gets a
@@ -89,7 +91,7 @@ twice:
 | SRS-BRIEF-PROSE        | Keep synopses brief, and design prose before the Exposed API                        |
 | SRS-NO-NEGATIVE        | Spec what happens, not what doesn't                                                 |
 | SRS-BACKTICKS          | Backtick identifiers and literals, but not section headings                         |
-| SRS-NO-HELPER-SECTIONS | No helper sections, except a long shared helper, a C static callback or a test seam |
+| SRS-NO-HELPER-SECTIONS | No helper sections, except a long shared helper, a callback or a test seam          |
 | SRS-CALL-ARGUMENTS     | Give every argument and where each value comes from                                 |
 | SRS-EXACT-NAMES        | Use the code's exact names                                                          |
 | SRS-ONE-ACTION         | One action per requirement; stores and the return are separate                      |
