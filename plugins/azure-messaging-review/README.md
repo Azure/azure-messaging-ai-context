@@ -19,12 +19,13 @@ opt in, and both post findings as pull request threads:
 Both reviews check everything the pull request changes when it is published.
 After each push, they review only the push, in the context of the whole pull
 request: whether it fixes the threads it responds to and whether its own lines
-are right, with fewer nits on a small push. Agency Review can skip a push that
-the strict rules review finishes first (see
-[Using the plugin](#using-the-plugin)). A push that changes more than a
-quarter of the pull request gets a first-round review: the strict rules review
-checks the whole pull request again, and Agency Review checks the push as
-strictly as a first review. `skills/review-rounds` describes the rounds.
+are right, with fewer nits on a small push. The strict rules review runs as its
+own service principal, so Agency Review doesn't take its posts for its own
+earlier reviews (see [Using the plugin](#using-the-plugin)). A push that
+changes more than a quarter of the pull request gets a first-round review: the
+strict rules review checks the whole pull request again, and Agency Review
+checks the push as strictly as a first review. `skills/review-rounds`
+describes the rounds.
 
 Agency Review runs only in Azure DevOps. GitHub repositories run the same rules
 with two GitHub Agentic Workflows instead; see
@@ -232,6 +233,8 @@ configuration:
     - "PullRequestPublished"
     - "PullRequestCommitPublished"
     selfTriggering: allow
+    identity:
+      clientId: "<service principal client ID>"
     job:
       agent:
         name: "ado-git:msazure/One/Azure-Messaging-AI-Context:plugins/azure-messaging-review/agents/strict-rules-review@<commit>"
@@ -248,11 +251,28 @@ Agency Review reviews the whole pull request when it's published
 iteration in its earlier reviews (`agency-review-push`). Agency runs the
 built-in Agency Review, bundled with the Agency CLI, for triggers that don't pin
 a plugin version; it can't read the pull request's threads itself, so the push
-trigger has no prompt and Agency Review chooses where to start. It also counts
-the strict rules review's threads and run summaries, which Agency posts with the
-same signature: when the strict review finishes a push first, Agency Review can
-find nothing new and skip that push. The publish trigger asks for a full review,
-so the first review can't be skipped that way.
+trigger has no prompt and Agency Review chooses where to start. It counts the
+threads and run summaries that Agency's own app posted as its earlier reviews,
+so a strict rules review posting as that app could make it skip a push the strict
+review finished first. The strict rules review therefore runs as its own service
+principal (`identity.clientId`), and its posts have their own author. The
+strict rules review itself still counts Agency Review's posts when it chooses
+where to start. The publish trigger asks for a full review, so a pull request set
+back to draft and published again gets one too.
+
+The service principal (ours is `azure-messaging-strict-review`) needs, as
+[Onboarding a service principal for triggers and schedules](https://eng.ms/docs/agency/azuredevops/agency-byo-service-principal-onboarding)
+describes:
+
+- an Entra app registration in the Microsoft corporate tenant, with Agency's
+  repository-consent credential for each repository and its token-consent
+  credential;
+- in Azure DevOps, project-level information on the project, Read and Contribute
+  to pull requests on each reviewed repository, and the Basic access level;
+- Read on
+  [Azure-Messaging-AI-Context](https://dev.azure.com/msazure/One/_git/Azure-Messaging-AI-Context):
+  Agency loads the pinned plugin and agent from it as the principal, and without
+  it the trigger never starts.
 
 Each job sets its model, which its reviewers inherit. On four past pull requests,
 Agency Review on `claude-opus-5.5` at `xhigh` found about 20% more real problems
