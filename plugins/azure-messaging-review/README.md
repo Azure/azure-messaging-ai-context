@@ -83,6 +83,7 @@ plugins/azure-messaging-review/
     ├── review-rounds/             # Used by strict-rules-review and the GitHub workflows, not a rule family
     │   ├── SKILL.md
     │   ├── github_review_round.py
+    │   ├── own_base.py
     │   └── review_round.py
     ├── write-requirements/        # Authoring skills, not rule families
     │   └── SKILL.md
@@ -256,10 +257,11 @@ threads and run summaries that Agency's own app posted as its earlier reviews,
 so a strict rules review posting as that app could make it skip a push the strict
 review finished first. The strict rules review therefore runs as its own service
 principal (`identity.clientId`), and its posts have their own author. The
-strict rules review still counts Agency Review's posts when it chooses where to
-start, so it can skip a push that Agency Review finished first. The publish
-trigger asks for a full review, so a pull request set back to draft and
-published again gets one too.
+strict rules review, for its part, starts after its own last review: its run
+summaries carry its configuration's digest, which
+`skills/review-rounds/own_base.py` matches, so it doesn't skip a push that
+Agency Review finished first either. The publish trigger asks for a full review,
+so a pull request set back to draft and published again gets one too.
 
 The service principal (ours is `azure-messaging-strict-review`) needs, as
 [Onboarding a service principal for triggers and schedules](https://eng.ms/docs/agency/azuredevops/agency-byo-service-principal-onboarding)

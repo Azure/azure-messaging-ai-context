@@ -45,12 +45,26 @@ agency review prepare --config strict --source ado-pr --organization <org> --pro
 context marks the pull request as a draft), and `cli` otherwise. With `cli`, publish renders the findings to
 `review-result.md` instead of posting them, so a local run never posts to the pull request.
 
-Stop and report when `status` is not `ready` or `cannotProceedReason` is set.
+Stop and report when `cannotProceedReason` is set, or `status` is neither `ready` nor `noChanges`.
 
-When an earlier review of the pull request completed, prepare reviews only the changes since then:
-`pullRequestScope.reviewMode` is `incremental`. Then find the round with the review-rounds skill: run the same
-command with `--full-review` and another new empty directory next to RUN, `FULL`, as the output directory, and run
-its `review_round.py` with `RUN/<reviewBundle>` and `FULL/<reviewBundle>`. When `round` is `first`, the push rewrites
+Prepare starts after the newest earlier review it finds on the pull request, including Agency Review's, so it would
+skip a push that Agency Review finished first. Start after this review's own last review instead: run the
+review-rounds skill's `own_base.py` with `RUN`, once, and act on its `action`:
+
+- `keep`: continue with `RUN`.
+- `full`: this review hasn't reviewed the pull request yet. Run the same prepare command with `--full-review` and
+  another new empty directory next to RUN, `FULL`, as the output directory, and use `FULL` as `RUN` from here on.
+- `rebase`: run the same prepare command with `--base-iteration <ownBaseIteration>` and another new empty directory
+  next to RUN as the output directory, and use that directory as `RUN` from here on.
+- `none`: this review already covered the pull request's current iteration. Report that nothing needed review and
+  stop.
+
+Stop and report when a prepare run you use as `RUN` has a `status` other than `ready`.
+
+When `pullRequestScope.reviewMode` of `RUN` is `incremental`, prepare reviews only the changes since this review's
+last review. Then find the round with the review-rounds skill: run the same command with `--full-review` and
+`FULL` as the output directory (another new empty directory next to RUN, unless `FULL` exists already), and run its
+`review_round.py` with `RUN/<reviewBundle>` and `FULL/<reviewBundle>`. When `round` is `first`, the push rewrites
 the pull request: use `FULL` as `RUN` from here on and review the whole pull request. Otherwise this is a later
 round, and `pushLines` is the size of the push. Publishing never reposts a finding that already has a thread.
 
@@ -143,7 +157,8 @@ comments were sent but aren't on the pull request, don't run it again, because t
 
 ## 6. Report
 
-Report the result: the round (with `pushLines` in a later round), how many findings were posted, suppressed or muted,
-any failed posts, the history status, and the warnings the CLI returned. An incremental review ends `partial` when
-Agency could not fetch the baseline snapshots; that is not a failure. On a local run, publish renders the findings to
-`review-result.md` instead of posting them; include that file's content in your report.
+Report the result: the `own_base.py` action and `ownBaseIteration`, the round (with `pushLines` in a later round), how
+many findings were posted, suppressed or muted, any failed posts, the history status, and the warnings the CLI returned.
+An incremental review ends `partial` when Agency could not fetch the baseline snapshots; that is not a failure. On a
+local run, publish renders the findings to `review-result.md` instead of posting them; include that file's content in
+your report.

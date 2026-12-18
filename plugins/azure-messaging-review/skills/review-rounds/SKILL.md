@@ -49,7 +49,17 @@ the same text.
 ## Deciding the round
 
 In Azure DevOps, `agency review prepare` reviews the changes since the last completed review when there was one: its
-result has `pullRequestScope.reviewMode` set to `incremental`. Run prepare again with `--full-review` into another
+result has `pullRequestScope.reviewMode` set to `incremental`. That last review can be another review's: prepare
+counts every earlier run summary it trusts, Agency Review's too. The strict rules review starts after its own last
+review instead: `python own_base.py <prepare output directory>` reads the run summaries in that directory's
+`review-prior-comments-pr-<id>.json`, keeps the completed ones whose review configuration digest is the current run's,
+and prints the newest of their iterations as `ownBaseIteration`, with an `action`: `keep` the run, review in `full`
+(no earlier review with this configuration), `rebase` with `--base-iteration <ownBaseIteration>`, or `none` (it
+already reviewed the current iteration). The digest covers the configuration's file patterns, guideline sources and
+settings, not the rules' text or the plugin's commit, so pinning a newer commit keeps it; a change to the strict
+configuration starts a full review.
+
+Once the incremental run starts at the right place, run prepare again with `--full-review` into another
 directory, then `python review_round.py <incremental bundle> <full bundle>` from this skill's folder. It counts the
 changed lines in each bundle and prints `{"round", "pushLines", "pullRequestLines"}`; `round` is `first` when the
 push is more than a quarter of the pull request, and `later` otherwise.
