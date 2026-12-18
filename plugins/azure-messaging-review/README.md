@@ -256,9 +256,10 @@ threads and run summaries that Agency's own app posted as its earlier reviews,
 so a strict rules review posting as that app could make it skip a push the strict
 review finished first. The strict rules review therefore runs as its own service
 principal (`identity.clientId`), and its posts have their own author. The
-strict rules review itself still counts Agency Review's posts when it chooses
-where to start. The publish trigger asks for a full review, so a pull request set
-back to draft and published again gets one too.
+strict rules review still counts Agency Review's posts when it chooses where to
+start, so it can skip a push that Agency Review finished first. The publish
+trigger asks for a full review, so a pull request set back to draft and
+published again gets one too.
 
 The service principal (ours is `azure-messaging-strict-review`) needs, as
 [Onboarding a service principal for triggers and schedules](https://eng.ms/docs/agency/azuredevops/agency-byo-service-principal-onboarding)
