@@ -580,9 +580,9 @@ any other top-level bullet in this file as a rule of its own.
   functions or right after the function that registers or calls them. Every Exposed API item with specified behavior has
   a section, and an item that isn't implemented yet gets a placeholder section whose synopsis says so. An item whose
   requirements are written before its code is specified, not a placeholder: its synopsis says what it does, even while
-  its body is a stub such as `todo!()`. Items with no behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and
-  Rust trait impls on private types (SRS-NO-HELPER-SECTIONS) get no section. Don't put several functions in one section
-  or group requirements by concept.
+  its body is a stub such as `todo!()`. Items with no behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait
+  impls on private types (SRS-NO-HELPER-SECTIONS) get no section. Don't put several functions in one section or group
+  requirements by concept.
 
   Why: readers find a function's behavior under its name; requirements grouped by concept or shared between functions
   can't be traced to the code that implements them.

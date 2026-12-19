@@ -626,8 +626,7 @@ top-level bullet in this file as a rule of its own.
   (a decrement that can reach `0`, or a signal) before writing state that the completion reads, report the code rather
   than asking the doc to follow it. A pull request may add requirements before their implementation; don't report code
   that doesn't exist yet, including a stub such as `todo!()` under requirements that an earlier pull request wrote. In
-  Rust, a pull request that rewrites a module's requirements without changing its source
-  describes the planned code: don't report where the current code differs from requirements that have no `Codes_SRS_`
-  markers yet.
+  Rust, a pull request that rewrites a module's requirements without changing its source describes the planned code:
+  don't report where the current code differs from requirements that have no `Codes_SRS_` markers yet.
 
   Why: a requirement that disagrees with the code is implemented and tested wrong by whoever trusts it next.
