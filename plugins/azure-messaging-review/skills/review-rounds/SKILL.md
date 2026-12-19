@@ -53,8 +53,10 @@ In every round:
 - Don't ask to undo what a thread of this pull request asked for, whether a person or a review raised it: don't ask
   to restore text a thread asked to remove, to remove text a thread asked for, or to restructure text a thread asked
   to write that way. A person's request settles the wording and structure of that text for this pull request. When a
-  change a thread asked for is wrong, or no longer holds because the code changed since (a removed branch can be
-  reached again), report it in a finding that names the thread and says what is wrong or what changed.
+  change a thread asked for is wrong (the code now misbehaves or leaks, or the doc now disagrees with the code), or no
+  longer holds because the code changed since (a removed branch can be reached again), report it in a finding that
+  names the thread and says what is wrong or what changed. A change that only conflicts with a rule isn't wrong when a
+  person asked for it.
 - The findings of one review agree with each other, across every rule document it applies. When one asks to remove
   a requirement, branch or section (it can't be reached, has no behavior, or is routine cleanup), don't also ask to
   reword, split or extend it.

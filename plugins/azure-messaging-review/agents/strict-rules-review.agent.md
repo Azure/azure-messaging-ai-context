@@ -94,8 +94,8 @@ Check every rule against every line the pull request adds or changes in each of 
   that another rule forbids, such as "or specify it" for a branch you report as unreachable.
 - Follow the review-rounds skill's "Earlier threads and other findings" in every round: don't ask to undo what a
   thread in `RUN/review-prior-comments-pr-<id>.json` asked for, whether a person or a review raised it, unless it is
-  wrong or no longer holds; keep your findings on the same text consistent; and check text you suggest against the
-  rules that fixes most often break.
+  wrong or no longer holds as the skill defines them; keep your findings on the same text consistent; and check text
+  you suggest against the rules that fixes most often break.
 - `guidelineFile`: the `id` of the guideline document in the assignment's `guidelineDocuments`; `guidelineId`: the
   rule ID.
 - `evaluated`: one group per rule document with every rule ID and file you checked, `relevant: true`, and a short

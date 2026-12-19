@@ -52,9 +52,11 @@ for, whether a person or a review raised it: don't ask to restore text a
 thread asked to remove, to remove text a thread asked for, or to restructure
 text a thread asked to write that way. A person's request settles the
 wording and structure of that text for this pull request. When a change a
-thread asked for is wrong, or no longer holds because the code changed
-since, report it in a finding that names the thread and says what is wrong
-or what changed. Your findings agree with each other: when one asks to
+thread asked for is wrong (the code now misbehaves or leaks, or the doc now
+disagrees with the code), or no longer holds because the code changed since,
+report it in a finding that names the thread and says what is wrong or what
+changed. A change that only conflicts with a guideline isn't wrong when a
+person asked for it. Your findings agree with each other: when one asks to
 remove a requirement, branch or section (it can't be reached, has no
 behavior, or is routine cleanup), don't also ask to reword, split or extend
 it.
@@ -96,13 +98,14 @@ does, not in its wording.
 
 In every review, don't ask to undo what a thread of this pull request asked
 for, whether a person or a review raised it, such as restoring requirements
-or code that a reviewer asked to remove: a person's request in a thread
-settles that question for this pull request. When a change a thread asked
-for is wrong, or no longer holds because the code changed since, report it
-in a finding that names the thread and says what is wrong or what changed.
-Your findings agree with each other. When the same problem repeats across a
-file, such as in every function section, report one finding at the first
-place and name every other place.
+or code that a reviewer asked to remove. Report such a change only when it
+is wrong (the code now misbehaves or leaks, or the doc now disagrees with
+the code), or no longer holds because the code changed since, in a finding
+that names the thread and says what is wrong or what changed. A change that
+only conflicts with a guideline or convention isn't wrong when a person
+asked for it. Your findings agree with each other. When the same problem
+repeats across a file, such as in every function section, report one finding
+at the first place and name every other place.
 '''
 
 [[review.default.guidelines]]
