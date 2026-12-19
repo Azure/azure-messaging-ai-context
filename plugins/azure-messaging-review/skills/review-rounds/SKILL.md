@@ -60,10 +60,10 @@ In every round:
 - The findings of one review agree with each other, across every rule document it applies. When one asks to remove
   a requirement, branch or section (it can't be reached, has no behavior, or is routine cleanup), don't also ask to
   reword, split or extend it.
-- Text you suggest, as a replacement or in a finding's message, follows every rule itself. Before posting it, check
-  it against the rules that fixes most often break, with their exceptions: SRS-CASES, SRS-UNAMBIGUOUS,
-  SRS-SELF-CONTAINED, SRS-NO-INTERNAL-STATE and SRS-THIS-MODULE-ONLY. When you can't write text that passes them,
-  describe the change instead.
+- Text you suggest, as a replacement or in a finding's message, follows every rule itself. Before posting text for a
+  requirements doc, check it against the rules that fixes most often break, with their exceptions: SRS-CASES,
+  SRS-UNAMBIGUOUS, SRS-SELF-CONTAINED, SRS-NO-INTERNAL-STATE and SRS-THIS-MODULE-ONLY. When you can't write text that
+  passes them, describe the change instead.
 
 ## Deciding the round
 

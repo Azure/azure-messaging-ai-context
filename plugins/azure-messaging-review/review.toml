@@ -41,11 +41,13 @@ evident on its own. When one rule is broken the same way in several places of
 a file, such as in every function section, report one finding at the first
 place and name every other place. Text you suggest follows every guideline
 itself, and offers no fix another guideline forbids, such as "or specify it"
-for a branch you report as unreachable. Before suggesting text, check it
-against the guidelines that fixes most often break, with their exceptions:
-SRS-CASES, SRS-UNAMBIGUOUS, SRS-SELF-CONTAINED, SRS-NO-INTERNAL-STATE and
-SRS-THIS-MODULE-ONLY. When you can't write text that passes them, describe
-the change instead.
+for a branch you report as unreachable. Before suggesting text in a
+requirements doc, check it against the guidelines that fixes most often
+break, with their exceptions: SRS-CASES, SRS-UNAMBIGUOUS,
+SRS-NO-INTERNAL-STATE and SRS-THIS-MODULE-ONLY, and that it states its
+behavior in full, without referring to another requirement or section
+(SRS-SELF-CONTAINED in srs-conventions). When you can't write text that
+passes them, describe the change instead.
 
 In every review, don't ask to undo what a thread of this pull request asked
 for, whether a person or a review raised it: don't ask to restore text a
