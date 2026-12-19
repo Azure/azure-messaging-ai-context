@@ -350,8 +350,9 @@ top-level bullet in this file as a rule of its own.
   module prose. Calls a unit test expects, and their order, are observable, even when a private detail such as the
   order of a private list decides them. This rule decides how a requirement is worded, not which steps get one: don't
   ask to remove a requirement that another rule gives a step, such as a call, a release or `GC.SuppressFinalize`
-  (SRS-ONE-ACTION, SRS-CODE-HAS-SPEC). A step that needs its own requirement and calls something no unit test can
-  expect may be written as the call or as its outcome (SRS-NAME-THE-CALL); don't ask to change one form to the other. A
+  (SRS-ONE-ACTION, SRS-CODE-HAS-SPEC). A step whose action is itself a call no unit test can expect, such as
+  `GC.SuppressFinalize`, may be written as the call or as its outcome (SRS-NAME-THE-CALL); don't ask to change one form
+  to the other. How a value that a step returns or stores is produced, such as returning a clone, is still a mechanic. A
   call's own name may contain a private type, such as a generated allocator for a private struct.
 
   Why: mechanics in a requirement make refactoring change the spec, and tests can't check them.
