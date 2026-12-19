@@ -1,6 +1,6 @@
 ---
 name: review-rounds
-description: How the azure-messaging-review reviews scale their findings to the review round - every violation in the first review of a pull request, then only the new changes, in proportion to their size - and which lines count as changed. Used by the strict-rules-review agent and the GitHub review workflows; not a rule family.
+description: How the azure-messaging-review reviews scale their findings to the review round - every violation in the first review of a pull request, then only the new changes, in proportion to their size - which lines count as changed, and how findings stay consistent with the pull request's earlier threads and with each other. Used by the strict-rules-review agent and the GitHub review workflows; not a rule family.
 ---
 
 # Review rounds
@@ -45,6 +45,25 @@ Review only what a move also edits, and text the move makes wrong. Requirements 
 wording but gain the lead's condition: review the lead, and whether each nested requirement still holds and keeps its
 ID under it, not their wording. When a file looks new, check whether the pull request deletes or renames a file with
 the same text.
+
+## Earlier threads and other findings
+
+In every round:
+
+- Don't ask to undo what a thread of this pull request asked for, whether a person or a review raised it: don't ask
+  to restore text a thread asked to remove, to remove text a thread asked for, or to restructure text a thread asked
+  to write that way. A person's request settles the wording and structure of that text for this pull request. When a
+  change a thread asked for is wrong (the code now misbehaves or leaks, or the doc now disagrees with the code), or no
+  longer holds because the code changed since (a removed branch can be reached again), report it in a finding that
+  names the thread and says what is wrong or what changed. A change that only conflicts with a rule isn't wrong when a
+  person asked for it.
+- The findings of one review agree with each other, across every rule document it applies. When one asks to remove
+  a requirement, branch or section (it can't be reached, has no behavior, or is routine cleanup), don't also ask to
+  reword, split or extend it.
+- Text you suggest, as a replacement or in a finding's message, follows every rule itself. Before posting text for a
+  requirements doc, check it against the rules that fixes most often break, with their exceptions: SRS-CASES,
+  SRS-UNAMBIGUOUS, SRS-SELF-CONTAINED, SRS-NO-INTERNAL-STATE and SRS-THIS-MODULE-ONLY. When you can't write text that
+  passes them, describe the change instead.
 
 ## Deciding the round
 

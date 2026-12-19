@@ -51,8 +51,8 @@ structure and marker syntax. Every violation must be fixed or explicitly resolve
 
 - Report each violation in what the pull request adds or changes, however minor, and respect each rule's own
   exceptions.
-- Drop a finding only when the rule doesn't apply to that text, the text doesn't break it, or the pull request didn't
-  add or change the text.
+- Drop a finding only when the rule doesn't apply to that text, the text doesn't break it, the pull request didn't
+  add or change the text, or the review-rounds skill's "Earlier threads and other findings" says not to report it.
 - Report each problem once. When the same text breaks several rules, report it under the rule whose fix resolves it:
   a plan or test list section is one content finding, not also an outline finding. When one rule is broken the same
   way in several places of a file, such as in every function section, report one finding on the first place and name

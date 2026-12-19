@@ -48,9 +48,9 @@ top-level bullet in this file as a rule of its own.
   its own section when SRS-NO-HELPER-SECTIONS gives it one (a large shared helper, a callback or a test seam); don't ask
   for requirements of any other helper itself. Don't ask for requirements of placeholder code (`todo!()`, stubs) or of
   trivial trait impls with no behavior of their own, such as a `Clone` that clones its fields. For a defensive branch,
-  first decide whether anything can reach it; if nothing can, ask to remove the branch, not for a requirement
-  (SRS-NO-UNREACHABLE). A requirement an earlier thread removed as unreachable or as routine cleanup isn't missing while
-  the code still can't reach the branch or still only cleans up.
+  or an arm for a value that may never occur, first decide whether anything can reach it; if nothing can, ask to remove
+  the branch, not for a requirement (SRS-NO-UNREACHABLE). A requirement an earlier thread removed as unreachable or as
+  routine cleanup isn't missing while the code still can't reach the branch or still only cleans up.
 
   Why: behavior with no requirement has no agreed outcome and no test that guards it.
 
@@ -62,9 +62,10 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   A `Codes_SRS` or `Tests_SRS` marker names a requirement of the function or test it is in, or, in a private helper, a
-  requirement of the specified function that calls it. A `Codes_SRS` marker sits at the code that does what the
-  requirement says (the call, the branch or the return), not on nearby code. A test that calls a helper directly doesn't
-  carry the caller's `Tests_SRS` tag. When several specified functions, states or callers share logic, each gets its own
+  requirement of the specified function that calls it. Code in a closure is part of the function whose requirements spec
+  it (SRS-LEAD in the srs-conventions skill). A `Codes_SRS` marker sits at the code that does what the requirement says
+  (the call, the branch or the return), not on nearby code. A test that calls a helper directly doesn't carry the
+  caller's `Tests_SRS` tag. When several specified functions, states or callers share logic, each gets its own
   requirement, or the logic moves into its own specified module.
 
   Why: a borrowed tag claims behavior is specified and tested where it isn't.

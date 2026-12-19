@@ -79,7 +79,8 @@ Start the review body with the round, for example "Later round: a push of 12 of 
 
 Read the review comments already on the pull request (`pull_request_read` with `get_review_comments`). Don't report a
 problem that a thread, resolved or not, already reports at the same place, even in other words: a person already fixed
-it, or decided not to.
+it, or decided not to. Follow the review-rounds skill's "Earlier threads and other findings": don't ask to undo what a
+thread asked for, whether a person or a review raised it, and keep your findings on the same text consistent.
 
 ## Posting the findings
 
@@ -100,7 +101,7 @@ every other place.
   blank line, the problem in one or two sentences that quote or point to the text, the consequence for this
   occurrence in one sentence, and the fix. Severity is `blocking`, `suggestion` or `info`, as the skill says. A fix you
   suggest follows every rule itself, and offers no fix another rule forbids, such as "or specify it" for a branch you
-  report as unreachable.
+  report as unreachable; check its text as the review-rounds skill says, or describe the change instead.
 - When you have more findings than you may post, post the most severe ones and list the rest in the review body.
 - Then call `submit_pull_request_review` once, with event `COMMENT` and a body that gives the number of findings by
   severity and says that each thread blocks merging until someone fixes the problem or resolves the thread.

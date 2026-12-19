@@ -25,7 +25,9 @@ earlier reviews (see [Using the plugin](#using-the-plugin)). A push that
 changes more than a quarter of the pull request gets a first-round review: the
 strict rules review checks the whole pull request again, and Agency Review
 checks the push as strictly as a first review. `skills/review-rounds`
-describes the rounds.
+describes the rounds. In every round, neither review asks to undo what a
+thread of the pull request asked for, whether a person or a review raised
+it, and the findings of one review on the same text agree.
 
 Agency Review runs only in Azure DevOps. GitHub repositories run the same rules
 with two GitHub Agentic Workflows instead; see
