@@ -63,9 +63,10 @@ top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   A `Codes_SRS` or `Tests_SRS` marker names a requirement of the function or test it is in, or, in a private helper, a
-  requirement of the specified function that calls it. A `Codes_SRS` marker sits at the code that does what the
-  requirement says (the call, the branch or the return), not on nearby code. A test that calls a helper directly doesn't
-  carry the caller's `Tests_SRS` tag. When several specified functions, states or callers share logic, each gets its own
+  requirement of the specified function that calls it. Code in a closure is part of the function whose requirements spec
+  it (SRS-LEAD in the srs-conventions skill). A `Codes_SRS` marker sits at the code that does what the requirement says
+  (the call, the branch or the return), not on nearby code. A test that calls a helper directly doesn't carry the
+  caller's `Tests_SRS` tag. When several specified functions, states or callers share logic, each gets its own
   requirement, or the logic moves into its own specified module.
 
   Why: a borrowed tag claims behavior is specified and tested where it isn't.

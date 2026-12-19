@@ -26,10 +26,10 @@ any other top-level bullet in this file as a rule of its own.
   Every requirement, including each nested one, reads "`f` shall <action>". The subject is never the object `f`
   produces, a value, the module, another function, "it", or missing (a bullet that starts with a verb). C# docs may
   write "the constructor shall", and "`Type` shall" for a class-level requirement. Requirements nested under a call
-  that passes a closure have "the closure" as their subject (SRS-LEAD). Use "shall" only, not "will", "must" or
-  "should".
-  A lead holds only a condition or loop header and has no subject; its nested requirements do. Leads are
-  "If <condition>, then:", "If the state is `X`:", "For each <item>:", "While <condition>:" and "Until <condition>:".
+  that passes a closure have "the closure", or "the `x` closure" named by its parameter, as their subject (SRS-LEAD).
+  Use "shall" only, not "will", "must" or "should". A lead holds only a condition or loop header and has no subject;
+  its nested requirements do. Leads are "If <condition>, then:", "If the state is `X`:", "For each <item>:",
+  "While <condition>:" and "Until <condition>:".
 
   Why: the subject names the function a test calls and the code that carries the `Codes_SRS` marker; any other
   subject leaves both to guesswork.
@@ -65,9 +65,12 @@ any other top-level bullet in this file as a rule of its own.
   (SRS-SPEC-AREA). A call that passes a closure, such as a lambda or an inline delegate, is the one action that may end
   with a colon: "`f` shall call `g` with `x`, the following closure and `ct`:", followed by the requirements for the
   work the closure's own body does, with "the closure" as their subject ("The closure shall call `h` with ...", "If `h`
-  fails then the closure shall ..."). The call is a step, not a lead, and follows the usual rules, such as a condition
-  around it. A closure that only forwards to a named function, such as a hook that calls `on_panic`, follows
-  SRS-NO-HELPER-SECTIONS instead.
+  fails then the closure shall ..."). A closure may also be named by the parameter it is passed as ("the `x` closure"),
+  and is named that way when the call passes more than one closure or a closure's body passes another: "`f` shall call
+  `g` with the following `x` closure and the following `y` closure:", then "The `x` closure shall ..." and "The `y`
+  closure shall ...". The call is a step, not a lead, and follows the usual rules, such as a condition around it. A
+  closure that only forwards to a named function, such as a hook that calls `on_panic`, follows SRS-NO-HELPER-SECTIONS
+  instead.
 
   Why: a condition repeated in every requirement is hard to follow and drifts when one copy changes, and a lead with
   a single nested requirement adds an ID with nothing to test.
