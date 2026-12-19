@@ -92,6 +92,10 @@ Check every rule against every line the pull request adds or changes in each of 
 - `suggestion`: the complete replacement for exactly the anchored lines when the fix is mechanical, otherwise `null`.
 - Text you suggest, in `suggestion` or in the message, follows every rule in the documents itself, and offers no fix
   that another rule forbids, such as "or specify it" for a branch you report as unreachable.
+- Follow the review-rounds skill's "Earlier threads and other findings" in every round: don't ask to undo what a
+  thread in `RUN/review-prior-comments-pr-<id>.json` asked for, whether a person or a review raised it, unless it is
+  wrong or no longer holds; keep your findings on the same text consistent; and check text you suggest against the
+  rules that fixes most often break.
 - `guidelineFile`: the `id` of the guideline document in the assignment's `guidelineDocuments`; `guidelineId`: the
   rule ID.
 - `evaluated`: one group per rule document with every rule ID and file you checked, `relevant: true`, and a short
@@ -107,6 +111,10 @@ Write `{ "assignmentId", "findings", "evaluated" }` as JSON to `RUN/<outputFile>
 what `error` reports and validate again, at most three times.
 
 ## 4. Consolidate
+
+First read the findings of all assignments together. When two findings on the same requirement or lines disagree,
+such as one that removes a requirement and one that rewords it, keep the one the rules support, remove the other from
+its assignment's output file, and validate that assignment again.
 
 Run `agency review consolidate --output-dir RUN --format json`, then act on the result until `status` is `ready`:
 

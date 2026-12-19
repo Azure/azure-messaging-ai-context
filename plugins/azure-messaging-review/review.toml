@@ -41,7 +41,23 @@ evident on its own. When one rule is broken the same way in several places of
 a file, such as in every function section, report one finding at the first
 place and name every other place. Text you suggest follows every guideline
 itself, and offers no fix another guideline forbids, such as "or specify it"
-for a branch you report as unreachable.
+for a branch you report as unreachable. Before suggesting text, check it
+against the guidelines that fixes most often break, with their exceptions:
+SRS-CASES, SRS-UNAMBIGUOUS, SRS-SELF-CONTAINED, SRS-NO-INTERNAL-STATE and
+SRS-THIS-MODULE-ONLY. When you can't write text that passes them, describe
+the change instead.
+
+In every review, don't ask to undo what a thread of this pull request asked
+for, whether a person or a review raised it: don't ask to restore text a
+thread asked to remove, to remove text a thread asked for, or to restructure
+text a thread asked to write that way. A person's request settles the
+wording and structure of that text for this pull request. When a change a
+thread asked for is wrong, or no longer holds because the code changed
+since, report it in a finding that names the thread and says what is wrong
+or what changed. Your findings agree with each other: when one asks to
+remove a requirement, branch or section (it can't be reached, has no
+behavior, or is routine cleanup), don't also ask to reword, split or extend
+it.
 
 The first review of a pull request covers all of it. An incremental review
 covers only the changes since the last completed review, the push: review
@@ -66,7 +82,7 @@ wording. When a file looks new, check whether the pull request deletes or
 renames a file with the same text.
 '''
 
-# Agency Review's general reviewer, for its incremental reviews.
+# Agency Review's general reviewer.
 [review.default.domainReviewers.general]
 additionalInstructions = '''
 An incremental review covers only the changes since the last completed
@@ -75,6 +91,18 @@ Check that the push fixes the existing threads it responds to, and that the
 code it adds or changes is correct. Report problems in the push and problems
 it causes elsewhere, but don't go back over code it doesn't touch: earlier
 reviews covered it. A small push rarely needs more than one or two findings.
+On text the push writes to fix an earlier thread, report problems in what it
+does, not in its wording.
+
+In every review, don't ask to undo what a thread of this pull request asked
+for, whether a person or a review raised it, such as restoring requirements
+or code that a reviewer asked to remove: a person's request in a thread
+settles that question for this pull request. When a change a thread asked
+for is wrong, or no longer holds because the code changed since, report it
+in a finding that names the thread and says what is wrong or what changed.
+Your findings agree with each other. When the same problem repeats across a
+file, such as in every function section, report one finding at the first
+place and name every other place.
 '''
 
 [[review.default.guidelines]]

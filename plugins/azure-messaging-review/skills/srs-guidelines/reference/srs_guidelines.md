@@ -188,7 +188,9 @@ top-level bullet in this file as a rule of its own.
   `false`", "fails" for different failure points). In C, failures of calls that only make `f` fail the same way share
   the catch-all requirement instead (SRS-CATCH-ALL). When derived or generated parsing, such as a derived `Deserialize`,
   rejects every missing or wrongly typed property with the same error, one requirement may say so, with a test for each
-  property; errors from hand-written decoding code get their own requirements. Merge cases only when they are values of
+  property; errors from hand-written decoding code get their own requirements. A synchronous throw and a faulted task
+  of one awaited call that one `catch` handles the same way are one failure point: "If `call` throws, or awaiting the
+  task it returns throws, then ..." is one requirement, with a test for each. Merge cases only when they are values of
   one thing with exactly the same outcome: "If `r` is `A`, `B` or `C` then `f` shall ...". Argument checks follow
   SRS-ARGUMENTS.
 
@@ -257,7 +259,9 @@ top-level bullet in this file as a rule of its own.
   lock, ending a state machine operation (`sm_open_end` with `false`) or closing what `f` opened, under one lead after
   the steps it undoes: "If there are any failures after `g`, then:". An unwind of a single step is one requirement
   instead ("If there are any failures after `g` then `f` shall ..."), as SRS-LEAD says. Releases on the success path
-  follow SRS-PAIRED-CALLS.
+  follow SRS-PAIRED-CALLS. A release that hands memory across a language boundary, such as native memory that managed
+  code frees through interop, isn't routine, since either side's leak checks may miss it: it gets a requirement in the
+  function that performs it (SRS-RELEASE-AT-OWNER).
 
   Why: leak checking already covers routine frees, so requirements for them only add noise; a missed lock release or
   state machine end, though, leaves the module unusable, and that needs a test.
@@ -295,9 +299,12 @@ top-level bullet in this file as a rule of its own.
   `BUFFER_size` or `BUFFER_u_char` on a non-`NULL` buffer), or a branch that the outcomes of earlier requirements
   already rule out. Remove the requirement, usually with its code. A branch can be reached when an input a caller can
   pass, or a result a dependency can return by its own spec, leads to it; a check that only guards against a broken
-  invariant of this module can't. The coverage rules (SRS-EXCLUSIVE-CONDITIONS, SRS-CALLEE-FAILURE, SRS-EVERY-OUTPUT,
-  SRS-EDGE-INPUTS) ask for no requirements of a branch that can't be reached, and a finding that a branch can't be
-  reached asks to remove it, never to "remove or specify" it.
+  invariant of this module can't. A dependency's spec (its requirements or documentation, for the arguments and state
+  that `f` passes it) decides what it can return, not its current code: a failure that only a proof about another
+  module's internals rules out can be reached. No rule asks for a requirement, case, outcome or section for a branch
+  that can't be reached, so decide reachability first in the coverage rules (SRS-EXCLUSIVE-CONDITIONS,
+  SRS-CALLEE-FAILURE, SRS-EVERY-OUTPUT, SRS-EDGE-INPUTS), in SRS-CASES, SRS-PER-VALUE, SRS-ONE-OUTCOME and SRS-SECTIONS,
+  and in SRS-CODE-HAS-SPEC. A finding that a branch can't be reached asks to remove it, never to "remove or specify" it.
 
   Why: unreachable requirements need contrived tests and suggest a path that doesn't exist.
 
@@ -341,7 +348,11 @@ top-level bullet in this file as a rule of its own.
   of a result, or the names of private types that aren't in the Exposed API (name a private type by its variable or
   role). Write a private constant by its value, or by its name when the doc gives its value once, in a `Note:` or the
   module prose. Calls a unit test expects, and their order, are observable, even when a private detail such as the
-  order of a private list decides them.
+  order of a private list decides them. This rule decides how a requirement is worded, not which steps get one: don't
+  ask to remove a requirement that another rule gives a step, such as a call, a release or `GC.SuppressFinalize`
+  (SRS-ONE-ACTION, SRS-CODE-HAS-SPEC). A step that needs its own requirement and calls something no unit test can
+  expect may be written as the call or as its outcome (SRS-NAME-THE-CALL); don't ask to change one form to the other. A
+  call's own name may contain a private type, such as a generated allocator for a private struct.
 
   Why: mechanics in a requirement make refactoring change the spec, and tests can't check them.
 
@@ -613,7 +624,8 @@ top-level bullet in this file as a rule of its own.
   does; never delete the synopsis itself (SRS-SECTION-LAYOUT). When the code looks wrong, such as publishing completion
   (a decrement that can reach `0`, or a signal) before writing state that the completion reads, report the code rather
   than asking the doc to follow it. A pull request may add requirements before their implementation; don't report code
-  that doesn't exist yet. In Rust, a pull request that rewrites a module's requirements without changing its source
+  that doesn't exist yet, including a stub such as `todo!()` under requirements that an earlier pull request wrote. In
+  Rust, a pull request that rewrites a module's requirements without changing its source
   describes the planned code: don't report where the current code differs from requirements that have no `Codes_SRS_`
   markers yet.
 

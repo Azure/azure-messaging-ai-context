@@ -48,7 +48,8 @@ top-level bullet in this file as a rule of its own.
   its own section when SRS-NO-HELPER-SECTIONS gives it one (a large shared helper, a callback or a test seam); don't ask
   for requirements of any other helper itself. Don't ask for requirements of placeholder code (`todo!()`, stubs) or of
   trivial trait impls with no behavior of their own, such as a `Clone` that clones its fields. For a defensive branch,
-  first decide whether anything can reach it; if nothing can, ask to remove the branch, not for a requirement
+  or an arm for a value that may never occur, first decide whether anything can reach it; if nothing can, ask to remove
+  the branch, not for a requirement
   (SRS-NO-UNREACHABLE). A requirement an earlier thread removed as unreachable or as routine cleanup isn't missing while
   the code still can't reach the branch or still only cleans up.
 

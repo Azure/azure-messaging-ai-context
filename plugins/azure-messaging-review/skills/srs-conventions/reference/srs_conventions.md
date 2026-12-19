@@ -25,8 +25,10 @@ any other top-level bullet in this file as a rule of its own.
 
   Every requirement, including each nested one, reads "`f` shall <action>". The subject is never the object `f`
   produces, a value, the module, another function, "it", or missing (a bullet that starts with a verb). C# docs may
-  write "the constructor shall", and "`Type` shall" for a class-level requirement. Use "shall" only, not "will", "must"
-  or "should". A lead holds only a condition or loop header and has no subject; its nested requirements do. Leads are
+  write "the constructor shall", and "`Type` shall" for a class-level requirement. Requirements nested under a call
+  that passes a closure have "the closure" as their subject (SRS-LEAD). Use "shall" only, not "will", "must" or
+  "should".
+  A lead holds only a condition or loop header and has no subject; its nested requirements do. Leads are
   "If <condition>, then:", "If the state is `X`:", "For each <item>:", "While <condition>:" and "Until <condition>:".
 
   Why: the subject names the function a test calls and the code that carries the `Codes_SRS` marker; any other
@@ -60,7 +62,12 @@ any other top-level bullet in this file as a rule of its own.
   "`f` shall:" or "`f` shall do the following:". Nested requirements don't repeat the lead's condition. A lead's
   condition is a branch in the code; don't add a lead over requirements the code runs unconditionally. A condition with
   one action stays one requirement: "If <condition> then `f` shall ...", except the lead under a state's `####` heading
-  (SRS-SPEC-AREA).
+  (SRS-SPEC-AREA). A call that passes a closure, such as a lambda or an inline delegate, is the one action that may end
+  with a colon: "`f` shall call `g` with `x`, the following closure and `ct`:", followed by the requirements for the
+  work the closure's own body does, with "the closure" as their subject ("The closure shall call `h` with ...", "If `h`
+  fails then the closure shall ..."). The call is a step, not a lead, and follows the usual rules, such as a condition
+  around it. A closure that only forwards to a named function, such as a hook that calls `on_panic`, follows
+  SRS-NO-HELPER-SECTIONS instead.
 
   Why: a condition repeated in every requirement is hard to follow and drifts when one copy changes, and a lead with
   a single nested requirement adds an ID with nothing to test.
@@ -157,7 +164,11 @@ any other top-level bullet in this file as a rule of its own.
   ("If `g` returns `A` then `f` shall ..."), then one for any other values, if any remain ("If `g` returns any other
   value then ..."). Values with exactly the same outcome may share a requirement ("If `g` returns `A` or `B` then ...").
   Don't put a whole mapping in one requirement ("shall map `A` to `B` and `C` to `D`", "shall classify `A` as `Io` and
-  others as `Other`"), and don't write "neither `A` nor `B`" conditions.
+  others as `Other`"), and don't write "neither `A` nor `B`" conditions. A complete mapping that generated code or one
+  table makes one-to-one by name, with no fallback, payload change or side effect for any value, such as each variant
+  to the variant of the same name in another enum, may be one requirement that states the rule ("`f` shall return the
+  `Error` variant with the same name as `e`"), when a data-driven test checks every source value against an expected
+  result it doesn't take from that table. SRS-CONVERSIONS allows the same.
 
   Why: each value is its own test case and its own match arm or branch; a mapping in one requirement hides which
   values are covered.
@@ -313,7 +324,8 @@ any other top-level bullet in this file as a rule of its own.
 - State: Enabled
 
   In Rust docs, spec every `From`, `Into` and `TryFrom` impl that is used, and every result-mapping function, with one
-  requirement per variant mapping, and spec a hand-written `Debug` or `Display` whose output callers rely on.
+  requirement per variant mapping (or one for a mapping by name, as SRS-PER-VALUE allows), and spec a hand-written
+  `Debug` or `Display` whose output callers rely on.
 
   Why: conversions decide which error callers see, and an unspecified mapping changes without a failing test.
 
@@ -563,9 +575,11 @@ any other top-level bullet in this file as a rule of its own.
   class (`### Type`). Every section's item is in the Exposed API, except the private functions that
   SRS-NO-HELPER-SECTIONS gives a section (callbacks, large shared helpers and test seams), which go after the exposed
   functions or right after the function that registers or calls them. Every Exposed API item with specified behavior has
-  a section, and an item that isn't implemented yet gets a placeholder section whose synopsis says so; items with no
-  behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and Rust trait impls on private types (SRS-NO-HELPER-SECTIONS) get
-  none. Don't put several functions in one section or group requirements by concept.
+  a section, and an item that isn't implemented yet gets a placeholder section whose synopsis says so. An item whose
+  requirements are written before its code is specified, not a placeholder: its synopsis says what it does, even while
+  its body is a stub such as `todo!()`. Items with no behavior of their own (SRS-NO-BEHAVIORLESS-ITEMS) and
+  Rust trait impls on private types (SRS-NO-HELPER-SECTIONS) get no section. Don't put several functions in one section
+  or group requirements by concept.
 
   Why: readers find a function's behavior under its name; requirements grouped by concept or shared between functions
   can't be traced to the code that implements them.
