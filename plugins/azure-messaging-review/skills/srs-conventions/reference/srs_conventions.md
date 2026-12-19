@@ -167,8 +167,8 @@ any other top-level bullet in this file as a rule of its own.
   others as `Other`"), and don't write "neither `A` nor `B`" conditions. A complete mapping that generated code or one
   table makes one-to-one by name, with no fallback, payload change or side effect for any value, such as each variant
   to the variant of the same name in another enum, may be one requirement that states the rule ("`f` shall return the
-  `Error` variant with the same name as `e`"), when a data-driven test checks every source value against an expected
-  result it doesn't take from that table. SRS-CONVERSIONS allows the same.
+  `Error` variant with the same name as `e`"); its test is data-driven and checks every source value against an
+  expected result it doesn't take from that table. SRS-CONVERSIONS allows the same.
 
   Why: each value is its own test case and its own match arm or branch; a mapping in one requirement hides which
   values are covered.
