@@ -293,16 +293,16 @@ top-level bullet in this file as a rule of its own.
 - Risk: Medium
 - State: Enabled
 
-  Don't spec branches, error variants, conversions or defensive checks that no caller or dependency can produce at
-  this layer: an error the dependency never returns, a variant that can't occur, a `NULL` check in a static helper
-  whose callers already check, an unused `From`, a failure of a call that can't fail there (such as an accessor like
+  Don't spec branches, error variants, conversions or defensive checks that no caller or dependency can produce at this
+  layer: an error the dependency never returns, a variant that can't occur, a `NULL` check in a static helper whose
+  callers already check, an unused `From`, a failure of a call that can't fail there (such as an accessor like
   `BUFFER_size` or `BUFFER_u_char` on a non-`NULL` buffer), or a branch that the outcomes of earlier requirements
   already rule out. Remove the requirement, usually with its code. A branch can be reached when an input a caller can
   pass, or a result a dependency can return by its own spec, leads to it; a check that only guards against a broken
   invariant of this module can't. A dependency's spec (its requirements or documentation, for the arguments and state
   that `f` passes it) decides what it can return, not its current code: a failure that only a proof about another
-  module's internals rules out can be reached. No rule asks for a requirement, case, outcome or section for a branch
-  that can't be reached, so decide reachability first in the coverage rules (SRS-EXCLUSIVE-CONDITIONS,
+  module's internals rules out can be reached. No rule asks for a requirement, case, outcome or section for a branch or
+  item that can't be reached, so decide reachability first in the coverage rules (SRS-EXCLUSIVE-CONDITIONS,
   SRS-CALLEE-FAILURE, SRS-EVERY-OUTPUT, SRS-EDGE-INPUTS), in SRS-CASES, SRS-PER-VALUE, SRS-ONE-OUTCOME and SRS-SECTIONS,
   and in SRS-CODE-HAS-SPEC. A finding that a branch can't be reached asks to remove it, never to "remove or specify" it.
 
