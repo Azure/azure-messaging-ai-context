@@ -145,7 +145,8 @@ any other top-level bullet in this file as a rule of its own.
     only the participants that matter, keep diagrams consistent with the text and each other, and don't repeat a
     diagram's steps as a list.
   - Use a table only for a byte layout or to compare several items on the same attributes, when every cell is a few
-    words. Align its columns in plain text. If a cell needs a sentence, use a list.
+    words. Align its columns in plain text; repo_validation's md_table_alignment check enforces that, so don't report
+    it here. If a cell needs a sentence, use a list.
 
   Why: reviewers read the doc in plain-text diffs and terminals. Non-ASCII characters show as "?" or garbled text in
   many of those tools and break search, ASCII art and long lines break when rewrapped, and a table cell that holds a
